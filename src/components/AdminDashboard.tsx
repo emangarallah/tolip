@@ -1902,6 +1902,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
+                          <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">السعر الأساسي · ريال يمني</label>
                           <input
                             type="number"
                             min="0"
@@ -1913,12 +1914,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               newV[vIdx] = { ...newV[vIdx], price: val };
                               setEditingProduct({ ...editingProduct, variants: newV });
                             }}
-                            placeholder="السعر (ر.ي)"
+                            placeholder="0"
                             className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
                             dir="ltr"
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
+                          <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال سعودي</label>
                           <input
                             type="number"
                             min="0"
@@ -1930,13 +1932,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               newV[vIdx] = { ...newV[vIdx], priceSar: val };
                               setEditingProduct({ ...editingProduct, variants: newV });
                             }}
-                            placeholder="السعودي (ر.س)"
+                            placeholder="0"
                             aria-label="السعر بالريال السعودي"
                             className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
                             dir="ltr"
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
+                          <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال يمني جنوبي</label>
                           <input
                             type="number"
                             min="0"
@@ -1948,13 +1951,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               newV[vIdx] = { ...newV[vIdx], priceYerSouth: val };
                               setEditingProduct({ ...editingProduct, variants: newV });
                             }}
-                            placeholder="الجنوبي (ر.ي)"
+                            placeholder="0"
                             aria-label="السعر بالريال اليمني الجنوبي"
                             className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
                             dir="ltr"
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
+                          <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال يمني شمالي</label>
                           <input
                             type="number"
                             min="0"
@@ -1966,7 +1970,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               newV[vIdx] = { ...newV[vIdx], priceYerNorth: val };
                               setEditingProduct({ ...editingProduct, variants: newV });
                             }}
-                            placeholder="الشمالي (ر.ي)"
+                            placeholder="0"
                             aria-label="السعر بالريال اليمني الشمالي"
                             className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
                             dir="ltr"
