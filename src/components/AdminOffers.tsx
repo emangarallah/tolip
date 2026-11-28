@@ -43,8 +43,30 @@ export const AdminOffers: React.FC<Props> = ({
     setBusy(true); setError('');
     try {
       const payload = { ...editing, startsAt: editing.startsAt ? new Date(editing.startsAt).toISOString() : null, endsAt: editing.endsAt ? new Date(editing.endsAt).toISOString() : null };
-      const res = await fetch(editing.id ? `/api/offers/${editing.id}` : '/api/offers', { method:editing.id?'PUT':'POST', headers, body:JSON.stringify(payload) });
-      const data = await res.json(); if (!res.ok) throw new Error(data.error || 'تعذر حفظ العرض');
+      const res = await fetch(editing.id ? `/api/offers/${encodeURIComponent(editing.id)}` : '/api/offers', {
+        method: editing.id ? 'PUT' : 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+      });
+      const responseText = await res.text();
+      let data: { error?: string } = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = {};
+      }
+      if (!res.ok) {
+        const message = typeof data.error === 'string' && data.error
+          ? data.error
+          : res.status === 404
+            ? 'مسار تحديث العرض غير متاح على الخادم. أعيدي تحميل لوحة الإدارة ثم حاولي مرة أخرى.'
+            : `تعذر حفظ العرض (رمز الخادم ${res.status}).`;
+        throw new Error(message);
+      }
+      if (!responseText || typeof data !== 'object') {
+        throw new Error('لم يصل تأكيد صالح من الخادم بعد حفظ العرض.');
+      }
       onSaveSuccess(editing.id ? 'تم تحديث العرض بنجاح.' : 'تمت إضافة العرض بنجاح.');
       setEditing(null); await onLoadOffers(); onUpdated();
     } catch (e:any) { setError(e.message || 'تعذر حفظ العرض'); } finally { setBusy(false); }
