@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Plus, Edit, Trash2, Save, X, Tag, Search, Upload } from 'lucide-react';
-import type { Product, StoreOffer, OfferType } from '../types/store.ts';
+import type { Product, StoreOffer, OfferType, OfferCurrency } from '../types/store.ts';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.tsx';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
   offersError: string;
   onUpdated: () => void;
 }
-const emptyOffer: Partial<StoreOffer> = { title:'', description:'', image:'', type:'percentage', productIds:[], value:10, bundlePrice:null, buyQuantity:2, getQuantity:1, startsAt:null, endsAt:null, isActive:true };
+const emptyOffer: Partial<StoreOffer> = { title:'', description:'', image:'', type:'percentage', productIds:[], value:10, fixedCurrency:'yer_north', bundlePrice:null, buyQuantity:2, getQuantity:1, startsAt:null, endsAt:null, isActive:true };
 
 export const AdminOffers: React.FC<Props> = ({
   token, products, offers, onOffersChange, onLoadOffers, onRefreshAfterDelete, onDeleteSuccess, onSaveSuccess, offersLoading, offersError, onUpdated,
@@ -30,10 +30,11 @@ export const AdminOffers: React.FC<Props> = ({
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const headers = { 'Content-Type':'application/json', Authorization: `Bearer ${token}` };
+  const currencyLabel = (currency?: OfferCurrency) => currency === 'sar' ? 'رس' : currency === 'yer_south' ? 'ري ج' : 'ري';
   const startEdit = (offer?: StoreOffer) => {
     const o = offer || emptyOffer;
     const dateValue = (v?: string | null) => v ? new Date(v).toISOString().slice(0,16) : '';
-    setEditing({ ...o, productIds:[...(o.productIds || [])], startsAt:dateValue(o.startsAt), endsAt:dateValue(o.endsAt) });
+    setEditing({ ...o, fixedCurrency:o.fixedCurrency || 'yer_north', productIds:[...(o.productIds || [])], startsAt:dateValue(o.startsAt), endsAt:dateValue(o.endsAt) });
     setError('');
   };
   const save = async (e: React.FormEvent) => {
@@ -114,7 +115,7 @@ export const AdminOffers: React.FC<Props> = ({
     <div className="grid gap-3">
       {filtered.map((o, index)=><motion.article key={o.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, delay: Math.min(index * 0.045, 0.24), ease: "easeOut" }} whileHover={{ y: -3 }} className="flex flex-col gap-3 rounded-2xl border border-[#EFE9E2] bg-white p-4 sm:flex-row sm:items-center">
         {o.image ? <img src={o.image} alt="" className="h-16 w-16 rounded-xl object-cover"/> : <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-pink-50 text-pink-600"><Tag/></div>}
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-bold">{o.title}</h4><span className="rounded-full bg-gray-100 px-2 py-1 text-[11px]">{status(o)}</span></div><p className="mt-1 text-xs text-gray-500">{o.productIds.length} منتجات · {o.type==='percentage'? `خصم ${o.value}%`:o.type==='fixed'? `خصم ${o.value} ر.ي`:o.type==='bundle'? `حزمة بسعر ${o.bundlePrice} ر.ي`:`اشترِ ${o.buyQuantity} واحصلي على ${o.getQuantity}`}</p><p className="mt-1 text-[11px] text-gray-400">{o.endsAt ? `ينتهي ${new Date(o.endsAt).toLocaleString('ar-YE')}` : 'بدون تاريخ انتهاء'}</p></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-bold">{o.title}</h4><span className="rounded-full bg-gray-100 px-2 py-1 text-[11px]">{status(o)}</span></div><p className="mt-1 text-xs text-gray-500">{o.productIds.length} منتجات · {o.type==='percentage'? `خصم ${o.value}%`:o.type==='fixed'? `خصم ${o.value} ${currencyLabel(o.fixedCurrency)}`:o.type==='bundle'? `حزمة بسعر ${o.bundlePrice} ر.ي`:`اشترِ ${o.buyQuantity} واحصلي على ${o.getQuantity}`}</p><p className="mt-1 text-[11px] text-gray-400">{o.endsAt ? `ينتهي ${new Date(o.endsAt).toLocaleString('ar-YE')}` : 'بدون تاريخ انتهاء'}</p></div>
         <div className="flex gap-2"><button type="button" onClick={()=>startEdit(o)} className="rounded-lg border p-2 text-gray-600" aria-label="تعديل"><Edit className="h-4 w-4"/></button><button type="button" onClick={()=>remove(o)} className="rounded-lg border p-2 text-red-600" aria-label="حذف"><Trash2 className="h-4 w-4"/></button></div>
       </motion.article>)}
       {!filtered.length && !offersLoading && !offersError && <div className="rounded-2xl border border-dashed p-8 text-center text-sm text-gray-500">لا توجد عروض بعد. أضيفي أول عرض للمتجر.</div>}
@@ -129,8 +130,12 @@ export const AdminOffers: React.FC<Props> = ({
         <label className="text-xs font-bold">صورة العرض<div className="mt-1 flex gap-2"><input className={input+' mt-1'} value={editing.image||''} onChange={e=>setEditing({...editing,image:e.target.value})} placeholder="أدخلي رابط صورة العرض أو ارفعي صورة"/><label className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-3 py-2"><Upload className="h-4 w-4"/><span>رفع</span><input type="file" accept="image/*" className="hidden" onChange={e=>{const file=e.target.files?.[0];if(file)uploadImage(file);}}/></label></div></label>
       </div>
       <label className="block text-xs font-bold">الوصف<textarea className={input+' mt-1'} rows={2} value={editing.description||''} onChange={e=>setEditing({...editing,description:e.target.value})} placeholder="اكتبي تفاصيل العرض وشروط الاستفادة منه"/></label>
-      <label className="block text-xs font-bold">نوع العرض<select className={input+' mt-1'} value={editing.type||'percentage'} onChange={e=>setEditing({...editing,type:e.target.value as OfferType})}><option value="percentage">خصم بنسبة مئوية</option><option value="fixed">خصم مبلغ ثابت</option><option value="bundle">مجموعة منتجات بسعر خاص</option><option value="buy_get">اشترِ واحصل على</option></select></label>
-      {(editing.type==='percentage'||editing.type==='fixed') && <label className="block text-xs font-bold">{editing.type==='percentage'?'نسبة الخصم %':'مبلغ الخصم (ر.ي)'}<input type="number" min="0" max={editing.type==='percentage'?100:undefined} step="0.01" required className={input+' mt-1'} value={editing.value??0} onChange={e=>setEditing({...editing,value:Number(e.target.value)})} placeholder={editing.type==='percentage'?"مثال: 20":"مثال: 500"}/></label>}
+      <label className="block text-xs font-bold">نوع العرض<select className={input+' mt-1'} value={editing.type||'percentage'} onChange={e=>setEditing({...editing,type:e.target.value as OfferType,fixedCurrency:e.target.value==='fixed'?(editing.fixedCurrency||'yer_north'):editing.fixedCurrency})}><option value="percentage">خصم بنسبة مئوية</option><option value="fixed">خصم مبلغ ثابت</option><option value="bundle">مجموعة منتجات بسعر خاص</option><option value="buy_get">اشترِ واحصل على</option></select></label>
+      {editing.type==='percentage' && <label className="block text-xs font-bold">نسبة الخصم %<input type="number" min="0" max="100" step="0.01" required className={input+' mt-1'} value={editing.value??0} onChange={e=>setEditing({...editing,value:Number(e.target.value)})} placeholder="مثال: 20"/></label>}
+      {editing.type==='fixed' && <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-xs font-bold">مبلغ الخصم<input type="number" min="0" step="0.01" required className={input+' mt-1'} value={editing.value??0} onChange={e=>setEditing({...editing,value:Number(e.target.value)})} placeholder="مثال: 500"/></label>
+        <label className="block text-xs font-bold">عملة مبلغ الخصم<select className={input+' mt-1'} value={editing.fixedCurrency||'yer_north'} onChange={e=>setEditing({...editing,fixedCurrency:e.target.value as OfferCurrency})}><option value="yer_north">ري — ريال يمني شمالي</option><option value="yer_south">ري ج — ريال يمني جنوبي</option><option value="sar">رس — ريال سعودي</option></select></label>
+      </div>}
       {editing.type==='bundle' && <label className="block text-xs font-bold">سعر المجموعة (ر.ي)<input type="number" min="0" required className={input+' mt-1'} value={editing.bundlePrice??''} onChange={e=>setEditing({...editing,bundlePrice:Number(e.target.value)})} placeholder="مثال: 5000"/></label>}
       {editing.type==='buy_get' && <div className="grid grid-cols-2 gap-3"><label className="text-xs font-bold">اشترِ كمية<input type="number" min="1" className={input+' mt-1'} value={editing.buyQuantity??2} onChange={e=>setEditing({...editing,buyQuantity:Number(e.target.value)})} placeholder="مثال: 2"/></label><label className="text-xs font-bold">واحصل على<input type="number" min="1" className={input+' mt-1'} value={editing.getQuantity??1} onChange={e=>setEditing({...editing,getQuantity:Number(e.target.value)})} placeholder="مثال: 1"/></label></div>}
       <div><h4 className="mb-1 text-xs font-bold">المنتجات المشمولة *</h4><p className="mb-2 text-[11px] font-normal text-gray-500">حددي منتجًا واحدًا أو أكثر ليشملهم العرض.</p><div className="max-h-44 space-y-2 overflow-y-auto rounded-xl border p-3">{products.filter(p=>p.isActive).map(p=><label key={p.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={(editing.productIds||[]).includes(p.id)} onChange={e=>toggleProduct(p.id,e.target.checked)}/><span>{p.name}</span></label>)}</div></div>

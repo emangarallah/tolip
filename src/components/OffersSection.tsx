@@ -65,16 +65,31 @@ export const OffersSection: React.FC<Props> = ({ products, settings, onOrder, la
 
   const currency = language === 'ar' ? 'ر.ي' : 'YER';
   const locale = language === 'ar' ? 'ar-YE' : 'en-US';
+  const fixedCurrencyLabels = {
+    yer_north: language === 'ar' ? 'ري' : 'YER (North)',
+    yer_south: language === 'ar' ? 'ري ج' : 'YER (South)',
+    sar: language === 'ar' ? 'رس' : 'SAR',
+  };
   const phone = (settings.whatsappPhone || '').replace(/\D/g, '');
   const whatsappPhone = phone.startsWith('967') ? phone : `967${phone}`;
 
+  const getFixedCurrencyPrice = (variant: Product['variants'][number], currencyCode: StoreOffer['fixedCurrency']) => {
+    if (currencyCode === 'sar') return variant.priceSar;
+    if (currencyCode === 'yer_south') return variant.priceYerSouth;
+    return variant.priceYerNorth ?? variant.price;
+  };
+
   const calculateOfferPrice = (product: Product, offer: StoreOffer) => {
+    if (offer.type === 'fixed') {
+      const variant = product.variants.find((item) => typeof getFixedCurrencyPrice(item, offer.fixedCurrency || 'yer_north') === 'number');
+      if (!variant) return null;
+      const basePrice = getFixedCurrencyPrice(variant, offer.fixedCurrency || 'yer_north');
+      return typeof basePrice === 'number' ? Math.round(Math.max(0, basePrice - offer.value)) : null;
+    }
+
     const variant = product.variants.find((item) => typeof item.price === 'number');
     if (!variant || variant.price === null) return null;
-
-    const price = variant.price;
-    if (offer.type === 'percentage') return Math.round(Math.max(0, price * (1 - offer.value / 100)));
-    if (offer.type === 'fixed') return Math.round(Math.max(0, price - offer.value));
+    if (offer.type === 'percentage') return Math.round(Math.max(0, variant.price * (1 - offer.value / 100)));
     if (offer.type === 'bundle' && offer.bundlePrice != null) return offer.bundlePrice;
     return null;
   };
@@ -138,7 +153,7 @@ export const OffersSection: React.FC<Props> = ({ products, settings, onOrder, la
                       {offer.type === 'percentage'
                         ? `-${offer.value}%`
                         : offer.type === 'fixed'
-                          ? `خصم ${offer.value}`
+                          ? `خصم ${offer.value} ${fixedCurrencyLabels[offer.fixedCurrency || 'yer_north']}`
                           : offer.type === 'bundle'
                             ? 'سعر حزمة'
                             : 'عرض كمية'}
@@ -150,7 +165,7 @@ export const OffersSection: React.FC<Props> = ({ products, settings, onOrder, la
 
                   {firstProduct && price !== null && (
                     <div className="text-sm font-bold text-[#C74169] dark:text-[#E98EAD]">
-                      {price.toLocaleString(locale)} {currency}
+                      {price.toLocaleString(locale)} {offer.type === 'fixed' ? fixedCurrencyLabels[offer.fixedCurrency || 'yer_north'] : currency}
                       <span className="mr-1 text-xs font-normal text-gray-400 dark:text-[#8D9690]">ابتداءً من</span>
                     </div>
                   )}

@@ -108,7 +108,7 @@ export async function loadRelationalStore(
   }
 
   if (scopes.has('offers')) {
-    const offersResult = await client.query('SELECT id, title, description, image, type, value, bundle_price, buy_quantity, get_quantity, starts_at, ends_at, is_active, created_at, updated_at FROM tolip_offers ORDER BY created_at DESC, id');
+    const offersResult = await client.query('SELECT id, title, description, image, type, value, fixed_currency, bundle_price, buy_quantity, get_quantity, starts_at, ends_at, is_active, created_at, updated_at FROM tolip_offers ORDER BY created_at DESC, id');
     const linksResult = await client.query('SELECT offer_id, product_id FROM tolip_offer_products ORDER BY offer_id, product_id');
 
     const productsByOffer = new Map<string, string[]>();
@@ -126,6 +126,7 @@ export async function loadRelationalStore(
       type: row.type,
       productIds: productsByOffer.get(row.id) || [],
       value: Number(row.value) || 0,
+      fixedCurrency: row.fixed_currency || 'yer_north',
       bundlePrice: toNumberOrNull(row.bundle_price),
       buyQuantity: Number(row.buy_quantity) || 1,
       getQuantity: Number(row.get_quantity) || 1,
@@ -469,8 +470,8 @@ export async function persistRelationalChanges(
     }
 
     await client.query(
-      'INSERT INTO tolip_offers (id,title,description,image,type,value,bundle_price,buy_quantity,get_quantity,starts_at,ends_at,is_active,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,image=EXCLUDED.image,type=EXCLUDED.type,value=EXCLUDED.value,bundle_price=EXCLUDED.bundle_price,buy_quantity=EXCLUDED.buy_quantity,get_quantity=EXCLUDED.get_quantity,starts_at=EXCLUDED.starts_at,ends_at=EXCLUDED.ends_at,is_active=EXCLUDED.is_active,updated_at=EXCLUDED.updated_at',
-      [offer.id, offer.title, offer.description || '', offer.image || '', offer.type, Number(offer.value) || 0, offer.bundlePrice ?? null, Number(offer.buyQuantity) || 1, Number(offer.getQuantity) || 1, offer.startsAt || null, offer.endsAt || null, Boolean(offer.isActive), offer.createdAt, offer.updatedAt]
+      'INSERT INTO tolip_offers (id,title,description,image,type,value,fixed_currency,bundle_price,buy_quantity,get_quantity,starts_at,ends_at,is_active,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title,description=EXCLUDED.description,image=EXCLUDED.image,type=EXCLUDED.type,value=EXCLUDED.value,fixed_currency=EXCLUDED.fixed_currency,bundle_price=EXCLUDED.bundle_price,buy_quantity=EXCLUDED.buy_quantity,get_quantity=EXCLUDED.get_quantity,starts_at=EXCLUDED.starts_at,ends_at=EXCLUDED.ends_at,is_active=EXCLUDED.is_active,updated_at=EXCLUDED.updated_at',
+      [offer.id, offer.title, offer.description || '', offer.image || '', offer.type, Number(offer.value) || 0, offer.fixedCurrency || 'yer_north', offer.bundlePrice ?? null, Number(offer.buyQuantity) || 1, Number(offer.getQuantity) || 1, offer.startsAt || null, offer.endsAt || null, Boolean(offer.isActive), offer.createdAt, offer.updatedAt]
     );
 
     await client.query('DELETE FROM tolip_offer_products WHERE offer_id = $1', [offer.id]);

@@ -3,6 +3,7 @@
  */
 
 export type OfferType = 'percentage' | 'fixed' | 'bundle' | 'buy_get';
+export type OfferCurrency = 'yer_north' | 'yer_south' | 'sar';
 
 export interface StoreOffer {
   id: string;
@@ -12,6 +13,7 @@ export interface StoreOffer {
   type: OfferType;
   productIds: string[];
   value: number;
+  fixedCurrency?: OfferCurrency;
   bundlePrice?: number | null;
   buyQuantity?: number;
   getQuantity?: number;

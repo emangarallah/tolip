@@ -23,6 +23,7 @@ export function validateOfferInput(body: any): string | null {
     return 'قيمة العرض غير صحيحة.';
   }
   if (body.type === 'percentage' && numericValue > 100) return 'نسبة الخصم لا يمكن أن تتجاوز 100%.';
+  if (body.type === 'fixed' && !['yer_north', 'yer_south', 'sar'].includes(body.fixedCurrency)) return 'يرجى اختيار عملة صحيحة لمبلغ الخصم.';
   if (body.type === 'bundle') {
     const bundlePrice = Number(body.bundlePrice);
     if (body.bundlePrice === '' || !Number.isFinite(bundlePrice) || bundlePrice < 0 || bundlePrice > 1_000_000_000) return 'سعر الحزمة غير صحيح.';
@@ -41,7 +42,7 @@ export function validateOfferInput(body: any): string | null {
     }
   }
   if (body.startsAt && body.endsAt && Date.parse(body.endsAt) <= Date.parse(body.startsAt)) return 'يجب أن يكون تاريخ الانتهاء بعد تاريخ البداية.';
-  const allowed = new Set(['id', 'title', 'description', 'image', 'type', 'productIds', 'value', 'bundlePrice', 'buyQuantity', 'getQuantity', 'startsAt', 'endsAt', 'isActive', 'createdAt', 'updatedAt']);
+  const allowed = new Set(['id', 'title', 'description', 'image', 'type', 'productIds', 'value', 'fixedCurrency', 'bundlePrice', 'buyQuantity', 'getQuantity', 'startsAt', 'endsAt', 'isActive', 'createdAt', 'updatedAt']);
   if (Object.keys(body).some((key) => !allowed.has(key))) return 'تحتوي بيانات العرض على حقول غير مسموح بها.';
   return null;
 }

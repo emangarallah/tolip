@@ -45,6 +45,7 @@ export interface NeonInitializationReadiness {
   perfumeCategoryReady: boolean;
   productCurrencyPricesReady?: boolean;
   productRegionalDiscountPricesReady?: boolean;
+  offerFixedCurrencyReady?: boolean;
 }
 
 /**
@@ -57,7 +58,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.migrationsReady &&
     readiness.rowLevelSecurityReady &&
     readiness.perfumeCategoryReady &&
-    readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false;
+    readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false &&
+    readiness.offerFixedCurrencyReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -936,10 +938,11 @@ class StoreDatabase {
       let perfumeCategoryReady = false;
       let productCurrencyPricesReady = false;
       let productRegionalDiscountPricesReady = false;
+      let offerFixedCurrencyReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -956,6 +959,10 @@ class StoreDatabase {
           [['original_price_sar', 'original_price_yer_south', 'original_price_yer_north']]
         );
         productRegionalDiscountPricesReady = installedVersions.has(4) && Number(regionalDiscountColumnsResult.rows[0]?.present) === 3;
+        const offerCurrencyColumnResult = await client.query(
+          "SELECT count(*)::int AS present FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tolip_offers' AND column_name = 'fixed_currency'"
+        );
+        offerFixedCurrencyReady = installedVersions.has(5) && Number(offerCurrencyColumnResult.rows[0]?.present) === 1;
 
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
@@ -996,6 +1003,7 @@ class StoreDatabase {
         perfumeCategoryReady,
         productCurrencyPricesReady,
         productRegionalDiscountPricesReady,
+        offerFixedCurrencyReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1014,6 +1022,10 @@ class StoreDatabase {
       if (!productRegionalDiscountPricesReady) {
         await client.query(`ALTER TABLE tolip_product_variants ADD COLUMN IF NOT EXISTS original_price_sar numeric(12,2), ADD COLUMN IF NOT EXISTS original_price_yer_south numeric(12,2), ADD COLUMN IF NOT EXISTS original_price_yer_north numeric(12,2)`);
         await client.query("INSERT INTO tolip_schema_migrations (version, name) VALUES (4, 'product-variant-regional-discount-prices') ON CONFLICT (version) DO NOTHING");
+      }
+      if (!offerFixedCurrencyReady) {
+        await client.query("ALTER TABLE tolip_offers ADD COLUMN IF NOT EXISTS fixed_currency text NOT NULL DEFAULT 'yer_north'");
+        await client.query("INSERT INTO tolip_schema_migrations (version, name) VALUES (5, 'fixed-currency-for-offers') ON CONFLICT (version) DO NOTHING");
       }
 
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
@@ -1871,10 +1883,10 @@ class StoreDatabase {
     };
 
     await context.client.query(
-      'INSERT INTO tolip_offers (id,title,description,image,type,value,bundle_price,buy_quantity,get_quantity,starts_at,ends_at,is_active,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
+      'INSERT INTO tolip_offers (id,title,description,image,type,value,fixed_currency,bundle_price,buy_quantity,get_quantity,starts_at,ends_at,is_active,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)',
       [
         offer.id, offer.title, offer.description || '', offer.image || '',
-        offer.type, Number(offer.value) || 0, offer.bundlePrice ?? null,
+        offer.type, Number(offer.value) || 0, offer.fixedCurrency || 'yer_north', offer.bundlePrice ?? null,
         Number(offer.buyQuantity) || 1, Number(offer.getQuantity) || 1,
         offer.startsAt || null, offer.endsAt || null, Boolean(offer.isActive),
         now, now,
