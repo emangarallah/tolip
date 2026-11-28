@@ -68,7 +68,13 @@ function parseProductWritePayload(body: any, partial: boolean): { value?: Record
       id: variant.id.trim(),
       name: variant.name.trim(),
       price: variant.price ?? null,
+      priceSar: variant.priceSar ?? null,
+      priceYerSouth: variant.priceYerSouth ?? null,
+      priceYerNorth: variant.priceYerNorth ?? null,
       originalPrice: variant.originalPrice ?? null,
+      originalPriceSar: variant.originalPriceSar ?? null,
+      originalPriceYerSouth: variant.originalPriceYerSouth ?? null,
+      originalPriceYerNorth: variant.originalPriceYerNorth ?? null,
       stock: variant.stock,
       ...(typeof variant.sku === 'string' && variant.sku ? { sku: variant.sku.trim() } : {}),
     }));
