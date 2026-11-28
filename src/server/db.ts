@@ -44,6 +44,7 @@ export interface NeonInitializationReadiness {
   rowLevelSecurityReady: boolean;
   perfumeCategoryReady: boolean;
   productCurrencyPricesReady?: boolean;
+  productRegionalDiscountPricesReady?: boolean;
 }
 
 /**
@@ -56,7 +57,7 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.migrationsReady &&
     readiness.rowLevelSecurityReady &&
     readiness.perfumeCategoryReady &&
-    readiness.productCurrencyPricesReady !== false;
+    readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -934,10 +935,11 @@ class StoreDatabase {
       let rowLevelSecurityReady = false;
       let perfumeCategoryReady = false;
       let productCurrencyPricesReady = false;
+      let productRegionalDiscountPricesReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -948,8 +950,12 @@ class StoreDatabase {
           "AND column_name = ANY($1::text[])",
           [['price_sar', 'price_yer_south', 'price_yer_north']]
         );
-        productCurrencyPricesReady = installedVersions.has(3) &&
-          Number(variantPriceColumnsResult.rows[0]?.present) === 3;
+        productCurrencyPricesReady = installedVersions.has(3) && Number(variantPriceColumnsResult.rows[0]?.present) === 3;
+        const regionalDiscountColumnsResult = await client.query(
+          "SELECT count(*)::int AS present FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tolip_product_variants' AND column_name = ANY($1::text[])",
+          [['original_price_sar', 'original_price_yer_south', 'original_price_yer_north']]
+        );
+        productRegionalDiscountPricesReady = installedVersions.has(4) && Number(regionalDiscountColumnsResult.rows[0]?.present) === 3;
 
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
@@ -989,6 +995,7 @@ class StoreDatabase {
         rowLevelSecurityReady,
         perfumeCategoryReady,
         productCurrencyPricesReady,
+        productRegionalDiscountPricesReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1001,17 +1008,12 @@ class StoreDatabase {
       // Add optional regional currency prices without changing existing product
       // prices. The exclusive startup lock ensures this migration runs once safely.
       if (!productCurrencyPricesReady) {
-        await client.query(
-          `ALTER TABLE tolip_product_variants
-             ADD COLUMN IF NOT EXISTS price_sar numeric(12,2),
-             ADD COLUMN IF NOT EXISTS price_yer_south numeric(12,2),
-             ADD COLUMN IF NOT EXISTS price_yer_north numeric(12,2)`
-        );
-        await client.query(
-          "INSERT INTO tolip_schema_migrations (version, name) " +
-          "VALUES (3, 'product-variant-regional-currency-prices') " +
-          "ON CONFLICT (version) DO NOTHING"
-        );
+        await client.query(`ALTER TABLE tolip_product_variants ADD COLUMN IF NOT EXISTS price_sar numeric(12,2), ADD COLUMN IF NOT EXISTS price_yer_south numeric(12,2), ADD COLUMN IF NOT EXISTS price_yer_north numeric(12,2)`);
+        await client.query("INSERT INTO tolip_schema_migrations (version, name) VALUES (3, 'product-variant-regional-currency-prices') ON CONFLICT (version) DO NOTHING");
+      }
+      if (!productRegionalDiscountPricesReady) {
+        await client.query(`ALTER TABLE tolip_product_variants ADD COLUMN IF NOT EXISTS original_price_sar numeric(12,2), ADD COLUMN IF NOT EXISTS original_price_yer_south numeric(12,2), ADD COLUMN IF NOT EXISTS original_price_yer_north numeric(12,2)`);
+        await client.query("INSERT INTO tolip_schema_migrations (version, name) VALUES (4, 'product-variant-regional-discount-prices') ON CONFLICT (version) DO NOTHING");
       }
 
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
@@ -1645,12 +1647,13 @@ class StoreDatabase {
     const variants = product.variants || [];
     if (variants.length > 0) {
       await context.client.query(
-        `INSERT INTO tolip_product_variants (id,product_id,name,price,price_sar,price_yer_south,price_yer_north,original_price,stock,sku)
-         SELECT v.id, $1, v.name, v.price, v.price_sar, v.price_yer_south, v.price_yer_north, v.original_price, v.stock, v.sku
+        `INSERT INTO tolip_product_variants (id,product_id,name,price,price_sar,price_yer_south,price_yer_north,original_price,original_price_sar,original_price_yer_south,original_price_yer_north,stock,sku)
+         SELECT v.id, $1, v.name, v.price, v.price_sar, v.price_yer_south, v.price_yer_north, v.original_price, v.original_price_sar, v.original_price_yer_south, v.original_price_yer_north, v.stock, v.sku
          FROM unnest(
            $2::text[], $3::text[], $4::numeric[], $5::numeric[], $6::numeric[],
-           $7::numeric[], $8::numeric[], $9::integer[], $10::text[]
-         ) AS v(id, name, price, price_sar, price_yer_south, price_yer_north, original_price, stock, sku)`,
+           $7::numeric[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[],
+           $12::integer[], $13::text[]
+         ) AS v(id, name, price, price_sar, price_yer_south, price_yer_north, original_price, original_price_sar, original_price_yer_south, original_price_yer_north, stock, sku)`,
         [
           product.id,
           variants.map((variant) => variant.id),
@@ -1660,6 +1663,9 @@ class StoreDatabase {
           variants.map((variant) => variant.priceYerSouth ?? null),
           variants.map((variant) => variant.priceYerNorth ?? null),
           variants.map((variant) => variant.originalPrice ?? null),
+          variants.map((variant) => variant.originalPriceSar ?? null),
+          variants.map((variant) => variant.originalPriceYerSouth ?? null),
+          variants.map((variant) => variant.originalPriceYerNorth ?? null),
           variants.map((variant) => Number(variant.stock) || 0),
           variants.map((variant) => variant.sku || null),
         ]
@@ -1708,7 +1714,7 @@ class StoreDatabase {
     if (!row) return null;
 
     const variantsResult = await context.client.query(
-      'SELECT id, name, price, price_sar, price_yer_south, price_yer_north, original_price, stock, sku FROM tolip_product_variants WHERE product_id = $1 ORDER BY id',
+      'SELECT id, name, price, price_sar, price_yer_south, price_yer_north, original_price, original_price_sar, original_price_yer_south, original_price_yer_north, stock, sku FROM tolip_product_variants WHERE product_id = $1 ORDER BY id',
       [id]
     );
     const current: Product = {
@@ -1729,6 +1735,9 @@ class StoreDatabase {
         priceYerSouth: variant.price_yer_south === null ? null : Number(variant.price_yer_south),
         priceYerNorth: variant.price_yer_north === null ? null : Number(variant.price_yer_north),
         originalPrice: variant.original_price === null ? null : Number(variant.original_price),
+        originalPriceSar: variant.original_price_sar === null ? null : Number(variant.original_price_sar),
+        originalPriceYerSouth: variant.original_price_yer_south === null ? null : Number(variant.original_price_yer_south),
+        originalPriceYerNorth: variant.original_price_yer_north === null ? null : Number(variant.original_price_yer_north),
         stock: Number(variant.stock) || 0,
         ...(variant.sku ? { sku: variant.sku } : {}),
       })),
@@ -1769,12 +1778,13 @@ class StoreDatabase {
       const variants = updated.variants || [];
       if (variants.length > 0) {
         await context.client.query(
-          `INSERT INTO tolip_product_variants (id,product_id,name,price,price_sar,price_yer_south,price_yer_north,original_price,stock,sku)
-           SELECT v.id, $1, v.name, v.price, v.price_sar, v.price_yer_south, v.price_yer_north, v.original_price, v.stock, v.sku
+          `INSERT INTO tolip_product_variants (id,product_id,name,price,price_sar,price_yer_south,price_yer_north,original_price,original_price_sar,original_price_yer_south,original_price_yer_north,stock,sku)
+           SELECT v.id, $1, v.name, v.price, v.price_sar, v.price_yer_south, v.price_yer_north, v.original_price, v.original_price_sar, v.original_price_yer_south, v.original_price_yer_north, v.stock, v.sku
            FROM unnest(
              $2::text[], $3::text[], $4::numeric[], $5::numeric[], $6::numeric[],
-             $7::numeric[], $8::numeric[], $9::integer[], $10::text[]
-           ) AS v(id, name, price, price_sar, price_yer_south, price_yer_north, original_price, stock, sku)`,
+             $7::numeric[], $8::numeric[], $9::numeric[], $10::numeric[], $11::numeric[],
+             $12::integer[], $13::text[]
+           ) AS v(id, name, price, price_sar, price_yer_south, price_yer_north, original_price, original_price_sar, original_price_yer_south, original_price_yer_north, stock, sku)`,
           [
             id,
             variants.map((variant) => variant.id),
@@ -1784,6 +1794,9 @@ class StoreDatabase {
             variants.map((variant) => variant.priceYerSouth ?? null),
             variants.map((variant) => variant.priceYerNorth ?? null),
             variants.map((variant) => variant.originalPrice ?? null),
+            variants.map((variant) => variant.originalPriceSar ?? null),
+            variants.map((variant) => variant.originalPriceYerSouth ?? null),
+            variants.map((variant) => variant.originalPriceYerNorth ?? null),
             variants.map((variant) => Number(variant.stock) || 0),
             variants.map((variant) => variant.sku || null),
           ]
