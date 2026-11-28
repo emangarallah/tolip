@@ -25,6 +25,13 @@ export function validateProductVariants(variants: any): string | null {
         (typeof variant.price !== 'number' || !Number.isFinite(variant.price) || variant.price < 0 || variant.price > MAX_PRICE)) {
       return 'سعر المنتج غير صحيح.';
     }
+    const regionalFields = ['priceSar', 'priceYerSouth', 'priceYerNorth', 'originalPriceSar', 'originalPriceYerSouth', 'originalPriceYerNorth'];
+    for (const field of regionalFields) {
+      const amount = variant[field];
+      if (amount !== null && amount !== undefined && (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0 || amount > MAX_PRICE)) {
+        return field.startsWith('originalPrice') ? 'السعر السابق للعملة غير صحيح.' : 'سعر العملة غير صحيح.';
+      }
+    }
     if (variant.originalPrice !== null && variant.originalPrice !== undefined &&
         (typeof variant.originalPrice !== 'number' || !Number.isFinite(variant.originalPrice) || variant.originalPrice < 0 || variant.originalPrice > MAX_PRICE)) {
       return 'السعر السابق غير صحيح.';
@@ -33,7 +40,7 @@ export function validateProductVariants(variants: any): string | null {
         (typeof variant.sku !== 'string' || variant.sku.length > 80)) {
       return 'رمز المنتج غير صحيح.';
     }
-    const allowedKeys = new Set(['id', 'name', 'price', 'originalPrice', 'stock', 'sku']);
+    const allowedKeys = new Set(['id', 'name', 'price', 'priceSar', 'priceYerSouth', 'priceYerNorth', 'originalPrice', 'originalPriceSar', 'originalPriceYerSouth', 'originalPriceYerNorth', 'stock', 'sku']);
     if (Object.keys(variant).some((key) => !allowedKeys.has(key))) {
       return 'تحتوي بيانات الحجم أو النوع على حقول غير مسموح بها.';
     }
