@@ -19,10 +19,15 @@ export function getRegionalPrices(variant?: ProductVariant | null): RegionalPric
     { label: 'رس', value: variant.priceSar, originalValue: variant.originalPriceSar },
   ];
 
-  return candidates.filter(
-    (entry): entry is RegionalPrice => typeof entry.value === 'number' && Number.isFinite(entry.value)
-  ).map(({ label, value, originalValue }) => ({
-    label, value,
-    originalValue: typeof originalValue === 'number' && Number.isFinite(originalValue) && originalValue > value ? originalValue : null,
-  }));
+  return candidates.flatMap((entry): RegionalPrice[] => {
+    if (typeof entry.value !== 'number' || !Number.isFinite(entry.value)) return [];
+    const originalValue = entry.originalValue;
+    return [{
+      label: entry.label,
+      value: entry.value,
+      originalValue: typeof originalValue === 'number' && Number.isFinite(originalValue) && originalValue > entry.value
+        ? originalValue
+        : null,
+    }];
+  });
 }
