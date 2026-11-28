@@ -139,17 +139,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   )}
                   {regionalPrices.length > 0 ? (
                     <div className="grid grid-cols-3 gap-1.5">
-                      {regionalPrices.map(({ label, value }) => (
+                      {regionalPrices.map(({ label, value, originalValue }) => (
                         <div key={label} className="min-w-0 rounded-lg bg-[#FAF7F2] dark:bg-[#202522] px-2 py-1.5">
                           <span className="block text-[10px] font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                          {regionalPrices.find((price) => price.label === label)?.originalValue != null && (
-                            <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A] line-through tabular-nums truncate">
-                              {regionalPrices.find((price) => price.label === label)!.originalValue!.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                          <div className="flex items-baseline justify-center flex-wrap gap-x-1">
+                            {originalValue != null && (
+                              <span className="text-[10px] text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
+                                {originalValue.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                              </span>
+                            )}
+                            <span className={`text-xs font-extrabold tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
+                              {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                             </span>
-                          )}
-                          <span className={`block text-xs font-extrabold tabular-nums truncate ${regionalPrices.find((price) => price.label === label)?.originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
-                            {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
-                          </span>
+                          </div>
                         </div>
                       ))}
                     </div>

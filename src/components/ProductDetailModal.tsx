@@ -159,17 +159,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {/* The selected variant's regional prices, shown together. */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 pb-3 border-b border-[#F0EBE6] dark:border-[#262C28]">
                 {selectedRegionalPrices.length > 0 ? (
-                  selectedRegionalPrices.map(({ label, value }) => (
+                  selectedRegionalPrices.map(({ label, value, originalValue }) => (
                     <div key={label} className="rounded-xl bg-[#FAF7F2] dark:bg-[#202522] px-3 py-2">
                       <span className="block text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                      {selectedRegionalPrices.find((price) => price.label === label)?.originalValue != null && (
-                        <span className="block text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
-                          {(selectedRegionalPrices.find((price) => price.label === label)!.originalValue! * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                      <div className="flex items-baseline flex-wrap gap-x-2">
+                        {originalValue != null && (
+                          <span className="text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
+                            {(originalValue * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                          </span>
+                        )}
+                        <span className={`text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
+                          {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                         </span>
-                      )}
-                      <span className={`block text-lg font-black tabular-nums ${selectedRegionalPrices.find((price) => price.label === label)?.originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
-                        {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
-                      </span>
+                      </div>
                       {quantity > 1 && (
                         <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A]">
                           {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} × {quantity}
@@ -212,10 +214,15 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         >
                           <span>{variant.name}</span>
                           <span className="w-full text-[10px] opacity-90 tabular-nums flex flex-col gap-0.5">
-                            {regionalPrices.length > 0 ? regionalPrices.map(({ label, value }) => (
+                            {regionalPrices.length > 0 ? regionalPrices.map(({ label, value, originalValue }) => (
                               <span key={label} className="flex items-center justify-between gap-1">
                                 <span>{label}</span>
-                                <span>{value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}</span>
+                                <span className="flex items-center gap-1">
+                                  {originalValue != null && (
+                                    <span className="line-through opacity-70">{originalValue.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}</span>
+                                  )}
+                                  <span>{value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}</span>
+                                </span>
                               </span>
                             )) : t.determinedAfterAgreement}
                           </span>
