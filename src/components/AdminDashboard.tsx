@@ -1958,23 +1958,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             dir="ltr"
                           />
                         </div>
-                        <div className="col-span-1 min-w-0 sm:col-span-2">
-                          <input
-                            type="number"
-                            min="0"
-                            value={v.originalPrice === null || v.originalPrice === undefined ? '' : v.originalPrice}
-                            onChange={(e) => {
-                              const newV = [...(editingProduct.variants || [])];
-                              const val = e.target.value === '' ? null : Number(e.target.value);
-                              newV[vIdx] = { ...newV[vIdx], originalPrice: val };
-                              setEditingProduct({ ...editingProduct, variants: newV });
-                            }}
-                            placeholder="قبل الخصم"
-                            aria-label="السعر السابق"
-                            className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
-                            dir="ltr"
-                          />
-                        </div>
+                        {([
+                          { label: 'السعر السابق سعودي', field: 'originalPriceSar' as const },
+                          { label: 'السعر السابق جنوبي', field: 'originalPriceYerSouth' as const },
+                          { label: 'السعر السابق شمالي', field: 'originalPriceYerNorth' as const },
+                        ]).map(({ label, field }) => (
+                          <div key={field} className="col-span-1 min-w-0 sm:col-span-1">
+                            <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">{label}</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={v[field] === null || v[field] === undefined ? '' : v[field]}
+                              onChange={(e) => {
+                                const newV = [...(editingProduct.variants || [])];
+                                const val = e.target.value === '' ? null : Number(e.target.value);
+                                newV[vIdx] = { ...newV[vIdx], [field]: val };
+                                setEditingProduct({ ...editingProduct, variants: newV });
+                              }}
+                              placeholder="0"
+                              aria-label={label}
+                              className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
+                              dir="ltr"
+                            />
+                          </div>
+                        ))}
                         <div className="col-span-1 min-w-0 sm:col-span-1">
                           <input
                             type="number"
