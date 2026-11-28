@@ -106,11 +106,25 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     if (appliedOffer && !['percentage', 'fixed'].includes(appliedOffer.type)) { res.status(400).json({ error: 'هذا العرض يحتاج تأكيدًا عبر واتساب ولا يمكن تطبيقه على طلب منتج منفرد.' }); return; }
     if (appliedOffer && normalizedItems.some((item) => !appliedOffer.productIds.includes(item.product.id))) { res.status(400).json({ error: 'العرض لا يشمل المنتج المحدد.' }); return; }
 
+    const fixedOfferCurrency = appliedOffer?.type === 'fixed' ? appliedOffer.fixedCurrency || 'yer_north' : 'yer_north';
+    const isRegionalFixedOffer = appliedOffer?.type === 'fixed' && fixedOfferCurrency !== 'yer_north';
+    const orderCurrencyLabel = appliedOffer?.type === 'fixed'
+      ? fixedOfferCurrency === 'sar' ? 'رس' : fixedOfferCurrency === 'yer_south' ? 'ري ج' : 'ري'
+      : 'ر.ي';
+
     let itemsTotal: number | null = 0;
     let hasUnpricedItem = false;
     const formattedItems = normalizedItems.map(({ product, variant, quantity }) => {
-      const basePrice = typeof variant.price === 'number' ? variant.price : null;
-      const price = basePrice !== null && appliedOffer ? Math.round(Math.max(0, appliedOffer.type === 'percentage' ? basePrice * (1 - appliedOffer.value / 100) : basePrice - appliedOffer.value)) : basePrice;
+      const basePrice = appliedOffer?.type === 'fixed'
+        ? fixedOfferCurrency === 'sar'
+          ? typeof variant.priceSar === 'number' ? variant.priceSar : null
+          : fixedOfferCurrency === 'yer_south'
+            ? typeof variant.priceYerSouth === 'number' ? variant.priceYerSouth : null
+            : typeof variant.priceYerNorth === 'number' ? variant.priceYerNorth : typeof variant.price === 'number' ? variant.price : null
+        : typeof variant.price === 'number' ? variant.price : null;
+      const price = basePrice !== null && appliedOffer
+        ? Math.round(Math.max(0, appliedOffer.type === 'percentage' ? basePrice * (1 - appliedOffer.value / 100) : basePrice - appliedOffer.value))
+        : basePrice;
       const itemSubtotal = price !== null ? price * quantity : null;
       if (itemSubtotal === null) {
         hasUnpricedItem = true;
@@ -139,14 +153,17 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     const storeSettings = db.getSettings();
     const requestedCity = String(customerDetails.city).trim();
     const cityOption = getDeliveryOptionForGovernorate(storeSettings.cities, requestedCity);
-    const calculatedDeliveryFee =
-      cityOption && typeof cityOption.fee === 'number' ? cityOption.fee : null;
-    const finalTotal = itemsTotal !== null && calculatedDeliveryFee !== null ? itemsTotal + calculatedDeliveryFee : itemsTotal;
+    const calculatedDeliveryFee = isRegionalFixedOffer
+      ? null
+      : cityOption && typeof cityOption.fee === 'number' ? cityOption.fee : null;
+    const finalTotal = isRegionalFixedOffer
+      ? null
+      : itemsTotal !== null && calculatedDeliveryFee !== null ? itemsTotal + calculatedDeliveryFee : itemsTotal;
 
     // Compose formatted Arabic WhatsApp message
     const itemsListText = formattedItems.map((item, idx) => {
-      const priceStr = item.unitPrice !== null ? `${item.unitPrice.toLocaleString('ar-YE')} ر.ي` : 'يحدد عبر واتساب';
-      const totalStr = item.totalPrice !== null ? `${item.totalPrice.toLocaleString('ar-YE')} ر.ي` : 'يحدد عبر واتساب';
+      const priceStr = item.unitPrice !== null ? `${item.unitPrice.toLocaleString('ar-YE')} ${orderCurrencyLabel}` : 'يحدد عبر واتساب';
+      const totalStr = item.totalPrice !== null ? `${item.totalPrice.toLocaleString('ar-YE')} ${orderCurrencyLabel}` : 'يحدد عبر واتساب';
       const regionalPricesText = [
         { label: 'الريال اليمني الشمالي (ري)', value: item.priceYerNorth },
         { label: 'الريال اليمني الجنوبي (ري ج)', value: item.priceYerSouth },
@@ -160,9 +177,15 @@ router.post('/api/orders', async (req: Request, res: Response) => {
       return `${idx + 1}. *${item.productName}*\n   الحجم/النوع: ${item.variantName}\n   الكمية: ${item.quantity}\n   الأسعار بالعملات المسجلة:\n${regionalPricesText || '   لا توجد أسعار مسجلة بالعملات الثلاث'}\n   السعر: ${priceStr}\n   الإجمالي: ${totalStr}`;
     }).join('\n\n');
 
-    const itemsTotalStr = itemsTotal !== null ? `${itemsTotal.toLocaleString('ar-YE')} ريال يمني` : 'تحدد الأسعار بعد التأكيد';
-    const deliveryFeeStr = calculatedDeliveryFee !== null ? `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني` : 'تحدد رسوم التوصيل عبر واتساب';
-    const finalTotalStr = finalTotal !== null ? `${finalTotal.toLocaleString('ar-YE')} ريال يمني` : 'يحدد الإجمالي بعد مراجعة العنوان والتوصيل';
+    const itemsTotalStr = itemsTotal !== null ? `${itemsTotal.toLocaleString('ar-YE')} ${appliedOffer?.type === 'fixed' ? orderCurrencyLabel : 'ريال يمني'}` : 'تحدد الأسعار بعد التأكيد';
+    const deliveryFeeStr = calculatedDeliveryFee !== null
+      ? `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني`
+      : isRegionalFixedOffer
+        ? 'تحدد رسوم التوصيل عبر واتساب ولا تُجمع بعملة مختلفة عن عملة العرض'
+        : 'تحدد رسوم التوصيل عبر واتساب';
+    const finalTotalStr = finalTotal !== null
+      ? `${finalTotal.toLocaleString('ar-YE')} ${appliedOffer?.type === 'fixed' ? orderCurrencyLabel : 'ريال يمني'}`
+      : 'يحدد الإجمالي بعد تأكيد رسوم التوصيل والعملة';
 
     let addressSection = `الاسم: ${customerDetails.fullName.trim()}
 رقم الهاتف: ${customerDetails.phone.trim()}
@@ -193,7 +216,7 @@ ${addressSection}
 تفاصيل الطلب:
 ${itemsListText}
 
-${appliedOffer ? 'العرض المطبق: ' + appliedOffer.title + ' (' + (appliedOffer.type === 'percentage' ? appliedOffer.value + '%' : appliedOffer.value.toLocaleString('ar-YE') + ' ر.ي') + ')\n' : ''}إجمالي المنتجات: ${itemsTotalStr}
+${appliedOffer ? 'العرض المطبق: ' + appliedOffer.title + ' (' + (appliedOffer.type === 'percentage' ? appliedOffer.value + '%' : appliedOffer.value.toLocaleString('ar-YE') + ' ' + orderCurrencyLabel) + ')\n' : ''}إجمالي المنتجات: ${itemsTotalStr}
 رسوم التوصيل: ${deliveryFeeStr}
 الإجمالي النهائي: ${finalTotalStr}
 

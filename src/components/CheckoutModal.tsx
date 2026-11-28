@@ -58,8 +58,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     product?.variants.find((variant) => variant.id === selectedVariantId) || product?.variants[0];
   const selectedRegionalPrices = getRegionalPrices(selectedVariant);
 
-  const checkoutPrice = selectedVariant?.price !== null && selectedVariant?.price !== undefined && offer
-    ? Math.round(Math.max(0, offer.type === 'percentage' ? selectedVariant.price * (1 - offer.value / 100) : selectedVariant.price - offer.value))
+  const fixedOfferCurrency = offer?.type === 'fixed' ? offer.fixedCurrency || 'yer_north' : null;
+  const isNonNorthFixedOffer = offer?.type === 'fixed' && fixedOfferCurrency !== 'yer_north';
+  const offerBasePrice = offer?.type === 'fixed'
+    ? fixedOfferCurrency === 'sar'
+      ? selectedVariant?.priceSar ?? null
+      : fixedOfferCurrency === 'yer_south'
+        ? selectedVariant?.priceYerSouth ?? null
+        : selectedVariant?.priceYerNorth ?? selectedVariant?.price ?? null
+    : selectedVariant?.price ?? null;
+  const checkoutPrice = offer && (offer.type === 'percentage' || offer.type === 'fixed') && offerBasePrice !== null
+    ? Math.round(Math.max(0, offer.type === 'percentage' ? offerBasePrice * (1 - offer.value / 100) : offerBasePrice - offer.value))
     : selectedVariant?.price ?? null;
 
   const items: OrderDraftItem[] = product && selectedVariant
@@ -78,14 +87,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   // Selected city info
   const selectedCityObj = getDeliveryOptionForGovernorate(settings.cities, city);
-  const deliveryFee = city === 'أخرى' || city === 'Other' ? null : selectedCityObj?.fee ?? null;
+  // Avoid adding a North Yemeni delivery fee to a total shown in another currency.
+  const deliveryFee = isNonNorthFixedOffer || city === 'أخرى' || city === 'Other'
+    ? null
+    : selectedCityObj?.fee ?? null;
 
   // Calculate the subtotal for the selected product.
   const itemsTotal = items.length > 0 && items.every((item) => item.price !== null)
     ? items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
     : null;
 
-  const finalTotal = itemsTotal !== null && deliveryFee !== null ? itemsTotal + deliveryFee : itemsTotal;
+  const finalTotal = isNonNorthFixedOffer
+    ? null
+    : itemsTotal !== null && deliveryFee !== null ? itemsTotal + deliveryFee : itemsTotal;
 
   // Browser Geolocation integration
   const handleGetLocation = () => {
@@ -294,19 +308,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
               {selectedVariant && selectedRegionalPrices.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {selectedRegionalPrices.map(({ label, value }) => (
-                    <div key={label} className="rounded-xl bg-white dark:bg-[#202522] border border-[#EFE9E2] dark:border-[#2D332F] px-3 py-2">
-                      <span className="block text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                      <span className="block text-sm font-extrabold text-[#1F2421] dark:text-white tabular-nums">
-                        {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
-                      </span>
-                      {quantity > 1 && (
-                        <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A]">
-                          {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} × {quantity}
+                  {selectedRegionalPrices.map(({ label, value }) => {
+                    const appliedCurrencyLabel = fixedOfferCurrency === 'sar' ? 'رس' : fixedOfferCurrency === 'yer_south' ? 'ري ج' : 'ري';
+                    const isDiscountedCurrency = offer?.type === 'fixed' && label === appliedCurrencyLabel;
+                    const displayedValue = isDiscountedCurrency ? Math.max(0, value - offer.value) : value;
+                    return (
+                      <div key={label} className="rounded-xl bg-white dark:bg-[#202522] border border-[#EFE9E2] dark:border-[#2D332F] px-3 py-2">
+                        <span className="block text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
+                        {isDiscountedCurrency && (
+                          <span className="block text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
+                            {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                          </span>
+                        )}
+                        <span className="block text-sm font-extrabold text-[#1F2421] dark:text-white tabular-nums">
+                          {(displayedValue * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                         </span>
-                      )}
-                    </div>
-                  ))}
+                        {quantity > 1 && (
+                          <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A]">
+                            {displayedValue.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} × {quantity}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               {!selectedVariant && (
