@@ -25,16 +25,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const t = translations[language];
 
   // Determine pricing display
-  const primaryVariant = product.variants[0];
   const hasVariants = product.variants.length > 1;
-
-  // Find lowest price
-  const prices = product.variants.map((v) => v.price).filter((p): p is number => p !== null);
-  const minPrice = prices.length > 0 ? Math.min(...prices) : null;
-  const originalPrice = primaryVariant?.originalPrice;
-
-  // Has discount?
-  const hasDiscount = minPrice !== null && originalPrice && originalPrice > minPrice;
+  const hasDiscount = product.variants.some((variant) => getRegionalPrices(variant).some((price) => price.originalValue !== null && price.originalValue > price.value));
   const hasAvailableVariant = product.variants.some((variant) => variant.stock > 0);
   const isAvailable = hasAvailableVariant;
 
@@ -150,7 +142,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                       {regionalPrices.map(({ label, value }) => (
                         <div key={label} className="min-w-0 rounded-lg bg-[#FAF7F2] dark:bg-[#202522] px-2 py-1.5">
                           <span className="block text-[10px] font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                          <span className="block text-xs font-extrabold text-[#1F2421] dark:text-white tabular-nums truncate">
+                          {regionalPrices.find((price) => price.label === label)?.originalValue != null && (
+                            <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A] line-through tabular-nums truncate">
+                              {regionalPrices.find((price) => price.label === label)!.originalValue!.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                            </span>
+                          )}
+                          <span className={`block text-xs font-extrabold tabular-nums truncate ${regionalPrices.find((price) => price.label === label)?.originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
                             {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                           </span>
                         </div>
