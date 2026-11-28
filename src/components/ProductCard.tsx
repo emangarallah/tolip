@@ -26,7 +26,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   // Determine pricing display
   const hasVariants = product.variants.length > 1;
-  const hasDiscount = product.variants.some((variant) => getRegionalPrices(variant).some((price) => price.originalValue !== null && price.originalValue > price.value));
+  const hasDiscount = product.variants.some((variant) => getRegionalPrices(variant).some((price) => price.originalValue != null && price.originalValue > price.value));
   const hasAvailableVariant = product.variants.some((variant) => variant.stock > 0);
   const isAvailable = hasAvailableVariant;
 
