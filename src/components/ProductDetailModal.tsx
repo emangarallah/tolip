@@ -162,7 +162,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   selectedRegionalPrices.map(({ label, value }) => (
                     <div key={label} className="rounded-xl bg-[#FAF7F2] dark:bg-[#202522] px-3 py-2">
                       <span className="block text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                      <span className="block text-lg font-black text-[#1F2421] dark:text-white tabular-nums">
+                      {selectedRegionalPrices.find((price) => price.label === label)?.originalValue != null && (
+                        <span className="block text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
+                          {(selectedRegionalPrices.find((price) => price.label === label)!.originalValue! * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                        </span>
+                      )}
+                      <span className={`block text-lg font-black tabular-nums ${selectedRegionalPrices.find((price) => price.label === label)?.originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
                         {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                       </span>
                       {quantity > 1 && (
