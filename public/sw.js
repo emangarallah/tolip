@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'tolip-shell-v3';
+const SHELL_CACHE = 'tolip-shell-v4';
 const DATA_CACHE = 'tolip-data-v1';
-const STATIC_CACHE = 'tolip-static-v1';
+const STATIC_CACHE = 'tolip-static-v2';
 const IMAGE_CACHE = 'tolip-images-v1';
 const ACTIVE_CACHES = [SHELL_CACHE, DATA_CACHE, STATIC_CACHE, IMAGE_CACHE];
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/images/tolip-logo.png'];
