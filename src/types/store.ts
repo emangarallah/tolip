@@ -29,7 +29,10 @@ export interface ProductVariant {
   priceSar?: number | null; // Saudi riyal price
   priceYerSouth?: number | null; // Southern Yemeni riyal price
   priceYerNorth?: number | null; // Northern Yemeni riyal price
-  originalPrice?: number | null; // For discounts
+  originalPrice?: number | null; // Legacy/base before-discount price
+  originalPriceSar?: number | null;
+  originalPriceYerSouth?: number | null;
+  originalPriceYerNorth?: number | null;
   stock: number;
   sku?: string;
 }
