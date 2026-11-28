@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'tolip-shell-v4';
+const SHELL_CACHE = 'tolip-shell-v5';
 const DATA_CACHE = 'tolip-data-v1';
-const STATIC_CACHE = 'tolip-static-v2';
+const STATIC_CACHE = 'tolip-static-v3';
 const IMAGE_CACHE = 'tolip-images-v1';
 const ACTIVE_CACHES = [SHELL_CACHE, DATA_CACHE, STATIC_CACHE, IMAGE_CACHE];
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/images/tolip-logo.png'];
@@ -105,35 +105,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Return the last downloaded page immediately, then refresh the app shell
-  // quietly in the background when the network is available.
+  // Always serve the current deployment's HTML first. The previous
+  // cache-first navigation strategy could keep an old index.html whose
+  // fingerprinted chunks no longer exist on Vercel, causing dynamic-import 404s.
   if (request.mode === 'navigate' && isSameOrigin) {
-    const cachePromise = caches.open(SHELL_CACHE);
-    const updatePromise = fetch(request).then(async (response) => {
-      if (response.ok) {
-        const cache = await cachePromise;
-        try {
-          await cache.put('/', response.clone());
-        } catch {
-          // A cache write failure must not block page navigation.
-        }
-      }
-      return response;
-    }).catch(() => null);
-    event.waitUntil(updatePromise.then(() => undefined));
-
     event.respondWith((async () => {
-      const cache = await cachePromise;
-      const cached = await cache.match('/');
-      if (cached) return cached;
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response.ok) {
+          const cache = await caches.open(SHELL_CACHE);
+          cache.put('/', response.clone()).catch(() => undefined);
+        }
+        return response;
+      } catch {
+        const cache = await caches.open(SHELL_CACHE);
+        const cached = await cache.match('/');
+        if (cached) return cached;
 
-      const networkResponse = await updatePromise;
-      if (networkResponse) return networkResponse;
-
-      return new Response(
-        '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>توليب</title><body style="font-family:Arial,sans-serif;padding:24px;text-align:center"><h2>لا يوجد اتصال بالإنترنت</h2><p>افتحي المتجر مرة أخرى عند توفر الاتصال.</p></body></html>',
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
+        return new Response(
+          '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>توليب</title><body style="font-family:Arial,sans-serif;padding:24px;text-align:center"><h2>لا يوجد اتصال بالإنترنت</h2><p>افتحي المتجر مرة أخرى عند توفر الاتصال.</p></body></html>',
+          { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+        );
+      }
     })());
     return;
   }
@@ -155,8 +148,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Vite files have fingerprinted names, so cache-first is safe and avoids
-  // waiting for repeated downloads of JavaScript and CSS on weak connections.
+  // Fetch fingerprinted JS/CSS from the active deployment first. Use a
+  // cached copy only when offline; never mask an HTTP 404 with an old chunk.
   if (isSameOrigin && (
     url.pathname.startsWith('/assets/') ||
     request.destination === 'script' ||
@@ -164,12 +157,17 @@ self.addEventListener('fetch', (event) => {
   )) {
     event.respondWith((async () => {
       const cache = await caches.open(STATIC_CACHE);
-      const cached = await cache.match(request);
-      if (cached) return cached;
-
       try {
-        return await fetchAndStore(STATIC_CACHE, request, MAX_CACHED_ASSETS);
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response.ok) {
+          await storeResponse(STATIC_CACHE, request, response, MAX_CACHED_ASSETS);
+        } else if (response.status === 404) {
+          await cache.delete(request);
+        }
+        return response;
       } catch {
+        const cached = await cache.match(request);
+        if (cached) return cached;
         return new Response('', { status: 504, statusText: 'Asset unavailable offline' });
       }
     })());
