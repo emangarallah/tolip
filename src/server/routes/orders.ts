@@ -420,6 +420,28 @@ const handleAdminOrderStatusUpdate = async (req: Request, res: Response) => {
 };
 
 // Stable POST endpoint used by the admin orders tab.
+router.put('/api/orders/:id/delivery-fee', requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const fee = req.body?.deliveryFee;
+    if (typeof fee !== 'number' || !Number.isSafeInteger(fee) || fee < 0 || fee > 100_000_000) {
+      res.status(400).json({ error: 'رسوم التوصيل يجب أن تكون مبلغًا صحيحًا بالريال الشمالي القديم.' });
+      return;
+    }
+
+    const updated = await db.updateOrderDeliveryFeeInStore(req.params.id, fee);
+    if (!updated) {
+      res.status(404).json({ error: 'الطلب غير موجود أو لم يتم تسجيل إجمالي منتجاته المحوّل بعد.' });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, order: updated });
+  } catch (err) {
+    console.error('Delivery fee update failed:', err);
+    res.status(500).json({ error: 'تعذر حفظ رسوم التوصيل المتفق عليها.' });
+  }
+});
+
 router.post('/api/orders/status', requireAdmin, handleAdminOrderStatusUpdate);
 
 // Keep the previous PATCH endpoint available for existing clients.
