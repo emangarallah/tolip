@@ -3,7 +3,7 @@ import { X, MapPin, Phone, User, MessageCircle, AlertCircle, Navigation, Loader2
 import type { OrderDraftItem, CustomerDetails, StoreSettings, Order, Product, StoreOffer, OrderCurrency } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
-import { YEMEN_GOVERNORATES } from '../utils/yemen-governorates.ts';
+import { YEMEN_GOVERNORATES, SAUDI_REGIONS } from '../utils/yemen-governorates.ts';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -33,6 +33,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const t = translations[language];
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [countryCode, setCountryCode] = useState<'YE' | 'SA'>('YE');
   const [city, setCity] = useState('أمانة العاصمة');
   const [customCity, setCustomCity] = useState('');
   const [area, setArea] = useState('');
@@ -53,6 +54,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (!product) return;
     setSelectedVariantId(initialVariantId || product.variants[0]?.id || '');
     setSelectedCurrency('');
+    setCountryCode('YE');
+    setCity('أمانة العاصمة');
+    setCustomCity('');
     setQuantity(Math.max(1, Math.floor(initialQuantity || 1)));
   }, [product?.id, initialVariantId, initialQuantity, isOpen]);
 
@@ -112,29 +116,34 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const deliveryCity = city === 'أخرى' || city === 'Other' ? customCity : city;
   const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
-  // Southern-currency delivery is 4,000 in the customer's selected currency.
-  // Store only its northern equivalent for unified reporting.
-  const deliveryFee: number | null = selectedCurrency === 'yer_south'
-    ? Math.round(4000 * southToNorthRate)
-    : selectedCurrency === 'yer_north'
-      ? (isSanaa ? 1000 : 2000)
-      : selectedCurrency === 'sar'
-        ? Math.round(200 * sarToNorthRate)
+  const isSaudiDestination = countryCode === 'SA';
+  // Saudi delivery is 200 SAR only for Saudi-priced orders delivered in Saudi Arabia.
+  // Other currencies sent to Saudi Arabia require a delivery quote via WhatsApp.
+  const deliveryFee: number | null = isSaudiDestination
+    ? selectedCurrency === 'sar' ? Math.round(200 * sarToNorthRate) : null
+    : selectedCurrency === 'yer_south'
+      ? Math.round(4000 * southToNorthRate)
+      : selectedCurrency === 'yer_north'
+        ? (isSanaa ? 1000 : 2000)
         : null;
-  const deliveryFeeNote = selectedCurrency === 'yer_south'
-    ? '4,000 بالعملة المختارة'
-    : selectedCurrency === 'sar'
-      ? `200 ريال سعودي (يعادل ${deliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
-      : deliveryFee === null
-        ? 'يحدد لاحقًا'
-        : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
-  const deliveryFeeDisplay = selectedCurrency === 'yer_south'
-    ? '4,000 بالعملة المختارة'
-    : selectedCurrency === 'sar'
-      ? '200 ريال سعودي'
-      : deliveryFee !== null
-        ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
-        : 'يحدد لاحقًا';
+  const deliveryFeeNote = isSaudiDestination && selectedCurrency !== 'sar'
+    ? 'رسوم التوصيل إلى السعودية تحدد عبر واتساب'
+    : selectedCurrency === 'yer_south'
+      ? '4,000 بالعملة المختارة'
+      : selectedCurrency === 'sar'
+        ? `200 ريال سعودي (يعادل ${deliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+        : deliveryFee === null
+          ? 'يحدد لاحقًا'
+          : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+  const deliveryFeeDisplay = isSaudiDestination && selectedCurrency !== 'sar'
+    ? 'يحدد عبر واتساب'
+    : selectedCurrency === 'yer_south'
+      ? '4,000 بالعملة المختارة'
+      : selectedCurrency === 'sar'
+        ? '200 ريال سعودي'
+        : deliveryFee !== null
+          ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
+          : 'يحدد لاحقًا';
   const finalTotal: number | null = itemsTotalNorth !== null && deliveryFee !== null
     ? itemsTotalNorth + deliveryFee
     : null;
@@ -192,6 +201,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setErrorMsg(language === 'ar' ? 'يرجى إدخال رقم هاتف صحيح.' : 'Please enter a valid phone number.');
       return;
     }
+    if (selectedCurrency === 'sar' && countryCode !== 'SA') {
+      setErrorMsg(language === 'ar'
+        ? 'عند اختيار سعر المنتج بالريال السعودي، يجب اختيار المملكة العربية السعودية كدولة للتوصيل.'
+        : 'When the product price is in SAR, the delivery country must be Saudi Arabia.');
+      return;
+    }
     const finalCityName = (city === 'أخرى' || city === 'Other') ? customCity.trim() : city;
     if (!finalCityName) {
       setErrorMsg(language === 'ar' ? 'يرجى تحديد المدينة.' : 'Please select your city.');
@@ -221,6 +236,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const customerDetails: CustomerDetails = {
       fullName: fullName.trim(),
       phone: phone.trim(),
+      countryCode,
       city: finalCityName,
       area: area.trim() || undefined,
       detailedAddress: detailedAddress.trim(),
@@ -474,24 +490,50 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           {/* Delivery Location Info */}
           <div className="space-y-4 pt-2 border-t border-[#F0EBE6] dark:border-[#262C28]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#C74169] dark:text-[#E06287]">
-              {t.yemenDeliveryAddress}
+              {language === 'ar' ? 'عنوان التوصيل' : 'Delivery address'}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* City */}
+              {/* Country */}
               <div>
                 <label className="text-xs font-semibold text-[#1F2421] dark:text-white block mb-1">
-                  {t.governorateCity} <span className="text-red-500">*</span>
+                  {language === 'ar' ? 'الدولة' : 'Country'} <span className="text-red-500">*</span>
                 </label>
                 <select
+                  required
+                  value={countryCode}
+                  onChange={(e) => {
+                    const nextCountry = e.target.value as 'YE' | 'SA';
+                    setCountryCode(nextCountry);
+                    setCity(nextCountry === 'SA' ? SAUDI_REGIONS[0] : YEMEN_GOVERNORATES[0]);
+                    setCustomCity('');
+                  }}
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] focus:border-[#C74169] text-xs text-[#1F2421] dark:text-white transition-all bg-[#FCFCFA] dark:bg-[#1E2320]"
+                >
+                  <option value="YE">اليمن</option>
+                  <option value="SA">المملكة العربية السعودية</option>
+                </select>
+                {selectedCurrency === 'sar' && countryCode !== 'SA' && (
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#C74169] dark:text-[#E98EAD]">
+                    عند اختيار السعر بالريال السعودي، اختاري المملكة العربية السعودية.
+                  </p>
+                )}
+              </div>
+
+              {/* City / Governorate / Administrative Region */}
+              <div>
+                <label className="text-xs font-semibold text-[#1F2421] dark:text-white block mb-1">
+                  {countryCode === 'SA' ? (language === 'ar' ? 'المنطقة الإدارية' : 'Administrative region') : t.governorateCity}
+                  <span className="text-red-500"> *</span>
+                </label>
+                <select
+                  required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] focus:border-[#C74169] text-xs text-[#1F2421] dark:text-white transition-all bg-[#FCFCFA] dark:bg-[#1E2320]"
                 >
-                  {YEMEN_GOVERNORATES.map((governorate) => (
-                    <option key={governorate} value={governorate}>
-                      {governorate}
-                    </option>
+                  {(countryCode === 'SA' ? SAUDI_REGIONS : YEMEN_GOVERNORATES).map((region) => (
+                    <option key={region} value={region}>{region}</option>
                   ))}
                   <option value="أخرى">{t.otherCity}</option>
                 </select>
@@ -524,7 +566,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   required
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
-                  placeholder={t.areaPlaceholder}
+                  placeholder={countryCode === 'SA' ? (language === 'ar' ? 'مثال: حي الياسمين، حي النرجس، إلخ' : 'e.g. Al Yasmin, Al Narjis') : t.areaPlaceholder}
                   className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] focus:border-[#C74169] text-xs text-[#1F2421] dark:text-white bg-[#FCFCFA] dark:bg-[#1E2320]"
                 />
               </div>
