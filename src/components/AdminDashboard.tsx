@@ -2402,7 +2402,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                     <div className="flex justify-between gap-2">
                       <span>رسوم التوصيل (شمالي قديم):</span>
-                      <span className="font-bold tabular-nums">{viewingOrder.deliveryFee !== null ? `${viewingOrder.deliveryFee.toLocaleString('ar-YE')} ريال شمالي قديم` : viewingOrder.deliveryFeeNote || 'يحدد لاحقًا'}</span>
+                      <span className="font-bold tabular-nums">{viewingOrder.deliveryFeeNote || (viewingOrder.deliveryFee !== null ? `${viewingOrder.deliveryFee.toLocaleString('ar-YE')} ريال شمالي قديم` : 'يحدد لاحقًا')}</span>
                     </div>
                     <div className="rounded-xl bg-white dark:bg-[#1A1F1C] border border-[#EAE3DC] dark:border-[#2D3830] p-3 space-y-2">
                       <label className="block font-semibold text-[#1F2421] dark:text-white">
