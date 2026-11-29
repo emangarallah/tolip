@@ -48,8 +48,14 @@ router.post('/api/admin/login', async (req: Request, res: Response) => {
 
     const admin = db.getAdminInfo();
     await clearLoginAttempts(req);
-    const sessionVersion = db.rotateAdminSession();
-    const token = generateToken({ email: admin.email, id: admin.id, sessionVersion, role: 'admin' });
+    const session = await db.createAdminSession();
+    const token = generateToken({
+      email: admin.email,
+      id: admin.id,
+      sessionVersion: db.getAdminSessionVersion(),
+      sessionId: session.sessionId,
+      role: 'admin',
+    }, session.expiresAt);
 
     res.json({
       success: true,
@@ -70,16 +76,16 @@ router.get('/api/admin/me', requireAdmin, (req: Request, res: Response) => {
   }
 });
 
-router.post('/api/admin/logout', requireAdmin, (req: Request, res: Response) => {
+router.post('/api/admin/logout', requireAdmin, async (req: Request, res: Response) => {
   try {
-    db.rotateAdminSession();
+    await db.revokeAdminSession((req as any).admin.sessionId);
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ error: 'تعذر إنهاء جلسة المسؤول' });
   }
 });
 
-router.post('/api/admin/change-password', requireAdmin, (req: Request, res: Response) => {
+router.post('/api/admin/change-password', requireAdmin, async (req: Request, res: Response) => {
   try {
     const { currentPassword, newEmail, newPassword } = req.body || {};
     const allowedFields = new Set(['currentPassword', 'newEmail', 'newPassword']);
@@ -117,7 +123,14 @@ router.post('/api/admin/change-password', requireAdmin, (req: Request, res: Resp
     }
 
     const updated = db.updateAdminCredentials(newEmail, newPassword);
-    const newToken = generateToken({ email: updated.email, id: updated.id, sessionVersion: db.getAdminSessionVersion(), role: 'admin' });
+    const session = await db.createAdminSession();
+    const newToken = generateToken({
+      email: updated.email,
+      id: updated.id,
+      sessionVersion: db.getAdminSessionVersion(),
+      sessionId: session.sessionId,
+      role: 'admin',
+    }, session.expiresAt);
 
     res.json({
       success: true,
