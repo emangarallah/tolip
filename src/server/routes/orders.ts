@@ -231,7 +231,7 @@ router.post('/api/orders', async (req: Request, res: Response) => {
 
     const itemsTotalStr = itemsTotal !== null ? `${itemsTotal.toLocaleString('ar-YE')} ${orderCurrencyLabel}` : 'تحدد الأسعار بعد التأكيد';
     const itemsTotalNorthStr = itemsTotalNorth !== null ? `${itemsTotalNorth.toLocaleString('ar-YE')} ريال يمني شمالي قديم` : 'غير متاح';
-    const deliveryFeeStr = calculatedDeliveryFee !== null ? deliveryFeeNote : 'يحدد لاحقًا';
+    const deliveryFeeStr = deliveryFeeNote;
     const finalTotalStr = finalTotal !== null
       ? `${finalTotal.toLocaleString('ar-YE')} ريال يمني شمالي قديم`
       : `${itemsTotalNorthStr} (قبل رسوم التوصيل التي ستحدد لاحقًا)`;
