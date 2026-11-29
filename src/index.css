@@ -515,3 +515,127 @@ html.dark .admin-dashboard button:disabled { cursor: not-allowed; }
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+/* Keep the admin navigation visible as a slim, fixed right-side rail on phones. */
+@media (max-width: 767px) {
+  .admin-dashboard .admin-layout {
+    flex-direction: row !important;
+    align-items: stretch !important;
+  }
+
+  .admin-dashboard .admin-sidebar {
+    position: relative !important;
+    z-index: 5;
+    display: flex !important;
+    flex: 0 0 3.75rem !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 3.75rem !important;
+    min-width: 3.75rem !important;
+    max-width: 3.75rem !important;
+    height: 100% !important;
+    max-height: none !important;
+    padding: 0.5rem 0.35rem !important;
+    gap: 0.45rem !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-bottom: 0 !important;
+    border-left: 1px solid #F0EBE6 !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  html.dark .admin-dashboard .admin-sidebar {
+    border-left-color: #222724 !important;
+  }
+
+  .admin-dashboard .admin-sidebar button {
+    display: flex !important;
+    flex: 0 0 2.75rem !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 2.75rem !important;
+    padding: 0 !important;
+    border-radius: 0.85rem !important;
+    overflow: hidden !important;
+  }
+
+  .admin-dashboard .admin-sidebar button > span {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .admin-dashboard .admin-sidebar button > svg {
+    flex: 0 0 auto !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+  }
+
+  .admin-dashboard .admin-main-content {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+  }
+}
+
+/* Match the same right-side icon rail on touch devices in landscape mode. */
+@media (pointer: coarse) and (max-device-width: 1024px) {
+  .admin-dashboard .admin-layout {
+    flex-direction: row !important;
+  }
+
+  .admin-dashboard .admin-sidebar {
+    flex: 0 0 3.75rem !important;
+    flex-direction: column !important;
+    width: 3.75rem !important;
+    min-width: 3.75rem !important;
+    max-width: 3.75rem !important;
+    height: 100% !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-bottom: 0 !important;
+    border-left: 1px solid #F0EBE6 !important;
+  }
+
+  html.dark .admin-dashboard .admin-sidebar {
+    border-left-color: #222724 !important;
+  }
+
+  .admin-dashboard .admin-sidebar button {
+    flex: 0 0 2.75rem !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 2.75rem !important;
+    padding: 0 !important;
+  }
+
+  .admin-dashboard .admin-sidebar button > span {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+  }
+
+  .admin-dashboard .admin-main-content {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+}
