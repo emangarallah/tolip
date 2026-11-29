@@ -19,6 +19,15 @@ router.post('/api/orders', async (req: Request, res: Response) => {
       res.status(400).json({ error: 'يرجى اختيار عملة تسعير المنتج قبل تأكيد الطلب.' });
       return;
     }
+    const countryCode = customerDetails?.countryCode;
+    if (!['YE', 'SA'].includes(countryCode)) {
+      res.status(400).json({ error: 'يرجى اختيار دولة التوصيل: اليمن أو المملكة العربية السعودية.' });
+      return;
+    }
+    if (selectedCurrency === 'sar' && countryCode !== 'SA') {
+      res.status(400).json({ error: 'الطلبات المسعّرة بالريال السعودي يجب أن يكون بلد التوصيل فيها المملكة العربية السعودية.' });
+      return;
+    }
 
     const requiredCustomerFields = ['fullName', 'phone', 'city', 'area', 'detailedAddress'];
     if (
@@ -39,6 +48,7 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     const safeCustomerDetails = {
       fullName: customerDetails.fullName.trim(),
       phone: customerDetails.phone.trim(),
+      countryCode: countryCode as 'YE' | 'SA',
       city: customerDetails.city.trim(),
       area: customerDetails.area.trim(),
       detailedAddress: customerDetails.detailedAddress.trim(),
@@ -179,22 +189,25 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     const itemsTotalNorth = itemsTotal !== null ? Math.round(itemsTotal * conversionRateToNorth) : null;
     const deliveryCity = safeCustomerDetails.city;
     const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
-    // Keep the southern delivery fee at 4,000 in the customer's selected currency.
-    // Convert it to old northern YER only for unified totals and sales reporting.
-    const calculatedDeliveryFee: number | null = selectedCurrency === 'yer_south'
-      ? Math.round(4000 * southToNorthRate)
-      : selectedCurrency === 'yer_north'
-        ? (isSanaa ? 1000 : 2000)
-        : selectedCurrency === 'sar'
-          ? Math.round(200 * sarToNorthRate)
+    const isSaudiDestination = safeCustomerDetails.countryCode === 'SA';
+    // Apply the fixed Saudi delivery amount only to Saudi destinations priced in SAR.
+    // If a Saudi destination is priced in Yemeni riyals, agree its international delivery fee on WhatsApp.
+    const calculatedDeliveryFee: number | null = isSaudiDestination
+      ? selectedCurrency === 'sar' ? Math.round(200 * sarToNorthRate) : null
+      : selectedCurrency === 'yer_south'
+        ? Math.round(4000 * southToNorthRate)
+        : selectedCurrency === 'yer_north'
+          ? (isSanaa ? 1000 : 2000)
           : null;
-    const deliveryFeeNote = selectedCurrency === 'yer_south'
-      ? '4,000 بالعملة المختارة'
-      : selectedCurrency === 'sar'
-        ? `200 ريال سعودي (يعادل ${calculatedDeliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
-        : calculatedDeliveryFee === null
-          ? 'يحدد لاحقًا'
-          : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+    const deliveryFeeNote = isSaudiDestination && selectedCurrency !== 'sar'
+      ? 'رسوم التوصيل إلى السعودية تحدد عبر واتساب'
+      : selectedCurrency === 'yer_south'
+        ? '4,000 بالعملة المختارة'
+        : selectedCurrency === 'sar'
+          ? `200 ريال سعودي (يعادل ${calculatedDeliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+          : calculatedDeliveryFee === null
+            ? 'يحدد لاحقًا'
+            : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
     const finalTotal: number | null = itemsTotalNorth !== null && calculatedDeliveryFee !== null
       ? itemsTotalNorth + calculatedDeliveryFee
       : null;
@@ -218,14 +231,16 @@ router.post('/api/orders', async (req: Request, res: Response) => {
 
     const itemsTotalStr = itemsTotal !== null ? `${itemsTotal.toLocaleString('ar-YE')} ${orderCurrencyLabel}` : 'تحدد الأسعار بعد التأكيد';
     const itemsTotalNorthStr = itemsTotalNorth !== null ? `${itemsTotalNorth.toLocaleString('ar-YE')} ريال يمني شمالي قديم` : 'غير متاح';
-    const deliveryFeeStr = calculatedDeliveryFee !== null ? deliveryFeeNote : 'يحدد لاحقًا';
+    const deliveryFeeStr = deliveryFeeNote;
     const finalTotalStr = finalTotal !== null
       ? `${finalTotal.toLocaleString('ar-YE')} ريال يمني شمالي قديم`
       : `${itemsTotalNorthStr} (قبل رسوم التوصيل التي ستحدد لاحقًا)`;
 
-    let addressSection = `الاسم: ${customerDetails.fullName.trim()}
-رقم الهاتف: ${customerDetails.phone.trim()}
-المدينة: ${customerDetails.city.trim()}
+    const destinationCountryName = safeCustomerDetails.countryCode === 'SA' ? 'المملكة العربية السعودية' : 'اليمن';
+    let addressSection = `الاسم: ${safeCustomerDetails.fullName}
+رقم الهاتف: ${safeCustomerDetails.phone}
+الدولة: ${destinationCountryName}
+المنطقة/المحافظة: ${safeCustomerDetails.city}
 المنطقة/الحي: ${customerDetails.area ? customerDetails.area.trim() : 'غير محدد'}
 العنوان التفصيلي: ${customerDetails.detailedAddress.trim()}
 أقرب معلم: ${customerDetails.nearestLandmark ? customerDetails.nearestLandmark.trim() : 'لا يوجد'}`;
@@ -319,6 +334,9 @@ router.post('/api/orders/track', (req: Request, res: Response) => {
     res.json({
       orderNumber: order.orderNumber,
       status: order.status,
+      countryCode: order.customerDetails?.countryCode || 'YE',
+      city: order.customerDetails?.city || '',
+      area: order.customerDetails?.area || '',
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
       items: order.items.map((item: any) => ({

@@ -85,6 +85,8 @@ export interface OrderDraftItem {
 export interface CustomerDetails {
   fullName: string;
   phone: string;
+  /** ISO country code; optional on legacy orders created before country selection was added. */
+  countryCode?: 'YE' | 'SA';
   city: string;
   area?: string;
   detailedAddress: string;

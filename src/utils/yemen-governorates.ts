@@ -46,3 +46,21 @@ export function getDeliveryOptionForGovernorate(
 
   return cities.find((option) => option.city === configuredName);
 }
+
+
+/** Saudi Arabia's 13 administrative regions used by the delivery form. */
+export const SAUDI_REGIONS = [
+  'منطقة الرياض',
+  'منطقة مكة المكرمة',
+  'منطقة المدينة المنورة',
+  'منطقة القصيم',
+  'المنطقة الشرقية',
+  'منطقة عسير',
+  'منطقة تبوك',
+  'منطقة حائل',
+  'منطقة الحدود الشمالية',
+  'منطقة جازان',
+  'منطقة نجران',
+  'منطقة الباحة',
+  'منطقة الجوف',
+] as const;
