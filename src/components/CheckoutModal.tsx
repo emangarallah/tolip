@@ -3,7 +3,7 @@ import { X, MapPin, Phone, User, MessageCircle, AlertCircle, Navigation, Loader2
 import type { OrderDraftItem, CustomerDetails, StoreSettings, Order, Product, StoreOffer } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
-import { getDeliveryOptionForGovernorate, YEMEN_GOVERNORATES } from '../utils/yemen-governorates.ts';
+import { YEMEN_GOVERNORATES } from '../utils/yemen-governorates.ts';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -59,7 +59,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const selectedRegionalPrices = getRegionalPrices(selectedVariant);
 
   const fixedOfferCurrency = offer?.type === 'fixed' ? offer.fixedCurrency || 'yer_north' : null;
-  const isNonNorthFixedOffer = offer?.type === 'fixed' && fixedOfferCurrency !== 'yer_north';
   const offerBasePrice = offer?.type === 'fixed'
     ? fixedOfferCurrency === 'sar'
       ? selectedVariant?.priceSar ?? null
@@ -85,21 +84,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       }]
     : [];
 
-  // Selected city info
-  const selectedCityObj = getDeliveryOptionForGovernorate(settings.cities, city);
-  // Avoid adding a North Yemeni delivery fee to a total shown in another currency.
-  const deliveryFee = isNonNorthFixedOffer || city === 'أخرى' || city === 'Other'
-    ? null
-    : selectedCityObj?.fee ?? null;
+  // Delivery fees are agreed with the customer after the order is reviewed.
+  const deliveryFee: number | null = null;
 
   // Calculate the subtotal for the selected product.
   const itemsTotal = items.length > 0 && items.every((item) => item.price !== null)
     ? items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
     : null;
 
-  const finalTotal = isNonNorthFixedOffer
-    ? null
-    : itemsTotal !== null && deliveryFee !== null ? itemsTotal + deliveryFee : itemsTotal;
+  // The final total is confirmed after the delivery fee is agreed.
+  const finalTotal: number | null = null;
 
   // Browser Geolocation integration
   const handleGetLocation = () => {
@@ -556,7 +550,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
                 <span>{t.deliveryFee}</span>
                 <span className="font-semibold tabular-nums text-[#8C4A5E] dark:text-[#E06287]">
-                  {deliveryFee !== null ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currencyShort}` : t.deliveryDeterminedViaWhatsApp}
+                  {t.determinedAfterAgreement}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-extrabold text-[#1F2421] dark:text-white pt-1 border-t border-[#EAE3DC] dark:border-[#2D332F]">
