@@ -179,19 +179,22 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     const itemsTotalNorth = itemsTotal !== null ? Math.round(itemsTotal * conversionRateToNorth) : null;
     const deliveryCity = safeCustomerDetails.city;
     const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
-    // All delivery fees are expressed in old northern Yemeni riyals.
+    // Keep the southern delivery fee at 4,000 in the customer's selected currency.
+    // Convert it to old northern YER only for unified totals and sales reporting.
     const calculatedDeliveryFee: number | null = selectedCurrency === 'yer_south'
-      ? 4000
+      ? Math.round(4000 * southToNorthRate)
       : selectedCurrency === 'yer_north'
         ? (isSanaa ? 1000 : 2000)
         : selectedCurrency === 'sar'
           ? Math.round(200 * sarToNorthRate)
           : null;
-    const deliveryFeeNote = selectedCurrency === 'sar'
-      ? `200 ريال سعودي (يعادل ${calculatedDeliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
-      : calculatedDeliveryFee === null
-        ? 'يحدد لاحقًا'
-        : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+    const deliveryFeeNote = selectedCurrency === 'yer_south'
+      ? '4,000 بالعملة المختارة'
+      : selectedCurrency === 'sar'
+        ? `200 ريال سعودي (يعادل ${calculatedDeliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+        : calculatedDeliveryFee === null
+          ? 'يحدد لاحقًا'
+          : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
     const finalTotal: number | null = itemsTotalNorth !== null && calculatedDeliveryFee !== null
       ? itemsTotalNorth + calculatedDeliveryFee
       : null;
