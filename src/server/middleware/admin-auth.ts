@@ -3,7 +3,7 @@ import { db, verifyToken } from '../db.ts';
 
 // Admin authentication and login throttling middleware.
 // Validate the bearer token against the current admin record, not only its signature.
-export function getAdminPayload(req: Request): { email: string; id: string } | null {
+export function getAdminPayload(req: Request): { email: string; id: string; sessionId: string } | null {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
 
@@ -18,7 +18,8 @@ export function getAdminPayload(req: Request): { email: string; id: string } | n
     payload.role !== 'admin' ||
     payload.id !== currentAdmin.id ||
     payload.email.toLowerCase() !== currentAdmin.email.toLowerCase() ||
-    payload.sessionVersion !== db.getAdminSessionVersion()
+    payload.sessionVersion !== db.getAdminSessionVersion() ||
+    !db.hasValidAdminSession()
   ) {
     return null;
   }
