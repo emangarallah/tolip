@@ -116,10 +116,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     ? 4000
     : selectedCurrency === 'yer_north'
       ? (isSanaa ? 1000 : 2000)
-      : null;
-  const deliveryFeeNote = deliveryFee === null
-    ? 'يحدد لاحقًا'
-    : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+      : selectedCurrency === 'sar'
+        ? Math.round(200 * sarToNorthRate)
+        : null;
+  const deliveryFeeNote = selectedCurrency === 'sar'
+    ? `200 ريال سعودي (يعادل ${deliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+    : deliveryFee === null
+      ? 'يحدد لاحقًا'
+      : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+  const deliveryFeeDisplay = selectedCurrency === 'sar'
+    ? '200 ريال سعودي'
+    : deliveryFee !== null
+      ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
+      : 'يحدد لاحقًا';
   const finalTotal: number | null = itemsTotalNorth !== null && deliveryFee !== null
     ? itemsTotalNorth + deliveryFee
     : null;
@@ -627,9 +636,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
                 <span>{t.deliveryFee}</span>
                 <span className="font-semibold tabular-nums text-[#8C4A5E] dark:text-[#E06287]">
-                  {deliveryFee !== null
-                    ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
-                    : 'يحدد لاحقًا'}
+                  {deliveryFeeDisplay}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-extrabold text-[#1F2421] dark:text-white pt-1 border-t border-[#EAE3DC] dark:border-[#2D332F]">
