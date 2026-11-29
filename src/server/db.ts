@@ -2360,7 +2360,8 @@ class StoreDatabase {
        ),
        recent_orders AS (
          SELECT
-           o.id, o.order_number, o.customer_details, o.items_total, o.delivery_fee,
+           o.id, o.order_number, o.customer_details, o.items_total, o.currency,
+           o.items_total_north, o.conversion_rate_to_north, o.delivery_fee,
            o.delivery_fee_note, o.final_total, o.status, o.whatsapp_message,
            o.created_at, o.updated_at,
            COALESCE(
@@ -2385,7 +2386,8 @@ class StoreDatabase {
          ) o
          LEFT JOIN tolip_order_items oi ON oi.order_id = o.id
          GROUP BY
-           o.id, o.order_number, o.customer_details, o.items_total, o.delivery_fee,
+           o.id, o.order_number, o.customer_details, o.items_total, o.currency,
+           o.items_total_north, o.conversion_rate_to_north, o.delivery_fee,
            o.delivery_fee_note, o.final_total, o.status, o.whatsapp_message,
            o.created_at, o.updated_at
        )
@@ -2404,6 +2406,9 @@ class StoreDatabase {
              'customerDetails', r.customer_details,
              'items', r.items,
              'itemsTotal', r.items_total,
+             'currency', r.currency,
+             'itemsTotalNorth', r.items_total_north,
+             'conversionRateToNorth', r.conversion_rate_to_north,
              'deliveryFee', r.delivery_fee,
              'deliveryFeeNote', r.delivery_fee_note,
              'finalTotal', r.final_total,
