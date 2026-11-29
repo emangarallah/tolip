@@ -1509,7 +1509,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </div>
                             <div>
                               <span className="text-[#8C938E] block">العنوان:</span>
-                              <span className="font-semibold text-[#1F2421]">{ord.customerDetails.city} - {ord.customerDetails.detailedAddress}</span>
+                              <span className="font-semibold text-[#1F2421]">{ord.customerDetails.countryCode === 'SA' ? 'السعودية' : 'اليمن'} - {ord.customerDetails.city} - {ord.customerDetails.detailedAddress}</span>
                             </div>
                             <div>
                               <span className="text-[#8C938E] block">المنتجات المطلوبة:</span>
@@ -2346,7 +2346,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="grid grid-cols-1 gap-2 text-[#555C57] dark:text-[#BAC0BB] sm:grid-cols-2">
                   <p><strong className="text-[#1F2421] dark:text-white">الاسم:</strong> {viewingOrder.customerDetails.fullName}</p>
                   <p><strong className="text-[#1F2421] dark:text-white">رقم الهاتف:</strong> <span dir="ltr">{viewingOrder.customerDetails.phone}</span></p>
-                  <p><strong className="text-[#1F2421] dark:text-white">المدينة:</strong> {viewingOrder.customerDetails.city}</p>
+                  <p><strong className="text-[#1F2421] dark:text-white">الدولة:</strong> {viewingOrder.customerDetails.countryCode === 'SA' ? 'المملكة العربية السعودية' : 'اليمن'}</p>
+                  <p><strong className="text-[#1F2421] dark:text-white">المحافظة/المنطقة:</strong> {viewingOrder.customerDetails.city}</p>
                   <p><strong className="text-[#1F2421] dark:text-white">الحي/المنطقة:</strong> {viewingOrder.customerDetails.area || 'غير محدد'}</p>
                   <p className="col-span-full sm:col-span-2"><strong className="text-[#1F2421] dark:text-white">العنوان التفصيلي:</strong> {viewingOrder.customerDetails.detailedAddress}</p>
                   {viewingOrder.customerDetails.nearestLandmark && (
