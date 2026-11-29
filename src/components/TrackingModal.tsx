@@ -15,6 +15,8 @@ interface TrackedOrder {
   updatedAt: string;
   items: { productName: string; variantName: string; quantity: number }[];
   itemsTotal: number | null;
+  currency?: 'yer_north' | 'yer_south' | 'sar';
+  itemsTotalNorth?: number | null;
   deliveryFee: number | null;
   finalTotal: number | null;
   deliveryFeeNote?: string;
@@ -61,7 +63,12 @@ export const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, language, 
 
   if (!isOpen) return null;
   const status = order ? statusLabels[order.status] : undefined;
-  const formatAmount = (value: number | null) => value === null ? (ar ? 'يحدد لاحقًا' : 'To be confirmed') : `${value.toLocaleString(ar ? 'ar-YE' : 'en-US')} ${ar ? 'ر.ي' : 'YER'}`;
+  const currencyLabel = order?.currency === 'sar'
+    ? (ar ? 'ريال سعودي' : 'SAR')
+    : order?.currency === 'yer_south'
+      ? (ar ? 'ريال يمني جنوبي جديد' : 'Southern YER')
+      : (ar ? 'ريال يمني شمالي قديم' : 'Northern old YER');
+  const formatAmount = (value: number | null, label = currencyLabel) => value === null ? (ar ? 'يحدد لاحقًا' : 'To be confirmed') : `${value.toLocaleString(ar ? 'ar-YE' : 'en-US')} ${label}`;
 
   return (
     <div className="fixed inset-0 z-[65] bg-black/55 backdrop-blur-sm flex items-center justify-center p-3" onClick={onClose}>
@@ -80,7 +87,13 @@ export const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, language, 
           <div className="flex items-start justify-between gap-2"><div><p className="text-[11px] text-[#8A737B] dark:text-[#A8B0AA]">{ar ? 'رقم الطلب' : 'Order number'}</p><p className="font-extrabold text-[#5B2638] dark:text-white" dir="ltr">{order.orderNumber}</p></div><span className="rounded-full bg-[#FFF0F4] dark:bg-[#2A161E] px-3 py-1 text-xs font-bold text-[#C74169] dark:text-[#E06287]">{status ? (ar ? status.ar : status.en) : order.status}</span></div>
           <div className="flex items-center gap-2 text-xs text-[#8A737B] dark:text-[#A8B0AA]">{order.status === 'delivered' ? <CheckCircle2 className="w-4 h-4 text-green-600"/> : order.status === 'cancelled' ? <CircleX className="w-4 h-4 text-red-500"/> : order.status === 'out_for_delivery' ? <Truck className="w-4 h-4 text-[#C74169] dark:text-[#E06287]"/> : <Clock3 className="w-4 h-4 text-[#C74169] dark:text-[#E06287]"/>}<span>{ar ? 'آخر تحديث:' : 'Last updated:'} {new Date(order.updatedAt).toLocaleString(ar ? 'ar-YE' : 'en-US')}</span></div>
           <div className="space-y-2 border-t border-[#F0EBE6] dark:border-[#2A302C] pt-3">{order.items.map((item, index) => <div key={index} className="flex justify-between gap-3 text-xs"><span className="text-[#6F5B63] dark:text-[#C0C9C2]">{item.productName} — {item.variantName} × {item.quantity}</span></div>)}</div>
-          <div className="border-t border-[#F0EBE6] dark:border-[#2A302C] pt-3 space-y-1.5 text-xs"><div className="flex justify-between"><span>{ar ? 'المنتجات' : 'Products'}</span><span>{formatAmount(order.itemsTotal)}</span></div><div className="flex justify-between"><span>{ar ? 'التوصيل' : 'Delivery'}</span><span>{formatAmount(order.deliveryFee)}</span></div><div className="flex justify-between font-extrabold text-sm pt-1"><span>{ar ? 'الإجمالي' : 'Total'}</span><span>{formatAmount(order.finalTotal)}</span></div></div>
+          <div className="border-t border-[#F0EBE6] dark:border-[#2A302C] pt-3 space-y-1.5 text-xs">
+            <div className="flex justify-between gap-2"><span>{ar ? 'عملة تسعير المنتجات' : 'Product currency'}</span><span>{currencyLabel}</span></div>
+            <div className="flex justify-between gap-2"><span>{ar ? 'المنتجات' : 'Products'}</span><span>{formatAmount(order.itemsTotal)}</span></div>
+            {order.itemsTotalNorth !== null && order.itemsTotalNorth !== undefined && <div className="flex justify-between gap-2"><span>{ar ? 'المنتجات بعد التحويل للشمالي القديم' : 'Products in old northern YER'}</span><span>{formatAmount(order.itemsTotalNorth, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>}
+            <div className="flex justify-between gap-2"><span>{ar ? 'التوصيل (شمالي قديم)' : 'Delivery (Northern old YER)'}</span><span>{formatAmount(order.deliveryFee, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>
+            <div className="flex justify-between font-extrabold text-sm pt-1"><span>{ar ? 'الإجمالي بالشمالي القديم' : 'Total in northern old YER'}</span><span>{formatAmount(order.finalTotal, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>
+          </div>
         </div>}
       </section>
     </div>
