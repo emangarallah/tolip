@@ -112,23 +112,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const deliveryCity = city === 'أخرى' || city === 'Other' ? customCity : city;
   const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
+  // Southern-currency delivery is 4,000 in the customer's selected currency.
+  // Store only its northern equivalent for unified reporting.
   const deliveryFee: number | null = selectedCurrency === 'yer_south'
-    ? 4000
+    ? Math.round(4000 * southToNorthRate)
     : selectedCurrency === 'yer_north'
       ? (isSanaa ? 1000 : 2000)
       : selectedCurrency === 'sar'
         ? Math.round(200 * sarToNorthRate)
         : null;
-  const deliveryFeeNote = selectedCurrency === 'sar'
-    ? `200 ريال سعودي (يعادل ${deliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
-    : deliveryFee === null
-      ? 'يحدد لاحقًا'
-      : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
-  const deliveryFeeDisplay = selectedCurrency === 'sar'
-    ? '200 ريال سعودي'
-    : deliveryFee !== null
-      ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
-      : 'يحدد لاحقًا';
+  const deliveryFeeNote = selectedCurrency === 'yer_south'
+    ? '4,000 بالعملة المختارة'
+    : selectedCurrency === 'sar'
+      ? `200 ريال سعودي (يعادل ${deliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+      : deliveryFee === null
+        ? 'يحدد لاحقًا'
+        : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+  const deliveryFeeDisplay = selectedCurrency === 'yer_south'
+    ? '4,000 بالعملة المختارة'
+    : selectedCurrency === 'sar'
+      ? '200 ريال سعودي'
+      : deliveryFee !== null
+        ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
+        : 'يحدد لاحقًا';
   const finalTotal: number | null = itemsTotalNorth !== null && deliveryFee !== null
     ? itemsTotalNorth + deliveryFee
     : null;
