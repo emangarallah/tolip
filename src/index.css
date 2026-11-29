@@ -730,3 +730,71 @@ html.dark .admin-dashboard .admin-sidebar {
     padding: 1rem;
   }
 }
+
+
+/* Fine-tune the admin sidebar proportions on physical mobile devices,
+   including Chrome's "Desktop site" mode. Keep tab names beside their icons. */
+@media (max-width: 480px), (pointer: coarse) and (max-device-width: 480px) {
+  .admin-dashboard .admin-layout {
+    flex-direction: row !important;
+    min-width: 0 !important;
+  }
+
+  .admin-dashboard .admin-sidebar {
+    flex: 0 0 6.5rem !important;
+    width: 6.5rem !important;
+    min-width: 6.5rem !important;
+    max-width: 6.5rem !important;
+    padding: 0.55rem 0.3rem !important;
+    gap: 0.35rem !important;
+  }
+
+  .admin-dashboard .admin-sidebar button {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 0.3rem !important;
+    min-height: 2.55rem !important;
+    padding: 0.45rem 0.3rem !important;
+  }
+
+  .admin-dashboard .admin-sidebar button > svg {
+    flex: 0 0 0.95rem !important;
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+  }
+
+  .admin-dashboard .admin-sidebar button > span {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 0.62rem !important;
+    line-height: 1.4 !important;
+    text-align: right !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .admin-dashboard .admin-main-content {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0.6rem !important;
+  }
+}
+
+/* Slightly wider side navigation on tablets than on phones. */
+@media (pointer: coarse) and (min-device-width: 481px) and (max-device-width: 1024px) {
+  .admin-dashboard .admin-sidebar {
+    flex: 0 0 8rem !important;
+    width: 8rem !important;
+    min-width: 8rem !important;
+    max-width: 8rem !important;
+    padding: 0.7rem 0.45rem !important;
+  }
+
+  .admin-dashboard .admin-main-content {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+}
