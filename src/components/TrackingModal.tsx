@@ -11,6 +11,9 @@ interface TrackingModalProps {
 interface TrackedOrder {
   orderNumber: string;
   status: string;
+  countryCode?: 'YE' | 'SA';
+  city?: string;
+  area?: string;
   createdAt: string;
   updatedAt: string;
   items: { productName: string; variantName: string; quantity: number }[];
@@ -86,6 +89,7 @@ export const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, language, 
         {order && <div className="mx-5 mb-5 rounded-2xl border border-[#EFE9E2] dark:border-[#2A302C] bg-white dark:bg-[#1B211D] p-4 space-y-3">
           <div className="flex items-start justify-between gap-2"><div><p className="text-[11px] text-[#8A737B] dark:text-[#A8B0AA]">{ar ? 'رقم الطلب' : 'Order number'}</p><p className="font-extrabold text-[#5B2638] dark:text-white" dir="ltr">{order.orderNumber}</p></div><span className="rounded-full bg-[#FFF0F4] dark:bg-[#2A161E] px-3 py-1 text-xs font-bold text-[#C74169] dark:text-[#E06287]">{status ? (ar ? status.ar : status.en) : order.status}</span></div>
           <div className="flex items-center gap-2 text-xs text-[#8A737B] dark:text-[#A8B0AA]">{order.status === 'delivered' ? <CheckCircle2 className="w-4 h-4 text-green-600"/> : order.status === 'cancelled' ? <CircleX className="w-4 h-4 text-red-500"/> : order.status === 'out_for_delivery' ? <Truck className="w-4 h-4 text-[#C74169] dark:text-[#E06287]"/> : <Clock3 className="w-4 h-4 text-[#C74169] dark:text-[#E06287]"/>}<span>{ar ? 'آخر تحديث:' : 'Last updated:'} {new Date(order.updatedAt).toLocaleString(ar ? 'ar-YE' : 'en-US')}</span></div>
+          {(order.city || order.area) && <div className="rounded-xl bg-[#FFF7F8] dark:bg-[#241A1F] p-3 text-xs space-y-1"><p className="font-bold text-[#5B2638] dark:text-white">{ar ? 'عنوان التوصيل' : 'Delivery address'}</p><p>{order.countryCode === 'SA' ? (ar ? 'المملكة العربية السعودية' : 'Saudi Arabia') : (ar ? 'اليمن' : 'Yemen')} · {order.city} {order.area ? `· ${order.area}` : ''}</p></div>}
           <div className="space-y-2 border-t border-[#F0EBE6] dark:border-[#2A302C] pt-3">{order.items.map((item, index) => <div key={index} className="flex justify-between gap-3 text-xs"><span className="text-[#6F5B63] dark:text-[#C0C9C2]">{item.productName} — {item.variantName} × {item.quantity}</span></div>)}</div>
           <div className="border-t border-[#F0EBE6] dark:border-[#2A302C] pt-3 space-y-1.5 text-xs">
             <div className="flex justify-between gap-2"><span>{ar ? 'عملة تسعير المنتجات' : 'Product currency'}</span><span>{currencyLabel}</span></div>
