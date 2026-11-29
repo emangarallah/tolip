@@ -136,12 +136,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [pendingDelete, setPendingDelete] = useState<{ type: 'product' | 'category'; id: string; name: string } | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [deliveryFeeDraft, setDeliveryFeeDraft] = useState('');
+  const [savingDeliveryFee, setSavingDeliveryFee] = useState(false);
 
   // Security credentials change form
   const [currentPass, setCurrentPass] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPass, setNewPass] = useState('');
   const [securityMsg, setSecurityMsg] = useState('');
+
+  useEffect(() => {
+    setDeliveryFeeDraft(viewingOrder?.deliveryFee === null || viewingOrder?.deliveryFee === undefined
+      ? ''
+      : String(viewingOrder.deliveryFee));
+  }, [viewingOrder?.id, viewingOrder?.deliveryFee]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -536,6 +544,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // -------------------------------------------------------------
   // Order Operations
   // -------------------------------------------------------------
+  const handleSaveDeliveryFee = async () => {
+    if (!viewingOrder || savingDeliveryFee) return;
+    if (!deliveryFeeDraft.trim()) {
+      alert('يرجى إدخال رسوم التوصيل المتفق عليها بالريال الشمالي القديم.');
+      return;
+    }
+    const fee = Number(deliveryFeeDraft);
+    if (!Number.isSafeInteger(fee) || fee < 0 || fee > 100_000_000) {
+      alert('أدخل رسوم توصيل صحيحة بالأرقام الصحيحة بالريال الشمالي القديم.');
+      return;
+    }
+
+    setSavingDeliveryFee(true);
+    try {
+      const response = await fetch(`/api/orders/${encodeURIComponent(viewingOrder.id)}/delivery-fee`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ deliveryFee: fee }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        handleUnauthorized();
+        throw new Error('انتهت جلسة الإدارة. يرجى تسجيل الدخول مرة أخرى.');
+      }
+      if (!response.ok || !data.order) {
+        throw new Error(data.error || 'تعذر حفظ رسوم التوصيل.');
+      }
+
+      const updatedOrder: Order = { ...viewingOrder, ...data.order };
+      setViewingOrder(updatedOrder);
+      setOrders((current) => current.map((order) =>
+        order.id === viewingOrder.id ? { ...order, ...data.order } : order
+      ));
+      await loadAdminData();
+      showToast('تم حفظ رسوم التوصيل وتحديث إجمالي الطلب والمبيعات');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'تعذر حفظ رسوم التوصيل.');
+    } finally {
+      setSavingDeliveryFee(false);
+    }
+  };
+
   const handleUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
     if (updatingOrderStatusId === orderId) return;
 
@@ -2353,6 +2403,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex justify-between gap-2">
                       <span>رسوم التوصيل (شمالي قديم):</span>
                       <span className="font-bold tabular-nums">{viewingOrder.deliveryFee !== null ? `${viewingOrder.deliveryFee.toLocaleString('ar-YE')} ريال شمالي قديم` : viewingOrder.deliveryFeeNote || 'يحدد لاحقًا'}</span>
+                    </div>
+                    <div className="rounded-xl bg-white dark:bg-[#1A1F1C] border border-[#EAE3DC] dark:border-[#2D3830] p-3 space-y-2">
+                      <label className="block font-semibold text-[#1F2421] dark:text-white">
+                        تسجيل رسوم التوصيل المتفق عليها (الريال الشمالي القديم)
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100000000"
+                          step="1"
+                          value={deliveryFeeDraft}
+                          onChange={(e) => setDeliveryFeeDraft(e.target.value)}
+                          placeholder="أدخل قيمة التوصيل بعد الاتفاق"
+                          className="min-w-0 flex-1 px-3 py-2 rounded-lg border border-[#D9D2C9] dark:border-[#343C36] bg-white dark:bg-[#1E2320] text-xs text-[#1F2421] dark:text-white"
+                        />
+                        <button
+                          type="button"
+                          disabled={savingDeliveryFee || viewingOrder.itemsTotalNorth === null || viewingOrder.itemsTotalNorth === undefined}
+                          onClick={handleSaveDeliveryFee}
+                          className="px-4 py-2 rounded-lg bg-[#1F2421] text-white text-xs font-bold disabled:opacity-50"
+                        >
+                          {savingDeliveryFee ? 'جارٍ الحفظ...' : 'حفظ رسوم التوصيل'}
+                        </button>
+                      </div>
+                      <p className="text-[10px] leading-relaxed text-[#717772] dark:text-[#8D9690]">
+                        عند الحفظ يُعاد حساب إجمالي الطلب بالريال الشمالي القديم وتُحدّث تقارير المبيعات.
+                      </p>
                     </div>
                     <div className="pt-1 border-t border-[#EAE3DC] dark:border-[#2D3830] flex justify-between gap-2 text-sm font-extrabold">
                       <span>الإجمالي المعتمد بالشمالي القديم:</span>
