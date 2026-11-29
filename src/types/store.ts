@@ -94,6 +94,8 @@ export interface CustomerDetails {
   googleMapsUrl?: string;
 }
 
+export type OrderCurrency = 'yer_north' | 'yer_south' | 'sar';
+
 export interface OrderItem {
   productId: string;
   productName: string;
@@ -119,8 +121,11 @@ export interface Order {
   orderNumber: string; // e.g. "TLP-2026-1042"
   customerDetails: CustomerDetails;
   items: OrderItem[];
-  itemsTotal: number | null;
-  deliveryFee: number | null;
+  itemsTotal: number | null; // Amount in the currency selected by the customer
+  currency?: OrderCurrency;
+  itemsTotalNorth?: number | null; // Converted to old northern Yemeni riyals at order time
+  conversionRateToNorth?: number;
+  deliveryFee: number | null; // Always old northern Yemeni riyals; null means agreed later
   deliveryFeeNote?: string;
   finalTotal: number | null;
   status: OrderStatus;
@@ -153,6 +158,8 @@ export interface StoreSettings {
   returnPolicy: string;
   privacyPolicy: string;
   aboutUsText: string;
+  southToNorthRate?: number; // Old northern YER per 1 southern new YER
+  sarToNorthRate?: number; // Old northern YER per 1 Saudi riyal
 }
 
 export interface AdminUser {
@@ -170,6 +177,12 @@ export interface AdminStats {
   newOrders: number;
   outOfStockProducts: number;
   confirmedRevenue: number;
+  salesByCurrency: {
+    yerNorth: number;
+    yerSouth: number;
+    sar: number;
+    deliveryNorth: number;
+  };
   bestSellingProducts: {
     id: string;
     name: string;
