@@ -2306,6 +2306,67 @@ class StoreDatabase {
     };
   }
 
+  public async updateOrderDeliveryFeeInStore(id: string, fee: number): Promise<{
+    id: string;
+    deliveryFee: number;
+    deliveryFeeNote: string;
+    finalTotal: number;
+    updatedAt: string;
+  } | null> {
+    const context = this.requestStorage.getStore();
+    const deliveryFeeNote = `${fee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+
+    if (!context?.client) {
+      const order = this.data.orders.find((item) => item.id === id || item.orderNumber === id);
+      if (!order || order.itemsTotalNorth === null || order.itemsTotalNorth === undefined) return null;
+      order.deliveryFee = fee;
+      order.deliveryFeeNote = deliveryFeeNote;
+      order.finalTotal = order.itemsTotalNorth + fee;
+      order.updatedAt = new Date().toISOString();
+      this.persist('orders', order.id);
+      return {
+        id: order.id,
+        deliveryFee: fee,
+        deliveryFeeNote,
+        finalTotal: order.finalTotal,
+        updatedAt: order.updatedAt,
+      };
+    }
+
+    const result = await context.client.query(
+      `UPDATE tolip_orders
+       SET delivery_fee = $2,
+           delivery_fee_note = $3,
+           final_total = items_total_north + $2,
+           updated_at = now()
+       WHERE (id = $1 OR order_number = $1)
+         AND items_total_north IS NOT NULL
+       RETURNING id, delivery_fee, delivery_fee_note, final_total, updated_at`,
+      [id, fee, deliveryFeeNote]
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+
+    const updatedAt = row.updated_at instanceof Date
+      ? row.updated_at.toISOString()
+      : new Date(row.updated_at).toISOString();
+    const cachedOrder = context.data.orders.find((item) => item.id === row.id);
+    if (cachedOrder) {
+      cachedOrder.deliveryFee = Number(row.delivery_fee);
+      cachedOrder.deliveryFeeNote = row.delivery_fee_note;
+      cachedOrder.finalTotal = Number(row.final_total);
+      cachedOrder.updatedAt = updatedAt;
+    }
+
+    return {
+      id: row.id,
+      deliveryFee: Number(row.delivery_fee),
+      deliveryFeeNote: row.delivery_fee_note,
+      finalTotal: Number(row.final_total),
+      updatedAt,
+    };
+  }
+
   public updateOrderWhatsAppMessage(id: string, whatsappMessage: string): Order | null {
     const order = this.data.orders.find((o) => o.id === id || o.orderNumber === id);
     if (!order) return null;
