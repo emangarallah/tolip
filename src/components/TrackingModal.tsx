@@ -91,7 +91,7 @@ export const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, language, 
             <div className="flex justify-between gap-2"><span>{ar ? 'عملة تسعير المنتجات' : 'Product currency'}</span><span>{currencyLabel}</span></div>
             <div className="flex justify-between gap-2"><span>{ar ? 'المنتجات' : 'Products'}</span><span>{formatAmount(order.itemsTotal)}</span></div>
             {order.itemsTotalNorth !== null && order.itemsTotalNorth !== undefined && <div className="flex justify-between gap-2"><span>{ar ? 'المنتجات بعد التحويل للشمالي القديم' : 'Products in old northern YER'}</span><span>{formatAmount(order.itemsTotalNorth, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>}
-            <div className="flex justify-between gap-2"><span>{ar ? 'التوصيل (شمالي قديم)' : 'Delivery (Northern old YER)'}</span><span>{formatAmount(order.deliveryFee, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>
+            <div className="flex justify-between gap-2"><span>{ar ? 'رسوم التوصيل' : 'Delivery fee'}</span><span>{order.deliveryFeeNote || formatAmount(order.deliveryFee, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>
             <div className="flex justify-between font-extrabold text-sm pt-1"><span>{ar ? 'الإجمالي بالشمالي القديم' : 'Total in northern old YER'}</span><span>{formatAmount(order.finalTotal, ar ? 'ريال يمني شمالي قديم' : 'Northern old YER')}</span></div>
           </div>
         </div>}
