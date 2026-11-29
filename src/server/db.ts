@@ -46,6 +46,7 @@ export interface NeonInitializationReadiness {
   productCurrencyPricesReady?: boolean;
   productRegionalDiscountPricesReady?: boolean;
   offerFixedCurrencyReady?: boolean;
+  adminSessionsReady?: boolean;
 }
 
 /**
@@ -59,7 +60,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.rowLevelSecurityReady &&
     readiness.perfumeCategoryReady &&
     readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false &&
-    readiness.offerFixedCurrencyReady !== false;
+    readiness.offerFixedCurrencyReady !== false &&
+    readiness.adminSessionsReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -99,6 +101,7 @@ export interface StoreRequestContext {
   data: DatabaseSchema;
   readOnly: boolean;
   dirtyRecords: DirtyRecords;
+  adminSessionValid: boolean;
 }
 
 export interface StoreRequestIdentity {
@@ -133,15 +136,22 @@ function getAuthSecret(): string {
   return configured || 'local-development-only-tulip-auth-secret';
 }
 
-export function generateToken(payload: { email: string; id: string; sessionVersion: string; role: 'admin' }): string {
+export interface AdminTokenPayload {
+  email: string;
+  id: string;
+  sessionVersion: string;
+  sessionId: string;
+  role: 'admin';
+}
+
+export function generateToken(payload: AdminTokenPayload, expiresAt = Date.now() + 12 * 60 * 60 * 1000): string {
   const secret = getAuthSecret();
-  // Admin bearer sessions expire after 12 hours and are stored in sessionStorage.
-  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 12 * 60 * 60 * 1000 })).toString('base64url');
+  const data = Buffer.from(JSON.stringify({ ...payload, exp: expiresAt })).toString('base64url');
   const signature = crypto.createHmac('sha256', secret).update(data).digest('base64url');
   return `${data}.${signature}`;
 }
 
-export function verifyToken(token: string): { email: string; id: string; sessionVersion: string; role: 'admin' } | null {
+export function verifyToken(token: string): AdminTokenPayload | null {
   try {
     const [data, signature, extra] = token.split('.');
     if (!data || !signature || extra) return null;
@@ -151,8 +161,15 @@ export function verifyToken(token: string): { email: string; id: string; session
     const expected = Buffer.from(expectedSig);
     if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
     const decoded = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
-    if (!decoded.exp || decoded.exp < Date.now() || !decoded.email || !decoded.id || !decoded.sessionVersion || decoded.role !== 'admin') return null;
-    return { email: String(decoded.email), id: String(decoded.id), sessionVersion: String(decoded.sessionVersion), role: 'admin' };
+    if (!decoded.exp || decoded.exp < Date.now() || !decoded.email || !decoded.id ||
+        !decoded.sessionVersion || !decoded.sessionId || decoded.role !== 'admin') return null;
+    return {
+      email: String(decoded.email),
+      id: String(decoded.id),
+      sessionVersion: String(decoded.sessionVersion),
+      sessionId: String(decoded.sessionId),
+      role: 'admin',
+    };
   } catch {
     return null;
   }
@@ -788,6 +805,12 @@ class StoreDatabase {
   private baseData!: DatabaseSchema;
   private pool: Pool | null = null;
   private requestStorage = new AsyncLocalStorage<StoreRequestContext>();
+  private localAdminSessions = new Map<string, {
+    adminId: string;
+    sessionVersion: string;
+    expiresAt: number;
+    revokedAt: number | null;
+  }>();
 
   private get data(): DatabaseSchema {
     return this.requestStorage.getStore()?.data ?? this.baseData;
@@ -939,10 +962,11 @@ class StoreDatabase {
       let productCurrencyPricesReady = false;
       let productRegionalDiscountPricesReady = false;
       let offerFixedCurrencyReady = false;
+      let adminSessionsReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -963,6 +987,20 @@ class StoreDatabase {
           "SELECT count(*)::int AS present FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tolip_offers' AND column_name = 'fixed_currency'"
         );
         offerFixedCurrencyReady = installedVersions.has(5) && Number(offerCurrencyColumnResult.rows[0]?.present) === 1;
+
+        const adminSessionsSecurityResult = await client.query(
+          "SELECT c.relrowsecurity AND c.relforcerowsecurity AS rls_ready, " +
+          "EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'tolip_admin_sessions' AND p.policyname = 'tolip_admin_sessions_candidate_read') AS candidate_policy_ready, " +
+          "EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'tolip_admin_sessions' AND p.policyname = 'tolip_admin_sessions_admin_write') AS admin_policy_ready " +
+          "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " +
+          "WHERE n.nspname = 'public' AND c.relname = 'tolip_admin_sessions' AND c.relkind = 'r'"
+        );
+        const sessionSecurity = adminSessionsSecurityResult.rows[0];
+        adminSessionsReady = installedVersions.has(6) && Boolean(
+          sessionSecurity?.rls_ready &&
+          sessionSecurity?.candidate_policy_ready &&
+          sessionSecurity?.admin_policy_ready
+        );
 
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
@@ -1004,6 +1042,7 @@ class StoreDatabase {
         productCurrencyPricesReady,
         productRegionalDiscountPricesReady,
         offerFixedCurrencyReady,
+        adminSessionsReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1026,6 +1065,38 @@ class StoreDatabase {
       if (!offerFixedCurrencyReady) {
         await client.query("ALTER TABLE tolip_offers ADD COLUMN IF NOT EXISTS fixed_currency text NOT NULL DEFAULT 'yer_north'");
         await client.query("INSERT INTO tolip_schema_migrations (version, name) VALUES (5, 'fixed-currency-for-offers') ON CONFLICT (version) DO NOTHING");
+      }
+      if (!adminSessionsReady) {
+        await client.query(
+          "CREATE TABLE IF NOT EXISTS tolip_admin_sessions (" +
+          "id text PRIMARY KEY, " +
+          "admin_id text NOT NULL REFERENCES tolip_admin_users(id) ON DELETE CASCADE, " +
+          "session_version text NOT NULL, " +
+          "created_at timestamptz NOT NULL DEFAULT NOW(), " +
+          "expires_at timestamptz NOT NULL, " +
+          "revoked_at timestamptz NULL)"
+        );
+        await client.query(
+          "CREATE INDEX IF NOT EXISTS tolip_admin_sessions_admin_active_idx " +
+          "ON tolip_admin_sessions (admin_id, expires_at) WHERE revoked_at IS NULL"
+        );
+        await client.query("ALTER TABLE tolip_admin_sessions ENABLE ROW LEVEL SECURITY");
+        await client.query("ALTER TABLE tolip_admin_sessions FORCE ROW LEVEL SECURITY");
+        await client.query("DROP POLICY IF EXISTS tolip_admin_sessions_candidate_read ON tolip_admin_sessions");
+        await client.query(
+          "CREATE POLICY tolip_admin_sessions_candidate_read ON tolip_admin_sessions FOR SELECT USING (" +
+          "current_setting('app.actor_role', true) = ANY (ARRAY['admin', 'bootstrap']) OR " +
+          "id = NULLIF(current_setting('app.admin_candidate_session_id', true), ''))"
+        );
+        await client.query("DROP POLICY IF EXISTS tolip_admin_sessions_admin_write ON tolip_admin_sessions");
+        await client.query(
+          "CREATE POLICY tolip_admin_sessions_admin_write ON tolip_admin_sessions FOR ALL " +
+          "USING (current_setting('app.actor_role', true) = ANY (ARRAY['admin', 'bootstrap'])) " +
+          "WITH CHECK (current_setting('app.actor_role', true) = ANY (ARRAY['admin', 'bootstrap']))"
+        );
+        await client.query(
+          "INSERT INTO tolip_schema_migrations (version, name) VALUES (6, 'multi-device-admin-sessions') ON CONFLICT (version) DO NOTHING"
+        );
       }
 
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
@@ -1062,11 +1133,25 @@ class StoreDatabase {
     identity: StoreRequestIdentity = {}
   ): Promise<StoreRequestContext> {
     if (!this.pool) {
+      const candidate = identity.adminCandidate;
+      const localSession = candidate ? this.localAdminSessions.get(candidate.sessionId) : undefined;
+      const adminSessionValid = Boolean(
+        candidate &&
+        localSession &&
+        !localSession.revokedAt &&
+        localSession.expiresAt > Date.now() &&
+        localSession.adminId === candidate.id &&
+        localSession.sessionVersion === candidate.sessionVersion &&
+        this.baseData.adminUser.id === candidate.id &&
+        this.baseData.adminUser.email.toLowerCase() === candidate.email.toLowerCase() &&
+        this.baseData.adminUser.sessionVersion === candidate.sessionVersion
+      );
       return {
         client: null,
         data: this.baseData,
         readOnly,
         dirtyRecords: new Map(),
+        adminSessionValid,
       };
     }
 
@@ -1092,34 +1177,49 @@ class StoreDatabase {
         `SELECT
            set_config('app.actor_role', 'public', true),
            set_config('app.admin_candidate_id', $1, true),
-           set_config('app.login_email', $2, true),
-           set_config('app.track_order_number', $3, true),
-           set_config('app.track_order_phone', $4, true),
+           set_config('app.admin_candidate_session_id', $2, true),
+           set_config('app.login_email', $3, true),
+           set_config('app.track_order_number', $4, true),
+           set_config('app.track_order_phone', $5, true),
            set_config('app.created_order_id', '', true),
            set_config('app.rate_limit_access', 'false', true)`,
         [
           identity.adminCandidate?.id || '',
+          identity.adminCandidate?.sessionId || '',
           identity.loginEmail?.trim().toLowerCase() || '',
           identity.trackingOrderNumber?.trim() || '',
           identity.trackingPhone?.replace(/[^0-9]/g, '') || '',
         ]
       );
 
+      let adminSessionValid = false;
       if (identity.adminCandidate) {
         const candidateResult = await client.query(
           'SELECT id, email, session_version FROM tolip_admin_users WHERE id = $1 LIMIT 1',
           [identity.adminCandidate.id]
         );
         const candidate = candidateResult.rows[0];
-        const candidateIsCurrent = Boolean(
+        const sessionResult = await client.query(
+          "SELECT admin_id, session_version FROM tolip_admin_sessions " +
+          "WHERE id = $1 AND expires_at > NOW() AND revoked_at IS NULL LIMIT 1",
+          [identity.adminCandidate.sessionId]
+        );
+        const session = sessionResult.rows[0];
+        adminSessionValid = Boolean(
           candidate &&
           String(candidate.email).toLowerCase() === identity.adminCandidate.email.toLowerCase() &&
-          String(candidate.session_version || '') === identity.adminCandidate.sessionVersion
+          String(candidate.session_version || '') === identity.adminCandidate.sessionVersion &&
+          session &&
+          String(session.admin_id) === identity.adminCandidate.id &&
+          String(session.session_version) === identity.adminCandidate.sessionVersion
         );
-        if (candidateIsCurrent) {
+        if (adminSessionValid) {
           await client.query("SELECT set_config('app.actor_role', 'admin', true)");
         } else {
-          await client.query("SELECT set_config('app.admin_candidate_id', '', true)");
+          await client.query(
+            "SELECT set_config('app.admin_candidate_id', '', true), " +
+            "set_config('app.admin_candidate_session_id', '', true)"
+          );
         }
       }
 
@@ -1129,6 +1229,7 @@ class StoreDatabase {
         data,
         readOnly,
         dirtyRecords: new Map(),
+        adminSessionValid,
       };
     } catch (error) {
       if (client) {
@@ -1357,12 +1458,51 @@ class StoreDatabase {
     return this.data.adminUser.sessionVersion || this.data.adminUser.passwordHash;
   }
 
-  // Rotate the single-admin session on every successful login. Any prior browser
-  // token immediately becomes invalid, so only the latest admin session is active.
-  public rotateAdminSession(): string {
-    this.data.adminUser.sessionVersion = crypto.randomUUID();
-    this.persist('adminUser', this.data.adminUser.id);
-    return this.data.adminUser.sessionVersion;
+  public hasValidAdminSession(): boolean {
+    return this.requestStorage.getStore()?.adminSessionValid === true;
+  }
+
+  public async createAdminSession(): Promise<{ sessionId: string; expiresAt: number }> {
+    const sessionId = crypto.randomUUID();
+    const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
+    const adminId = this.data.adminUser.id;
+    const sessionVersion = this.getAdminSessionVersion();
+    const context = this.requestStorage.getStore();
+
+    if (context?.client) {
+      await context.client.query(
+        "INSERT INTO tolip_admin_sessions (id, admin_id, session_version, expires_at) VALUES ($1, $2, $3, $4)",
+        [sessionId, adminId, sessionVersion, new Date(expiresAt).toISOString()]
+      );
+      await context.client.query(
+        "DELETE FROM tolip_admin_sessions WHERE expires_at <= NOW() OR revoked_at < NOW() - INTERVAL '7 days'"
+      );
+    } else {
+      this.localAdminSessions.set(sessionId, {
+        adminId,
+        sessionVersion,
+        expiresAt,
+        revokedAt: null,
+      });
+    }
+
+    return { sessionId, expiresAt };
+  }
+
+  public async revokeAdminSession(sessionId: string): Promise<void> {
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      await context.client.query(
+        "UPDATE tolip_admin_sessions SET revoked_at = NOW() WHERE id = $1 AND admin_id = $2 AND revoked_at IS NULL",
+        [sessionId, this.data.adminUser.id]
+      );
+      return;
+    }
+
+    const session = this.localAdminSessions.get(sessionId);
+    if (session && session.adminId === this.data.adminUser.id) {
+      session.revokedAt = Date.now();
+    }
   }
 
   public updateAdminCredentials(newEmail?: string, newPassword?: string) {
