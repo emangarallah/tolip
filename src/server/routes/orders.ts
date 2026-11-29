@@ -184,10 +184,14 @@ router.post('/api/orders', async (req: Request, res: Response) => {
       ? 4000
       : selectedCurrency === 'yer_north'
         ? (isSanaa ? 1000 : 2000)
-        : null;
-    const deliveryFeeNote = calculatedDeliveryFee === null
-      ? 'يحدد لاحقًا'
-      : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+        : selectedCurrency === 'sar'
+          ? Math.round(200 * sarToNorthRate)
+          : null;
+    const deliveryFeeNote = selectedCurrency === 'sar'
+      ? `200 ريال سعودي (يعادل ${calculatedDeliveryFee?.toLocaleString('ar-YE')} ريال يمني شمالي قديم)`
+      : calculatedDeliveryFee === null
+        ? 'يحدد لاحقًا'
+        : `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
     const finalTotal: number | null = itemsTotalNorth !== null && calculatedDeliveryFee !== null
       ? itemsTotalNorth + calculatedDeliveryFee
       : null;
