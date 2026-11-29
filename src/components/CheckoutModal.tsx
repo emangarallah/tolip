@@ -112,8 +112,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const itemsTotal = items.length > 0 && items.every((item) => item.price !== null)
     ? items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
     : null;
-  const itemsTotalNorth = itemsTotal !== null ? Math.round(itemsTotal * conversionRateToNorth) : null;
-
   const deliveryCity = city === 'أخرى' || city === 'Other' ? customCity : city;
   const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
   const isSaudiDestination = countryCode === 'SA';
@@ -144,8 +142,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         : deliveryFee !== null
           ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
           : 'يحدد لاحقًا';
-  const finalTotal: number | null = itemsTotalNorth !== null && deliveryFee !== null
-    ? itemsTotalNorth + deliveryFee
+  // Show customers the estimated total in the same currency they selected for product prices.
+  // Keep `deliveryFee` above in old northern YER for the existing backend/reporting conversion.
+  const customerDeliveryFee: number | null = isSaudiDestination
+    ? selectedCurrency === 'sar' ? 200 : null
+    : selectedCurrency === 'yer_south'
+      ? 4000
+      : selectedCurrency === 'yer_north'
+        ? (isSanaa ? 1000 : 2000)
+        : null;
+  const customerEstimatedTotal: number | null = itemsTotal !== null && customerDeliveryFee !== null
+    ? itemsTotal + customerDeliveryFee
     : null;
 
   const selectedCurrencyLabel = selectedCurrency === 'yer_north'
@@ -691,10 +698,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span>{t.estimatedTotal}</span>
                 <span className="tabular-nums">
                   {selectedCurrency
-                    ? finalTotal !== null
-                      ? `${finalTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
-                      : itemsTotalNorth !== null
-                        ? `${itemsTotalNorth.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم (قبل التوصيل)`
+                    ? customerEstimatedTotal !== null
+                      ? `${customerEstimatedTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${selectedCurrencyShort}`
+                      : itemsTotal !== null
+                        ? `${itemsTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${selectedCurrencyShort} + رسوم التوصيل تحدد لاحقًا`
                         : 'يحدد لاحقًا'
                     : 'يرجى اختيار عملة السعر'}
                 </span>
