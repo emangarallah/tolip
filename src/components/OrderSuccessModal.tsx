@@ -100,6 +100,10 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             </span>
           </div>
           <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
+            <span>الدولة</span>
+            <span className="font-semibold text-[#1F2421] dark:text-white">{order.customerDetails.countryCode === 'SA' ? 'المملكة العربية السعودية' : 'اليمن'}</span>
+          </div>
+          <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
             <span>{t.customerCity}</span>
             <span className="font-semibold text-[#1F2421] dark:text-white">{order.customerDetails.city}</span>
           </div>
