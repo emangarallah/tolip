@@ -24,6 +24,7 @@ function parseSettingsPayload(body: any): { value?: Record<string, any>; error?:
   const allowed = new Set([
     ...Object.keys(SETTINGS_TEXT_LIMITS),
     'logoUrl', 'whatsappOfficialLink', 'facebookUrl', 'instagramUrl', 'heroImage', 'cities',
+    'southToNorthRate', 'sarToNorthRate',
   ]);
   if (Object.keys(body).some((key) => !allowed.has(key))) return { error: 'تحتوي الإعدادات على حقول غير مسموح بها.' };
 
@@ -53,6 +54,14 @@ function parseSettingsPayload(body: any): { value?: Record<string, any>; error?:
       }
     }
     value[field] = url.trim();
+  }
+
+  for (const field of ['southToNorthRate', 'sarToNorthRate']) {
+    if (body[field] === undefined) continue;
+    if (typeof body[field] !== 'number' || !Number.isFinite(body[field]) || body[field] <= 0 || body[field] > 1_000_000) {
+      return { error: 'أسعار تحويل العملات يجب أن تكون أرقامًا أكبر من صفر.' };
+    }
+    value[field] = body[field];
   }
 
   if (body.whatsappPhone !== undefined && !/^\+?[0-9\s()-]{7,32}$/.test(body.whatsappPhone)) {
