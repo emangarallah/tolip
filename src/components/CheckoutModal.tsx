@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, MapPin, Phone, User, MessageCircle, AlertCircle, Navigation, Loader2 } from 'lucide-react';
-import type { OrderDraftItem, CustomerDetails, StoreSettings, Order, Product, StoreOffer } from '../types/store.ts';
+import type { OrderDraftItem, CustomerDetails, StoreSettings, Order, Product, StoreOffer, OrderCurrency } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
 import { YEMEN_GOVERNORATES } from '../utils/yemen-governorates.ts';
@@ -46,29 +46,50 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
 
   const [selectedVariantId, setSelectedVariantId] = useState(initialVariantId);
+  const [selectedCurrency, setSelectedCurrency] = useState<OrderCurrency | ''>('');
   const [quantity, setQuantity] = useState(initialQuantity || 1);
 
   useEffect(() => {
     if (!product) return;
     setSelectedVariantId(initialVariantId || product.variants[0]?.id || '');
+    setSelectedCurrency('');
     setQuantity(Math.max(1, Math.floor(initialQuantity || 1)));
   }, [product?.id, initialVariantId, initialQuantity, isOpen]);
 
   const selectedVariant =
     product?.variants.find((variant) => variant.id === selectedVariantId) || product?.variants[0];
   const selectedRegionalPrices = getRegionalPrices(selectedVariant);
+  const southToNorthRate = settings.southToNorthRate ?? 0.339928;
+  const sarToNorthRate = settings.sarToNorthRate ?? 139.5;
 
-  const fixedOfferCurrency = offer?.type === 'fixed' ? offer.fixedCurrency || 'yer_north' : null;
-  const offerBasePrice = offer?.type === 'fixed'
-    ? fixedOfferCurrency === 'sar'
-      ? selectedVariant?.priceSar ?? null
-      : fixedOfferCurrency === 'yer_south'
-        ? selectedVariant?.priceYerSouth ?? null
-        : selectedVariant?.priceYerNorth ?? selectedVariant?.price ?? null
-    : selectedVariant?.price ?? null;
-  const checkoutPrice = offer && (offer.type === 'percentage' || offer.type === 'fixed') && offerBasePrice !== null
-    ? Math.round(Math.max(0, offer.type === 'percentage' ? offerBasePrice * (1 - offer.value / 100) : offerBasePrice - offer.value))
-    : selectedVariant?.price ?? null;
+  const selectedBasePrice = selectedCurrency === 'yer_north'
+    ? selectedVariant?.priceYerNorth ?? selectedVariant?.price ?? null
+    : selectedCurrency === 'yer_south'
+      ? selectedVariant?.priceYerSouth ?? null
+      : selectedCurrency === 'sar'
+        ? selectedVariant?.priceSar ?? null
+        : null;
+
+  const conversionRateToNorth = selectedCurrency === 'yer_south'
+    ? southToNorthRate
+    : selectedCurrency === 'sar'
+      ? sarToNorthRate
+      : 1;
+
+  const fixedOfferCurrency = offer?.type === 'fixed' ? offer.fixedCurrency || 'yer_north' : 'yer_north';
+  const fixedOfferAmountInNorth = offer?.type === 'fixed'
+    ? offer.value * (fixedOfferCurrency === 'sar' ? sarToNorthRate : fixedOfferCurrency === 'yer_south' ? southToNorthRate : 1)
+    : 0;
+  const fixedOfferAmountInSelectedCurrency = conversionRateToNorth > 0
+    ? fixedOfferAmountInNorth / conversionRateToNorth
+    : 0;
+  const checkoutPrice = selectedBasePrice !== null && selectedBasePrice !== undefined
+    ? offer?.type === 'percentage'
+      ? Math.round(Math.max(0, selectedBasePrice * (1 - offer.value / 100)))
+      : offer?.type === 'fixed'
+        ? Math.round(Math.max(0, selectedBasePrice - fixedOfferAmountInSelectedCurrency))
+        : selectedBasePrice
+    : null;
 
   const items: OrderDraftItem[] = product && selectedVariant
     ? [{
@@ -84,16 +105,39 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       }]
     : [];
 
-  // Delivery fees are agreed with the customer after the order is reviewed.
-  const deliveryFee: number | null = null;
-
-  // Calculate the subtotal for the selected product.
   const itemsTotal = items.length > 0 && items.every((item) => item.price !== null)
     ? items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
     : null;
+  const itemsTotalNorth = itemsTotal !== null ? Math.round(itemsTotal * conversionRateToNorth) : null;
 
-  // The final total is confirmed after the delivery fee is agreed.
-  const finalTotal: number | null = null;
+  const deliveryCity = city === 'أخرى' || city === 'Other' ? customCity : city;
+  const isSanaa = /صنعاء|أمانة العاصمة/.test(deliveryCity);
+  const deliveryFee: number | null = selectedCurrency === 'yer_south'
+    ? 4000
+    : selectedCurrency === 'yer_north'
+      ? (isSanaa ? 1000 : 2000)
+      : null;
+  const deliveryFeeNote = deliveryFee === null
+    ? 'يحدد لاحقًا'
+    : `${deliveryFee.toLocaleString('ar-YE')} ريال يمني شمالي قديم`;
+  const finalTotal: number | null = itemsTotalNorth !== null && deliveryFee !== null
+    ? itemsTotalNorth + deliveryFee
+    : null;
+
+  const selectedCurrencyLabel = selectedCurrency === 'yer_north'
+    ? 'ريال يمني شمالي قديم'
+    : selectedCurrency === 'yer_south'
+      ? 'ريال يمني جنوبي جديد'
+      : selectedCurrency === 'sar'
+        ? 'ريال سعودي'
+        : 'اختر عملة السعر';
+  const selectedCurrencyShort = selectedCurrency === 'yer_north'
+    ? 'ري شمالي قديم'
+    : selectedCurrency === 'yer_south'
+      ? 'ري جنوبي جديد'
+      : selectedCurrency === 'sar'
+        ? 'ريال سعودي'
+        : '';
 
   // Browser Geolocation integration
   const handleGetLocation = () => {
@@ -146,6 +190,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setErrorMsg(language === 'ar' ? 'يرجى إدخال العنوان التفصيلي.' : 'Please enter your detailed address.');
       return;
     }
+    if (!selectedCurrency || checkoutPrice === null) {
+      setErrorMsg(language === 'ar' ? 'يرجى اختيار عملة يتوفر لها سعر لهذا المنتج.' : 'Please select an available product currency.');
+      return;
+    }
     if (!items.length || !product || !selectedVariant || !product.inStock || selectedVariant.stock <= 0) {
       setErrorMsg(language === 'ar' ? 'المنتج أو الحجم المختار غير متوفر حاليًا.' : 'The selected product or variant is unavailable.');
       return;
@@ -178,6 +226,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           customerDetails,
           items,
           deliveryFee,
+          currency: selectedCurrency,
           offerId,
         }),
       });
@@ -262,6 +311,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     value={selectedVariantId}
                     onChange={(e) => {
                       setSelectedVariantId(e.target.value);
+                      setSelectedCurrency('');
                       setQuantity(1);
                     }}
                     className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] text-xs bg-white dark:bg-[#1E2320] text-[#1F2421] dark:text-white"
@@ -325,6 +375,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                     );
                   })}
+                </div>
+              )}
+              {selectedVariant && (
+                <div className="pt-2 border-t border-[#EFE9E2] dark:border-[#2D332F] space-y-2">
+                  <label className="block text-xs font-semibold text-[#1F2421] dark:text-white">
+                    العملة التي تريد اعتماد سعر المنتج بها <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={selectedCurrency}
+                    onChange={(e) => setSelectedCurrency(e.target.value as OrderCurrency | '')}
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] text-xs bg-white dark:bg-[#1E2320] text-[#1F2421] dark:text-white"
+                  >
+                    <option value="" disabled>اختر عملة سعر المنتج</option>
+                    <option value="yer_north" disabled={typeof (selectedVariant.priceYerNorth ?? selectedVariant.price) !== 'number'}>
+                      الريال اليمني الشمالي القديم {typeof (selectedVariant.priceYerNorth ?? selectedVariant.price) === 'number' ? ` — ${(selectedVariant.priceYerNorth ?? selectedVariant.price)?.toLocaleString('ar-YE')} ر.ي` : ' — السعر غير متوفر'}
+                    </option>
+                    <option value="yer_south" disabled={typeof selectedVariant.priceYerSouth !== 'number'}>
+                      الريال اليمني الجنوبي الجديد {typeof selectedVariant.priceYerSouth === 'number' ? ` — ${selectedVariant.priceYerSouth.toLocaleString('ar-YE')} ر.ي` : ' — السعر غير متوفر'}
+                    </option>
+                    <option value="sar" disabled={typeof selectedVariant.priceSar !== 'number'}>
+                      الريال السعودي {typeof selectedVariant.priceSar === 'number' ? ` — ${selectedVariant.priceSar.toLocaleString('ar-YE')} رس` : ' — السعر غير متوفر'}
+                    </option>
+                  </select>
+                  <p className="text-[10px] leading-relaxed text-[#717772] dark:text-[#8D9690]">
+                    يتم تحويل قيمة المنتجات إلى الريال اليمني الشمالي القديم في ملخص الطلب، وتُحفظ قيمة التحويل وقت تسجيل الطلب.
+                  </p>
                 </div>
               )}
               {!selectedVariant && (
@@ -533,7 +610,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </span>
                   <span className="font-semibold text-[#1F2421] dark:text-white tabular-nums">
                     {item.price !== null
-                      ? `${(item.price * item.quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currencyShort}`
+                      ? `${(item.price * item.quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${selectedCurrencyShort}`
                       : t.determinedAfterAgreement}
                   </span>
                 </div>
@@ -544,19 +621,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
                 <span>{t.productsSubtotal}</span>
                 <span className="font-bold tabular-nums text-[#1F2421] dark:text-white">
-                  {itemsTotal !== null ? `${itemsTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currencyShort}` : t.determinedLater}
+                  {itemsTotal !== null ? `${itemsTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${selectedCurrencyShort}` : t.determinedLater}
                 </span>
               </div>
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
                 <span>{t.deliveryFee}</span>
                 <span className="font-semibold tabular-nums text-[#8C4A5E] dark:text-[#E06287]">
-                  {t.determinedAfterAgreement}
+                  {deliveryFee !== null
+                    ? `${deliveryFee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
+                    : 'يحدد لاحقًا'}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-extrabold text-[#1F2421] dark:text-white pt-1 border-t border-[#EAE3DC] dark:border-[#2D332F]">
                 <span>{t.estimatedTotal}</span>
                 <span className="tabular-nums">
-                  {finalTotal !== null ? `${finalTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currency}` : t.determinedAfterAgreement}
+                  {selectedCurrency
+                    ? finalTotal !== null
+                      ? `${finalTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم`
+                      : itemsTotalNorth !== null
+                        ? `${itemsTotalNorth.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ريال يمني شمالي قديم (قبل التوصيل)`
+                        : 'يحدد لاحقًا'
+                    : 'يرجى اختيار عملة السعر'}
                 </span>
               </div>
             </div>
