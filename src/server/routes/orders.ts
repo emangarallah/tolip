@@ -5,7 +5,6 @@ import { requireAdmin } from '../middleware/admin-auth.ts';
 import { offerIsCurrentlyActive } from '../services/offers.ts';
 import { hasPaginationQuery, parsePaginationQuery } from '../pagination.ts';
 import type { OrderStatus } from '../../types/store.ts';
-import { getDeliveryOptionForGovernorate } from '../../utils/yemen-governorates.ts';
 
 const router = Router();
 
@@ -107,7 +106,6 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     if (appliedOffer && normalizedItems.some((item) => !appliedOffer.productIds.includes(item.product.id))) { res.status(400).json({ error: 'العرض لا يشمل المنتج المحدد.' }); return; }
 
     const fixedOfferCurrency = appliedOffer?.type === 'fixed' ? appliedOffer.fixedCurrency || 'yer_north' : 'yer_north';
-    const isRegionalFixedOffer = appliedOffer?.type === 'fixed' && fixedOfferCurrency !== 'yer_north';
     const orderCurrencyLabel = appliedOffer?.type === 'fixed'
       ? fixedOfferCurrency === 'sar' ? 'رس' : fixedOfferCurrency === 'yer_south' ? 'ري ج' : 'ري'
       : 'ر.ي';
@@ -149,16 +147,10 @@ router.post('/api/orders', async (req: Request, res: Response) => {
 
     if (hasUnpricedItem) itemsTotal = null;
 
-    // Delivery fees are read from store settings on the server, never trusted from the browser.
+    // Delivery fees are not calculated automatically; they are agreed after the order is reviewed.
     const storeSettings = db.getSettings();
-    const requestedCity = String(customerDetails.city).trim();
-    const cityOption = getDeliveryOptionForGovernorate(storeSettings.cities, requestedCity);
-    const calculatedDeliveryFee = isRegionalFixedOffer
-      ? null
-      : cityOption && typeof cityOption.fee === 'number' ? cityOption.fee : null;
-    const finalTotal = isRegionalFixedOffer
-      ? null
-      : itemsTotal !== null && calculatedDeliveryFee !== null ? itemsTotal + calculatedDeliveryFee : itemsTotal;
+    const calculatedDeliveryFee: number | null = null;
+    const finalTotal: number | null = null;
 
     // Compose formatted Arabic WhatsApp message
     const itemsListText = formattedItems.map((item, idx) => {
@@ -178,11 +170,7 @@ router.post('/api/orders', async (req: Request, res: Response) => {
     }).join('\n\n');
 
     const itemsTotalStr = itemsTotal !== null ? `${itemsTotal.toLocaleString('ar-YE')} ${appliedOffer?.type === 'fixed' ? orderCurrencyLabel : 'ريال يمني'}` : 'تحدد الأسعار بعد التأكيد';
-    const deliveryFeeStr = calculatedDeliveryFee !== null
-      ? `${calculatedDeliveryFee.toLocaleString('ar-YE')} ريال يمني`
-      : isRegionalFixedOffer
-        ? 'تحدد رسوم التوصيل عبر واتساب ولا تُجمع بعملة مختلفة عن عملة العرض'
-        : 'تحدد رسوم التوصيل عبر واتساب';
+    const deliveryFeeStr = 'يحدد بعد الاتفاق';
     const finalTotalStr = finalTotal !== null
       ? `${finalTotal.toLocaleString('ar-YE')} ${appliedOffer?.type === 'fixed' ? orderCurrencyLabel : 'ريال يمني'}`
       : 'يحدد الإجمالي بعد تأكيد رسوم التوصيل والعملة';
@@ -229,7 +217,7 @@ ${appliedOffer ? 'العرض المطبق: ' + appliedOffer.title + ' (' + (appl
       items: formattedItems,
       itemsTotal,
       deliveryFee: calculatedDeliveryFee,
-      deliveryFeeNote: calculatedDeliveryFee === null ? 'تحدد رسوم التوصيل عبر واتساب' : undefined,
+      deliveryFeeNote: 'يحدد بعد الاتفاق',
       finalTotal,
       status: 'awaiting_whatsapp_confirmation',
       whatsappMessage,
