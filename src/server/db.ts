@@ -47,6 +47,7 @@ export interface NeonInitializationReadiness {
   productRegionalDiscountPricesReady?: boolean;
   offerFixedCurrencyReady?: boolean;
   adminSessionsReady?: boolean;
+  orderCurrencyReady?: boolean;
 }
 
 /**
@@ -61,7 +62,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.perfumeCategoryReady &&
     readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false &&
     readiness.offerFixedCurrencyReady !== false &&
-    readiness.adminSessionsReady !== false;
+    readiness.adminSessionsReady !== false &&
+    readiness.orderCurrencyReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -193,7 +195,10 @@ function createDefaultDatabase(): DatabaseSchema {
     heroHeadline: 'جمالك يبدأ من عناية طبيعية',
     heroSubtext: 'اكتشفي منتجات توليب المختارة بعناية لتمنح بشرتك وجسمك وشعرك عناية مميزة كل يوم.',
     heroImage: '/src/assets/images/hero_tulip_botanical_1795590417391.jpg',
-    deliveryFeeGeneralNote: 'تحدد رسوم التوصيل عبر واتساب حسب المدينة والمنطقة',
+    deliveryFeeGeneralNote: 'تحدد رسوم التوصيل وفق العملة والمدينة المختارة',
+    // Exchange values are expressed in old northern Yemeni riyals per one unit.
+    southToNorthRate: 0.339928,
+    sarToNorthRate: 139.5,
     cities: [
       { city: 'صنعاء', fee: 2000, estimatedDays: 'خلال 24-48 ساعة' },
       { city: 'عدن', fee: 3500, estimatedDays: 'خلال 2-3 أيام' },
@@ -963,10 +968,11 @@ class StoreDatabase {
       let productRegionalDiscountPricesReady = false;
       let offerFixedCurrencyReady = false;
       let adminSessionsReady = false;
+      let orderCurrencyReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -1001,6 +1007,14 @@ class StoreDatabase {
           sessionSecurity?.candidate_policy_ready &&
           sessionSecurity?.admin_policy_ready
         );
+
+        const orderCurrencyColumnsResult = await client.query(
+          "SELECT count(*)::int AS present FROM information_schema.columns " +
+          "WHERE table_schema = 'public' AND table_name = 'tolip_orders' " +
+          "AND column_name = ANY($1::text[])",
+          [['currency', 'items_total_north', 'conversion_rate_to_north']]
+        );
+        orderCurrencyReady = installedVersions.has(7) && Number(orderCurrencyColumnsResult.rows[0]?.present) === 3;
 
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
@@ -1043,6 +1057,7 @@ class StoreDatabase {
         productRegionalDiscountPricesReady,
         offerFixedCurrencyReady,
         adminSessionsReady,
+        orderCurrencyReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1096,6 +1111,22 @@ class StoreDatabase {
         );
         await client.query(
           "INSERT INTO tolip_schema_migrations (version, name) VALUES (6, 'multi-device-admin-sessions') ON CONFLICT (version) DO NOTHING"
+        );
+      }
+      if (!orderCurrencyReady) {
+        await client.query(
+          "ALTER TABLE tolip_orders " +
+          "ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'yer_north', " +
+          "ADD COLUMN IF NOT EXISTS items_total_north numeric(12,2), " +
+          "ADD COLUMN IF NOT EXISTS conversion_rate_to_north numeric(14,8) NOT NULL DEFAULT 1"
+        );
+        // Existing orders predate customer currency selection and are retained as northern-base orders.
+        await client.query(
+          "UPDATE tolip_orders SET items_total_north = items_total " +
+          "WHERE items_total_north IS NULL AND items_total IS NOT NULL"
+        );
+        await client.query(
+          "INSERT INTO tolip_schema_migrations (version, name) VALUES (7, 'customer-order-currency-and-northern-totals') ON CONFLICT (version) DO NOTHING"
         );
       }
 
@@ -1529,7 +1560,11 @@ class StoreDatabase {
 
   // --- Store Settings Methods ---
   public getSettings(): StoreSettings {
-    return this.data.settings;
+    return {
+      ...this.data.settings,
+      southToNorthRate: this.data.settings.southToNorthRate ?? 0.339928,
+      sarToNorthRate: this.data.settings.sarToNorthRate ?? 139.5,
+    };
   }
 
   public updateSettings(partial: Partial<StoreSettings>): StoreSettings {
@@ -2125,10 +2160,11 @@ class StoreDatabase {
     };
 
     await context.client.query(
-      'INSERT INTO tolip_orders (id,order_number,customer_details,items_total,delivery_fee,delivery_fee_note,final_total,status,whatsapp_message,created_at,updated_at) VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10,$11)',
+      'INSERT INTO tolip_orders (id,order_number,customer_details,items_total,currency,items_total_north,conversion_rate_to_north,delivery_fee,delivery_fee_note,final_total,status,whatsapp_message,created_at,updated_at) VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
       [
         order.id, order.orderNumber, JSON.stringify(order.customerDetails),
-        order.itemsTotal ?? null, order.deliveryFee ?? null, order.deliveryFeeNote ?? null,
+        order.itemsTotal ?? null, order.currency || 'yer_north', order.itemsTotalNorth ?? null,
+        order.conversionRateToNorth ?? 1, order.deliveryFee ?? null, order.deliveryFeeNote ?? null,
         order.finalTotal ?? null, order.status, order.whatsappMessage || '',
         now, now,
       ]
@@ -2298,9 +2334,17 @@ class StoreDatabase {
                SELECT 1 FROM tolip_product_variants v
                WHERE v.product_id = p.id AND v.stock > 0
              )) AS out_of_stock_products,
-           (SELECT COALESCE(SUM(COALESCE(NULLIF(final_total, 0), items_total, 0)), 0)::numeric
+           (SELECT COALESCE(SUM(COALESCE(NULLIF(final_total, 0), items_total_north, items_total, 0)), 0)::numeric
              FROM tolip_orders
-             WHERE status IN ('confirmed', 'delivered', 'processing')) AS confirmed_revenue
+             WHERE status IN ('confirmed', 'delivered', 'processing')) AS confirmed_revenue,
+           (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_total ELSE 0 END), 0)::numeric
+             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_north,
+           (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_total ELSE 0 END), 0)::numeric
+             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_south,
+           (SELECT COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric
+             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_sar,
+           (SELECT COALESCE(SUM(delivery_fee), 0)::numeric
+             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS delivery_north
        ),
        best_selling AS (
          SELECT
@@ -2381,6 +2425,12 @@ class StoreDatabase {
       newOrders: Number(row.new_orders) || 0,
       outOfStockProducts: Number(row.out_of_stock_products) || 0,
       confirmedRevenue: Number(row.confirmed_revenue) || 0,
+      salesByCurrency: {
+        yerNorth: Number(row.sales_yer_north) || 0,
+        yerSouth: Number(row.sales_yer_south) || 0,
+        sar: Number(row.sales_sar) || 0,
+        deliveryNorth: Number(row.delivery_north) || 0,
+      },
       bestSellingProducts: Array.isArray(row.best_selling_products) ? row.best_selling_products : [],
       recentOrders: Array.isArray(row.recent_orders) ? row.recent_orders : [],
     };
@@ -2402,7 +2452,21 @@ class StoreDatabase {
     const confirmedOrders = this.data.orders.filter(
       (o) => o.status === 'confirmed' || o.status === 'delivered' || o.status === 'processing'
     );
-    const confirmedRevenue = confirmedOrders.reduce((sum, o) => sum + (o.finalTotal || o.itemsTotal || 0), 0);
+    const salesByCurrency = confirmedOrders.reduce((totals, order) => {
+      const currency = order.currency || 'yer_north';
+      const amount = order.itemsTotal ?? 0;
+      if (currency === 'yer_south') totals.yerSouth += amount;
+      else if (currency === 'sar') totals.sar += amount;
+      else totals.yerNorth += amount;
+      totals.deliveryNorth += order.deliveryFee ?? 0;
+      return totals;
+    }, { yerNorth: 0, yerSouth: 0, sar: 0, deliveryNorth: 0 });
+    const confirmedRevenue = confirmedOrders.reduce((sum, order) => {
+      const northernSubtotal = order.itemsTotalNorth
+        ?? (order.currency === 'yer_south' ? (order.itemsTotal ?? 0) * 0.339928
+          : order.currency === 'sar' ? (order.itemsTotal ?? 0) * 139.5 : order.itemsTotal ?? 0);
+      return sum + (order.finalTotal ?? (northernSubtotal + (order.deliveryFee ?? 0)));
+    }, 0);
 
     // Best-selling analysis based on completed / confirmed orders
     const salesMap: Record<string, { name: string; count: number; image: string }> = {};
@@ -2437,6 +2501,7 @@ class StoreDatabase {
       newOrders,
       outOfStockProducts,
       confirmedRevenue,
+      salesByCurrency,
       bestSellingProducts: bestSelling,
       recentOrders: this.data.orders.slice(0, 6),
     };
