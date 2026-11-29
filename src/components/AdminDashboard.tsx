@@ -39,6 +39,7 @@ import type {
   OrderStatus,
   ProductVariant,
   StoreOffer,
+  OrderCurrency,
 } from '../types/store.ts';
 
 interface AdminDashboardProps {
@@ -57,6 +58,11 @@ interface PageMetadata {
   hasNextPage: boolean;
   hasPreviousPage: boolean;
 }
+
+const getOrderCurrencyLabel = (currency?: OrderCurrency) =>
+  currency === 'yer_south' ? 'الريال اليمني الجنوبي الجديد'
+    : currency === 'sar' ? 'الريال السعودي'
+      : 'الريال اليمني الشمالي القديم';
 
 const emptyPageMetadata: PageMetadata = {
   page: 1,
@@ -976,17 +982,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
-                  {/* Sales Note */}
-                  <div className="p-4 rounded-2xl bg-[#F7F5F0] border border-[#EBE4DC] flex items-center justify-between">
+                  {/* Currency-aware confirmed sales */}
+                  <div className="p-4 rounded-2xl bg-[#F7F5F0] border border-[#EBE4DC] space-y-3">
                     <div>
-                      <p className="text-xs font-bold text-[#1F2421]">إجمالي المبيعات المؤكدة:</p>
-                      <p className="text-xs text-[#717772]">
-                        (يتم احتساب الطلبات التي تحولت إلى "تم التأكيد" أو "تم التسليم" فقط)
+                      <p className="text-xs font-bold text-[#1F2421]">مبيعات المنتجات المؤكدة حسب العملة المختارة:</p>
+                      <p className="text-[11px] text-[#717772]">
+                        الطلبات المؤكدة وقيد التجهيز والمسلّمة، مع فصل العملات وعدم جمعها معًا.
                       </p>
                     </div>
-                    <p className="text-xl font-extrabold text-[#2D5237] tabular-nums">
-                      {(stats?.confirmedRevenue ?? 0).toLocaleString('ar-YE')} ر.ي
-                    </p>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div className="rounded-xl bg-white border border-[#EBE4DC] p-3">
+                        <span className="text-[11px] text-[#717772]">الريال الشمالي القديم</span>
+                        <p className="text-lg font-extrabold text-[#1F2421] tabular-nums">{(stats?.salesByCurrency?.yerNorth ?? 0).toLocaleString('ar-YE')}</p>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#EBE4DC] p-3">
+                        <span className="text-[11px] text-[#717772]">الريال الجنوبي الجديد</span>
+                        <p className="text-lg font-extrabold text-[#1F2421] tabular-nums">{(stats?.salesByCurrency?.yerSouth ?? 0).toLocaleString('ar-YE')}</p>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#EBE4DC] p-3">
+                        <span className="text-[11px] text-[#717772]">الريال السعودي</span>
+                        <p className="text-lg font-extrabold text-[#1F2421] tabular-nums">{(stats?.salesByCurrency?.sar ?? 0).toLocaleString('ar-YE')}</p>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#EBE4DC] p-3">
+                        <span className="text-[11px] text-[#717772]">رسوم التوصيل (شمالي قديم)</span>
+                        <p className="text-lg font-extrabold text-[#1F2421] tabular-nums">{(stats?.salesByCurrency?.deliveryNorth ?? 0).toLocaleString('ar-YE')}</p>
+                      </div>
+                    </div>
+                    <div className="pt-3 border-t border-[#E5DED5] flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-[#1F2421]">إجمالي المبيعات بعد تحويل العملات إلى الريال الشمالي القديم:</p>
+                        <p className="text-[11px] text-[#717772]">يشمل رسوم التوصيل المحددة بالريال الشمالي القديم.</p>
+                      </div>
+                      <p className="text-xl font-extrabold text-[#2D5237] tabular-nums">
+                        {(stats?.confirmedRevenue ?? 0).toLocaleString('ar-YE')} ريال يمني شمالي قديم
+                      </p>
+                    </div>
                   </div>
 
                   {/* Quick Actions */}
@@ -1433,7 +1463,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </div>
                             <div>
                               <span className="text-[#8C938E] block">المنتجات المطلوبة:</span>
-                              <span>{ord.items.length} منتجات · الإجمالي: {ord.finalTotal ? `${ord.finalTotal.toLocaleString('ar-YE')} ر.ي` : 'بالاتفاق'}</span>
+                              <span>{ord.items.length} منتجات · {ord.itemsTotal !== null ? `${ord.itemsTotal.toLocaleString('ar-YE')} ${ord.currency === 'sar' ? 'رس' : ord.currency === 'yer_south' ? 'ري جنوبي' : 'ري شمالي'}` : 'السعر غير محدد'} · شمالي: {ord.itemsTotalNorth !== null && ord.itemsTotalNorth !== undefined ? ord.itemsTotalNorth.toLocaleString('ar-YE') : '—'}</span>
                             </div>
                           </div>
                         </div>
@@ -1598,6 +1628,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           value={settings.instagramUrl}
                           onChange={(e) => setSettings({ ...settings, instagramUrl: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl border border-[#D9D2C9] text-xs text-right"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Currency conversion rates */}
+                  <div className="p-4 rounded-2xl bg-white border border-[#EFE9E2] space-y-4">
+                    <h4 className="text-xs font-bold uppercase text-[#C74169]">أسعار تحويل العملات إلى الريال الشمالي القديم</h4>
+                    <p className="text-[11px] text-[#717772] leading-relaxed">
+                      تُستخدم هذه الأسعار في حساب إجمالي المبيعات بالريال الشمالي القديم. كل طلب يحتفظ بسعر التحويل المستخدم وقت تسجيله.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-semibold block mb-1">1 ريال سعودي = كم ريال شمالي قديم؟</label>
+                        <input
+                          type="number"
+                          min="0.000001"
+                          step="0.01"
+                          required
+                          value={settings.sarToNorthRate ?? 139.5}
+                          onChange={(e) => setSettings({ ...settings, sarToNorthRate: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl border border-[#D9D2C9] text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold block mb-1">1 ريال جنوبي جديد = كم ريال شمالي قديم؟</label>
+                        <input
+                          type="number"
+                          min="0.000001"
+                          step="0.000001"
+                          required
+                          value={settings.southToNorthRate ?? 0.339928}
+                          onChange={(e) => setSettings({ ...settings, southToNorthRate: Number(e.target.value) })}
+                          className="w-full px-3 py-2 rounded-xl border border-[#D9D2C9] text-xs"
                         />
                       </div>
                     </div>
@@ -2269,15 +2333,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span className="text-[#717772] dark:text-[#9BA19D] text-[11px] mr-2">({it.variantName}) × {it.quantity}</span>
                       </div>
                       <span className="font-bold tabular-nums">
-                        {it.totalPrice !== null ? `${it.totalPrice.toLocaleString('ar-YE')} ر.ي` : 'بالاتفاق'}
+                        {it.totalPrice !== null ? `${it.totalPrice.toLocaleString('ar-YE')} ${getOrderCurrencyLabel(viewingOrder.currency)}` : 'بالاتفاق'}
                       </span>
                     </div>
                   ))}
-                  <div className="pt-2 flex justify-between font-bold text-sm text-[#1F2421] dark:text-white">
-                    <span>الإجمالي المسجل:</span>
-                    <span className="tabular-nums">
-                      {viewingOrder.finalTotal ? `${viewingOrder.finalTotal.toLocaleString('ar-YE')} ريال يمني` : 'بالاتفاق عبر واتساب'}
-                    </span>
+                  <div className="pt-2 border-t border-[#EAE3DC] dark:border-[#2D3830] space-y-1.5 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <span>عملة تسعير المنتجات:</span>
+                      <span className="font-bold">{getOrderCurrencyLabel(viewingOrder.currency)}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span>إجمالي المنتجات بالعملة المختارة:</span>
+                      <span className="font-bold tabular-nums">{viewingOrder.itemsTotal !== null ? `${viewingOrder.itemsTotal.toLocaleString('ar-YE')} ${getOrderCurrencyLabel(viewingOrder.currency)}` : 'غير محدد'}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span>إجمالي المنتجات بعد التحويل للشمالي القديم:</span>
+                      <span className="font-bold tabular-nums">{viewingOrder.itemsTotalNorth !== null && viewingOrder.itemsTotalNorth !== undefined ? `${viewingOrder.itemsTotalNorth.toLocaleString('ar-YE')} ريال شمالي قديم` : 'غير متاح'}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span>رسوم التوصيل (شمالي قديم):</span>
+                      <span className="font-bold tabular-nums">{viewingOrder.deliveryFee !== null ? `${viewingOrder.deliveryFee.toLocaleString('ar-YE')} ريال شمالي قديم` : viewingOrder.deliveryFeeNote || 'يحدد لاحقًا'}</span>
+                    </div>
+                    <div className="pt-1 border-t border-[#EAE3DC] dark:border-[#2D3830] flex justify-between gap-2 text-sm font-extrabold">
+                      <span>الإجمالي المعتمد بالشمالي القديم:</span>
+                      <span className="tabular-nums">{viewingOrder.finalTotal !== null ? `${viewingOrder.finalTotal.toLocaleString('ar-YE')} ريال يمني شمالي قديم` : 'يضاف التوصيل بعد الاتفاق'}</span>
+                    </div>
                   </div>
                 </div>
               </div>
