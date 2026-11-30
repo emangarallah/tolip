@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
   X,
@@ -832,14 +833,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        {/* Centered Toast Alert */}
-        {toastMessage && (
-          <div className="pointer-events-none fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6" role="status" aria-live="polite">
-            <div className="flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border border-[#CFE3D3] bg-[#2D5237] px-5 py-4 text-center text-sm font-bold leading-relaxed text-white shadow-[0_18px_60px_rgba(0,0,0,0.24)] animate-in fade-in zoom-in-95 duration-200">
+        {/* Centered Toast Alert rendered above every dashboard layer */}
+        {toastMessage && createPortal(
+          <div className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6" role="status" aria-live="polite">
+            <div className="flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border border-[#CFE3D3] bg-[#2D5237] px-5 py-4 text-center text-sm font-bold leading-relaxed text-white shadow-[0_18px_60px_rgba(0,0,0,0.30)] animate-in fade-in zoom-in-95 duration-200">
               <Check className="h-5 w-5 shrink-0" />
               <span>{toastMessage}</span>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* -------------------------------------------------------------
