@@ -18,7 +18,7 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
 }) => {
   if (letterMark) {
     const markSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
-    const titleSize = size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-3xl' : 'text-2xl';
+    const titleSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-xl';
     const subSize = size === 'sm' ? 'text-[9px]' : size === 'lg' ? 'text-[11px]' : 'text-[10px]';
 
     return (
@@ -138,7 +138,28 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
               className={`${titleSize} relative inline-flex items-center gap-1 font-bold tracking-tight text-black dark:text-black`}
               style={{ color: '#000000', fontFamily: 'inherit', WebkitTextFillColor: '#000000' }}
             >
-              <span className="relative z-10">توليب</span>
+              <span className="relative z-10 inline-block">
+                <span className="relative z-10">توليب</span>
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 whitespace-nowrap bg-gradient-to-r from-transparent via-[#F6B5C9] to-transparent bg-clip-text text-transparent"
+                  animate={{
+                    backgroundPosition: ['120% 50%', '-120% 50%'],
+                    opacity: [0, 0.95, 0],
+                  }}
+                  transition={{
+                    backgroundPosition: { duration: 2.6, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' },
+                    opacity: { duration: 2.6, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' },
+                  }}
+                  style={{
+                    backgroundSize: '250% 100%',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  توليب
+                </motion.span>
+              </span>
               <motion.span
                 aria-hidden="true"
                 className="text-[0.62em] text-[#D45278] dark:text-[#F0A8C1]"
