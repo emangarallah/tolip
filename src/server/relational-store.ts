@@ -139,7 +139,7 @@ export async function loadRelationalStore(
   }
 
   if (scopes.has('orders')) {
-    const ordersResult = await client.query('SELECT id, order_number, customer_details, items_total, currency, items_total_north, conversion_rate_to_north, delivery_fee, delivery_fee_note, final_total, status, whatsapp_message, created_at, updated_at FROM tolip_orders ORDER BY created_at DESC, id');
+    const ordersResult = await client.query('SELECT id, order_number, customer_details, items_total, currency, items_total_north, conversion_rate_to_north, delivery_fee, delivery_fee_note, final_total, status, confirmed_at, whatsapp_message, created_at, updated_at FROM tolip_orders ORDER BY created_at DESC, id');
     const itemsResult = await client.query('SELECT order_id, line_number, product_id, product_name, variant_id, variant_name, quantity, unit_price, total_price, image FROM tolip_order_items ORDER BY order_id, line_number');
 
     const itemsByOrder = new Map<string, OrderItem[]>();
@@ -171,6 +171,7 @@ export async function loadRelationalStore(
       ...(row.delivery_fee_note ? { deliveryFeeNote: row.delivery_fee_note } : {}),
       finalTotal: toNumberOrNull(row.final_total),
       status: row.status,
+      ...(row.confirmed_at ? { confirmedAt: toIso(row.confirmed_at) } : {}),
       whatsappMessage: row.whatsapp_message || '',
       createdAt: toIso(row.created_at),
       updatedAt: toIso(row.updated_at),
@@ -353,7 +354,7 @@ export async function getRelationalOrderPage(
 
   const result = await client.query(
     `SELECT o.id, o.order_number, o.customer_details, o.items_total, o.currency, o.items_total_north,
-            o.conversion_rate_to_north, o.delivery_fee, o.delivery_fee_note, o.final_total, o.status, o.whatsapp_message,
+            o.conversion_rate_to_north, o.delivery_fee, o.delivery_fee_note, o.final_total, o.status, o.confirmed_at, o.whatsapp_message,
             o.created_at, o.updated_at
      FROM tolip_orders o
      ${whereSql}
@@ -399,6 +400,7 @@ export async function getRelationalOrderPage(
     ...(row.delivery_fee_note ? { deliveryFeeNote: row.delivery_fee_note } : {}),
     finalTotal: toNumberOrNull(row.final_total),
     status: row.status,
+    ...(row.confirmed_at ? { confirmedAt: toIso(row.confirmed_at) } : {}),
     whatsappMessage: row.whatsapp_message || '',
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
@@ -501,8 +503,8 @@ export async function persistRelationalChanges(
     await client.query("SELECT set_config('app.created_order_id', $1, true)", [order.id]);
 
     await client.query(
-      'INSERT INTO tolip_orders (id,order_number,customer_details,items_total,currency,items_total_north,conversion_rate_to_north,delivery_fee,delivery_fee_note,final_total,status,whatsapp_message,created_at,updated_at) VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO UPDATE SET order_number=EXCLUDED.order_number,customer_details=EXCLUDED.customer_details,items_total=EXCLUDED.items_total,currency=EXCLUDED.currency,items_total_north=EXCLUDED.items_total_north,conversion_rate_to_north=EXCLUDED.conversion_rate_to_north,delivery_fee=EXCLUDED.delivery_fee,delivery_fee_note=EXCLUDED.delivery_fee_note,final_total=EXCLUDED.final_total,status=EXCLUDED.status,whatsapp_message=EXCLUDED.whatsapp_message,updated_at=EXCLUDED.updated_at',
-      [order.id, order.orderNumber, JSON.stringify(order.customerDetails), order.itemsTotal ?? null, order.currency || 'yer_north', order.itemsTotalNorth ?? null, order.conversionRateToNorth ?? 1, order.deliveryFee ?? null, order.deliveryFeeNote ?? null, order.finalTotal ?? null, order.status, order.whatsappMessage || '', order.createdAt, order.updatedAt]
+      'INSERT INTO tolip_orders (id,order_number,customer_details,items_total,currency,items_total_north,conversion_rate_to_north,delivery_fee,delivery_fee_note,final_total,status,confirmed_at,whatsapp_message,created_at,updated_at) VALUES ($1,$2,$3::jsonb,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT (id) DO UPDATE SET order_number=EXCLUDED.order_number,customer_details=EXCLUDED.customer_details,items_total=EXCLUDED.items_total,currency=EXCLUDED.currency,items_total_north=EXCLUDED.items_total_north,conversion_rate_to_north=EXCLUDED.conversion_rate_to_north,delivery_fee=EXCLUDED.delivery_fee,delivery_fee_note=EXCLUDED.delivery_fee_note,final_total=EXCLUDED.final_total,status=EXCLUDED.status,confirmed_at=EXCLUDED.confirmed_at,whatsapp_message=EXCLUDED.whatsapp_message,updated_at=EXCLUDED.updated_at',
+      [order.id, order.orderNumber, JSON.stringify(order.customerDetails), order.itemsTotal ?? null, order.currency || 'yer_north', order.itemsTotalNorth ?? null, order.conversionRateToNorth ?? 1, order.deliveryFee ?? null, order.deliveryFeeNote ?? null, order.finalTotal ?? null, order.status, order.confirmedAt || null, order.whatsappMessage || '', order.createdAt, order.updatedAt]
     );
 
     await client.query('DELETE FROM tolip_order_items WHERE order_id = $1', [order.id]);
