@@ -27,6 +27,11 @@ interface ReportPayload {
       yerSouth: number;
       sar: number;
     };
+    salesByCurrencyNorth: {
+      yerNorth: number;
+      yerSouth: number;
+      sar: number;
+    };
   };
   periods: PeriodRow[];
   topProducts: Array<{ id: string; name: string; units: number; revenueNorth: number }>;
@@ -139,6 +144,21 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
   const chartPointString = chartPoints.map((point) => point.x + ',' + point.y).join(' ');
   const labelInterval = Math.max(1, Math.ceil(chartPoints.length / 8));
   const title = reportTitle(period, year, month);
+  const bestPeriod = chartRows.length
+    ? chartRows.reduce((best, row) => row.revenueNorth > best.revenueNorth ? row : best, chartRows[0])
+    : null;
+  const currencyBars = [
+    { label: 'الريال الشمالي القديم', amount: report?.totals.salesByCurrencyNorth.yerNorth || 0 },
+    { label: 'الريال الجنوبي الجديد بعد التحويل', amount: report?.totals.salesByCurrencyNorth.yerSouth || 0 },
+    { label: 'الريال السعودي بعد التحويل', amount: report?.totals.salesByCurrencyNorth.sar || 0 },
+  ];
+  const currencyMaximum = Math.max(1, ...currencyBars.map((item) => item.amount));
+  const productMaximum = Math.max(1, ...(report?.topProducts || []).map((item) => item.revenueNorth));
+  const comparisonMaximum = Math.max(
+    1,
+    report?.comparison.revenueNorth || 0,
+    report?.comparison.previousRevenueNorth || 0
+  );
 
   const getExportRows = () => {
     if (!report) return [];
@@ -166,7 +186,35 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
       ['المبيعات بالريال الشمالي القديم', report.totals.salesByCurrency.yerNorth],
       ['المبيعات بالريال الجنوبي الجديد', report.totals.salesByCurrency.yerSouth],
       ['المبيعات بالريال السعودي', report.totals.salesByCurrency.sar],
+      ['مبيعات الشمالي القديم بعد التحويل من كل العملات', report.totals.itemsNorth],
+      ['مبيعات الشمالي بعد التحويل من العملات الأجنبية', report.totals.salesByCurrencyNorth.yerSouth + report.totals.salesByCurrencyNorth.sar],
     ];
+    const chartLabels = chartPoints.map((point, index) => (
+      index % labelInterval === 0
+        ? '<text x="' + point.x + '" y="202" font-size="11" text-anchor="middle" fill="#717772">' + escapeHtml(point.label) + '</text>'
+        : ''
+    )).join('');
+    const chartCircles = chartPoints.map((point) =>
+      '<circle cx="' + point.x + '" cy="' + point.y + '" r="3.5" fill="#C74169" />'
+    ).join('');
+    const salesChart = chartPoints.length
+      ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220"><line x1="26" y1="176" x2="734" y2="176" stroke="#D9D2C9"/><line x1="26" y1="105" x2="734" y2="105" stroke="#EEE9E4" stroke-dasharray="4 5"/><line x1="26" y1="34" x2="734" y2="34" stroke="#EEE9E4" stroke-dasharray="4 5"/><polyline points="' + escapeHtml(chartPointString) + '" fill="none" stroke="#C74169" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + chartCircles + chartLabels + '</svg>'
+      : '<p>لا توجد بيانات للرسم البياني في هذه الفترة.</p>';
+    const currencyChart = currencyBars.map((item) => {
+      const width = Math.max(0, Math.min(100, (item.amount / currencyMaximum) * 100));
+      return '<div style="margin:8px 0"><p>' + escapeHtml(item.label) + ' — ' + money(item.amount) + ' ريال شمالي قديم</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#7D9180;border-radius:8px"></div></div></div>';
+    }).join('');
+    const comparisonChart = [
+      { label: String(report.comparison.year), amount: report.comparison.revenueNorth },
+      { label: String(report.comparison.previousYear), amount: report.comparison.previousRevenueNorth },
+    ].map((item) => {
+      const width = Math.max(0, Math.min(100, (item.amount / comparisonMaximum) * 100));
+      return '<div style="margin:8px 0"><p>' + escapeHtml(item.label) + ' — ' + money(item.amount) + '</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#C74169;border-radius:8px"></div></div></div>';
+    }).join('');
+    const productChart = report.topProducts.slice(0, 5).map((product, index) => {
+      const width = Math.max(0, Math.min(100, (product.revenueNorth / productMaximum) * 100));
+      return '<div style="margin:8px 0"><p>' + escapeHtml((index + 1) + '. ' + product.name) + ' — ' + money(product.revenueNorth) + ' ريال شمالي قديم</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#C74169;border-radius:8px"></div></div></div>';
+    }).join('');
     const periodRows = report.periods.map((row) =>
       '<tr><td>' + escapeHtml(row.periodKey) + '</td><td>' + money(row.orderCount) +
       '</td><td>' + money(row.units) + '</td><td>' + money(row.itemsNorth) +
@@ -187,6 +235,10 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
       '</style></head><body><h1>توليب | ' + escapeHtml(title) + '</h1>' +
       '<p>تُحتسب المبيعات من الطلبات المعتمدة وقيد التجهيز والخارجة للتوصيل والمسلّمة.</p>' +
       '<h2>ملخص المبيعات</h2><table>' + summaryHtml + '</table>' +
+      '<h2>مخطط حركة المبيعات</h2>' + salesChart +
+      '<h2>أفضل المنتجات بيانيًا</h2>' + productChart +
+      '<h2>المبيعات حسب العملة بعد التحويل إلى الشمالي القديم</h2>' + currencyChart +
+      '<h2>المقارنة السنوية</h2>' + comparisonChart +
       '<h2>تفاصيل الفترات</h2><table><tr><th>الفترة</th><th>الطلبات</th><th>الوحدات</th><th>قيمة المنتجات (شمالي قديم)</th><th>التوصيل</th><th>الإجمالي (شمالي قديم)</th></tr>' +
       periodRows + '</table><h2>أفضل المنتجات</h2><table><tr><th>المنتج</th><th>الوحدات</th><th>قيمة المبيعات بالشمالي القديم</th></tr>' +
       productRows + '</table></body></html>';
@@ -211,6 +263,7 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
       ['الريال الشمالي القديم', report.totals.salesByCurrency.yerNorth],
       ['الريال الجنوبي الجديد', report.totals.salesByCurrency.yerSouth],
       ['الريال السعودي', report.totals.salesByCurrency.sar],
+      ['قيمة المبيعات بالشمالي القديم بعد التحويل', report.totals.itemsNorth],
       ['رسوم التوصيل بالشمالي القديم', report.totals.deliveryNorth],
       [],
       ['أفضل المنتجات', 'الوحدات', 'قيمة المبيعات بالشمالي القديم'],
@@ -306,7 +359,7 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
 
       {report && (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
             <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
               <p className="text-xs text-[#717772] dark:text-[#A8B0AA]">إجمالي المبيعات بالشمالي القديم</p>
               <p className="mt-2 text-xl font-black tabular-nums text-[#2D5237] dark:text-[#8CC49A]">{money(report.totals.revenueNorth)}</p>
@@ -323,6 +376,11 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
             <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
               <p className="text-xs text-[#717772] dark:text-[#A8B0AA]">رسوم التوصيل بالشمالي القديم</p>
               <p className="mt-2 text-xl font-black tabular-nums text-[#1F2421] dark:text-white">{money(report.totals.deliveryNorth)}</p>
+            </div>
+            <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
+              <p className="text-xs text-[#717772] dark:text-[#A8B0AA]">أعلى فترة مبيعًا</p>
+              <p className="mt-2 text-lg font-black text-[#1F2421] dark:text-white">{bestPeriod?.label || '—'}</p>
+              <p className="mt-1 text-[10px] text-[#8C938E]">{money(bestPeriod?.revenueNorth || 0)} ريال شمالي قديم</p>
             </div>
           </div>
 
@@ -358,10 +416,20 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
             <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
               <h3 className="mb-3 text-sm font-extrabold text-[#1F2421] dark:text-white">تفصيل المبيعات حسب العملة</h3>
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>الريال اليمني الشمالي القديم</span><strong>{money(report.totals.salesByCurrency.yerNorth)}</strong></div>
-                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>الريال اليمني الجنوبي الجديد</span><strong>{money(report.totals.salesByCurrency.yerSouth)}</strong></div>
-                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>الريال السعودي</span><strong>{money(report.totals.salesByCurrency.sar)}</strong></div>
-                <div className="flex justify-between gap-3 border-t border-[#EFE9E2] pt-3 dark:border-[#2D332F]"><span>قيمة المنتجات بعد التحويل (شمالي قديم)</span><strong>{money(report.totals.itemsNorth)}</strong></div>
+                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>المبيعات بعملة الطلب - الشمالي القديم</span><strong>{money(report.totals.salesByCurrency.yerNorth)}</strong></div>
+                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>المبيعات بعملة الطلب - الجنوبي الجديد</span><strong>{money(report.totals.salesByCurrency.yerSouth)}</strong></div>
+                <div className="flex justify-between gap-3 rounded-xl bg-[#FAF8F5] p-3 dark:bg-[#161917]"><span>المبيعات بعملة الطلب - السعودي</span><strong>{money(report.totals.salesByCurrency.sar)}</strong></div>
+                <div className="border-t border-[#EFE9E2] pt-3 dark:border-[#2D332F]">
+                  <p className="mb-3 font-bold">مقارنة العملات بعد تحويلها إلى الشمالي القديم</p>
+                  {currencyBars.map((item) => (
+                    <div key={item.label} className="mb-3">
+                      <div className="mb-1 flex justify-between gap-2"><span>{item.label}</span><strong>{money(item.amount)}</strong></div>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-[#EEE9E4] dark:bg-[#303832]">
+                        <div className="h-full rounded-full bg-[#C74169]" style={{ width: (item.amount / currencyMaximum * 100) + '%' }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
                 <div className="flex justify-between gap-3"><span>رسوم التوصيل (شمالي قديم)</span><strong>{money(report.totals.deliveryNorth)}</strong></div>
               </div>
             </div>
@@ -371,12 +439,23 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
               <p className="text-xs text-[#717772] dark:text-[#A8B0AA]">مبيعات عام {report.comparison.year} مقارنة بعام {report.comparison.previousYear}</p>
               <p className="mt-2 text-2xl font-black tabular-nums text-[#1F2421] dark:text-white">{comparisonText}</p>
               <p className="mt-1 text-[11px] text-[#717772] dark:text-[#A8B0AA]">{money(report.comparison.revenueNorth)} مقابل {money(report.comparison.previousRevenueNorth)} ريال شمالي قديم</p>
+              <div className="mt-4 space-y-3">
+                <div>
+                  <div className="mb-1 flex justify-between text-[11px]"><span>{report.comparison.year}</span><strong>{money(report.comparison.revenueNorth)}</strong></div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-[#EEE9E4] dark:bg-[#303832]"><div className="h-full rounded-full bg-[#C74169]" style={{ width: (report.comparison.revenueNorth / comparisonMaximum * 100) + '%' }} /></div>
+                </div>
+                <div>
+                  <div className="mb-1 flex justify-between text-[11px]"><span>{report.comparison.previousYear}</span><strong>{money(report.comparison.previousRevenueNorth)}</strong></div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-[#EEE9E4] dark:bg-[#303832]"><div className="h-full rounded-full bg-[#7D9180]" style={{ width: (report.comparison.previousRevenueNorth / comparisonMaximum * 100) + '%' }} /></div>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
             <h3 className="mb-3 text-sm font-extrabold text-[#1F2421] dark:text-white">أفضل المنتجات في الفترة المحددة</h3>
             {report.topProducts.length ? (
+              <>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[440px] text-right text-xs">
                   <thead><tr className="border-b border-[#EFE9E2] text-[#717772] dark:border-[#2D332F]"><th className="p-2">المنتج</th><th className="p-2">عدد الوحدات</th><th className="p-2">قيمة المبيعات بالشمالي القديم</th></tr></thead>
@@ -391,6 +470,21 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
                   </tbody>
                 </table>
               </div>
+              <div className="mt-5 space-y-3">
+                <h4 className="text-xs font-bold text-[#555C57] dark:text-[#CFD4D0]">مخطط أفضل المنتجات</h4>
+                {report.topProducts.slice(0, 5).map((product) => (
+                  <div key={product.id}>
+                    <div className="mb-1 flex justify-between gap-2 text-[11px]">
+                      <span className="truncate">{product.name}</span>
+                      <strong className="shrink-0">{money(product.revenueNorth)}</strong>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-[#EEE9E4] dark:bg-[#303832]">
+                      <div className="h-full rounded-full bg-[#C74169]" style={{ width: (product.revenueNorth / productMaximum * 100) + '%' }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              </>
             ) : (
               <p className="text-xs text-[#717772]">لا توجد منتجات مباعة في الفترة المحددة.</p>
             )}

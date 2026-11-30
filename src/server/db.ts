@@ -2437,6 +2437,7 @@ class StoreDatabase {
       deliveryNorth: 0,
       revenueNorth: 0,
       salesByCurrency: { yerNorth: 0, yerSouth: 0, sar: 0 },
+      salesByCurrencyNorth: { yerNorth: 0, yerSouth: 0, sar: 0 },
     });
 
     const addOrderToTotals = (target: any, order: Order) => {
@@ -2456,9 +2457,16 @@ class StoreDatabase {
       target.deliveryNorth += deliveryNorth;
       target.revenueNorth += revenueNorth;
       target.units += (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
-      if (currency === 'yer_south') target.salesByCurrency.yerSouth += originalItems;
-      else if (currency === 'sar') target.salesByCurrency.sar += originalItems;
-      else target.salesByCurrency.yerNorth += originalItems;
+      if (currency === 'yer_south') {
+        target.salesByCurrency.yerSouth += originalItems;
+        target.salesByCurrencyNorth.yerSouth += itemsNorth;
+      } else if (currency === 'sar') {
+        target.salesByCurrency.sar += originalItems;
+        target.salesByCurrencyNorth.sar += itemsNorth;
+      } else {
+        target.salesByCurrency.yerNorth += originalItems;
+        target.salesByCurrencyNorth.yerNorth += itemsNorth;
+      }
     };
 
     const makePeriodKey = (dateKey: string): string => {
@@ -2602,7 +2610,10 @@ class StoreDatabase {
         " COALESCE(SUM(revenue_north), 0)::numeric AS revenue_north, " +
         " COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_total ELSE 0 END), 0)::numeric AS sales_yer_north, " +
         " COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_total ELSE 0 END), 0)::numeric AS sales_yer_south, " +
-        " COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric AS sales_sar " +
+        " COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric AS sales_sar, " +
+        " COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_north ELSE 0 END), 0)::numeric AS sales_yer_north_converted, " +
+        " COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_north ELSE 0 END), 0)::numeric AS sales_yer_south_converted, " +
+        " COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_north ELSE 0 END), 0)::numeric AS sales_sar_converted " +
         " FROM filtered_orders",
         parameters
       ),
@@ -2664,6 +2675,11 @@ class StoreDatabase {
           yerNorth: Number(summary.sales_yer_north) || 0,
           yerSouth: Number(summary.sales_yer_south) || 0,
           sar: Number(summary.sales_sar) || 0,
+        },
+        salesByCurrencyNorth: {
+          yerNorth: Number(summary.sales_yer_north_converted) || 0,
+          yerSouth: Number(summary.sales_yer_south_converted) || 0,
+          sar: Number(summary.sales_sar_converted) || 0,
         },
       },
       periods: (periodsResult.rows || []).map((row: any) => ({
