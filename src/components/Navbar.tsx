@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </span>
                   <span className="relative z-10">{item.label}</span>
                   {isActive && <motion.span layoutId="tolip-nav-active" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#C74169] dark:bg-[#E06287]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                </button>
+                </motion.button>
               );
             })}
           </nav>
@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </span>
               <span className="relative z-10">{item.label}</span>
-            </button>
+            </motion.button>
           ))}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-[#F0EBE6] pt-3 dark:border-[#222724]">
