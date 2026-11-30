@@ -47,6 +47,24 @@ interface ReportPayload {
 
 const numberFormat = new Intl.NumberFormat('ar-YE', { maximumFractionDigits: 0 });
 const money = (value: number) => numberFormat.format(Number(value) || 0);
+const salesPieColors = ['#C74169', '#7D9180', '#D9A441', '#6E85A6', '#A78BBA', '#D98159', '#5F9C9B'];
+
+const pieSlicePath = (startRatio: number, endRatio: number) => {
+  const center = 110;
+  const radius = 96;
+  const startAngle = startRatio * Math.PI * 2 - Math.PI / 2;
+  const endAngle = endRatio * Math.PI * 2 - Math.PI / 2;
+  if (endRatio - startRatio >= 0.999999) {
+    return `M ${center} ${center - radius} A ${radius} ${radius} 0 1 1 ${center} ${center + radius} A ${radius} ${radius} 0 1 1 ${center} ${center - radius} Z`;
+  }
+  const startX = center + radius * Math.cos(startAngle);
+  const startY = center + radius * Math.sin(startAngle);
+  const endX = center + radius * Math.cos(endAngle);
+  const endY = center + radius * Math.sin(endAngle);
+  const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+  return `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${endX} ${endY} Z`;
+};
+
 const monthNames = Array.from({ length: 12 }, (_item, index) =>
   new Intl.DateTimeFormat('ar-YE', { month: 'long', timeZone: 'UTC' })
     .format(new Date(Date.UTC(2026, index, 1)))
@@ -142,6 +160,36 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
   }, [chartRows]);
 
   const chartPointString = chartPoints.map((point) => point.x + ',' + point.y).join(' ');
+  const salesPieSlices = useMemo(() => {
+    const rows = chartRows
+      .map((row) => ({ label: row.label, amount: Math.max(0, Number(row.revenueNorth) || 0) }))
+      .filter((row) => row.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+    if (!rows.length) return [];
+
+    const visibleRows = rows.length > 7
+      ? [
+          ...rows.slice(0, 6),
+          { label: 'بقية الفترات', amount: rows.slice(6).reduce((sum, row) => sum + row.amount, 0) },
+        ]
+      : rows;
+    const total = visibleRows.reduce((sum, row) => sum + row.amount, 0);
+    let nextStart = 0;
+
+    return visibleRows.map((row, index) => {
+      const share = row.amount / total;
+      const slice = {
+        ...row,
+        color: salesPieColors[index % salesPieColors.length],
+        percentage: share * 100,
+        start: nextStart,
+        end: nextStart + share,
+      };
+      nextStart += share;
+      return slice;
+    });
+  }, [chartRows]);
+
   const labelInterval = Math.max(1, Math.ceil(chartPoints.length / 8));
   const title = reportTitle(period, year, month);
   const bestPeriod = chartRows.length
@@ -409,6 +457,51 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
               </div>
             ) : (
               <p className="rounded-xl bg-[#FAF8F5] p-8 text-center text-xs text-[#717772] dark:bg-[#161917] dark:text-[#A8B0AA]">لا توجد مبيعات معتمدة في هذه الفترة.</p>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
+            <div className="mb-4">
+              <h3 className="text-sm font-extrabold text-[#1F2421] dark:text-white">التوزيع الدائري للمبيعات حسب الفترة</h3>
+              <p className="mt-1 text-[11px] text-[#717772] dark:text-[#A8B0AA]">نسبة مساهمة كل يوم أو أسبوع أو شهر أو سنة من إجمالي مبيعات التقرير المحدد.</p>
+            </div>
+            {salesPieSlices.length ? (
+              <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(180px,0.9fr)_1.1fr]">
+                <div className="flex justify-center">
+                  <svg viewBox="0 0 220 220" role="img" aria-label="رسم دائري يوضح توزيع المبيعات حسب الفترة" className="h-auto w-full max-w-[240px]">
+                    {salesPieSlices.map((slice) => (
+                      <path
+                        key={slice.label}
+                        d={pieSlicePath(slice.start, slice.end)}
+                        fill={slice.color}
+                        stroke="white"
+                        strokeWidth="1.5"
+                      >
+                        <title>{slice.label}: {money(slice.amount)} ريال شمالي قديم ({slice.percentage.toFixed(1)}%)</title>
+                      </path>
+                    ))}
+                  </svg>
+                </div>
+                <div className="space-y-2">
+                  {salesPieSlices.map((slice) => (
+                    <div key={slice.label} className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF8F5] p-2.5 text-xs dark:bg-[#161917]">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: slice.color }} />
+                        <span className="truncate text-[#555C57] dark:text-[#CFD4D0]">{slice.label}</span>
+                      </div>
+                      <div className="shrink-0 text-left">
+                        <strong className="block tabular-nums text-[#1F2421] dark:text-white">{slice.percentage.toFixed(1)}%</strong>
+                        <span className="text-[10px] tabular-nums text-[#717772] dark:text-[#A8B0AA]">{money(slice.amount)}</span>
+                      </div>
+                    </div>
+                  ))}
+                  <p className="border-t border-[#EFE9E2] pt-2 text-[11px] font-bold text-[#1F2421] dark:border-[#2D332F] dark:text-white">
+                    إجمالي المبيعات: {money(salesPieSlices.reduce((sum, slice) => sum + slice.amount, 0))} ريال شمالي قديم
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-[#FAF8F5] p-8 text-center text-xs text-[#717772] dark:bg-[#161917] dark:text-[#A8B0AA]">لا توجد مبيعات معتمدة لعرضها في الرسم الدائري.</p>
             )}
           </div>
 
