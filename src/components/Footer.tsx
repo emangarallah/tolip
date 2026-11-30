@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Truck } from 'lucide-react';
-import { MessageCircle, Facebook, Instagram, MapPin, Lock, Heart, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { MessageCircle, Facebook, Instagram, Lock, Heart, ArrowUpRight, Sun, Moon, Truck } from 'lucide-react';
 import { TulipLogo } from './TulipLogo.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import type { Category, StoreSettings } from '../types/store.ts';
@@ -85,10 +84,10 @@ export const Footer: React.FC<FooterProps> = ({
                   </motion.div>
                   <div className="min-w-0">
                     <p className="text-sm font-black text-[#8F2348] dark:text-[#F0A8C1]">
-                      {language === 'ar' ? 'توصيل إلى بابك أينما كنت' : 'Delivery wherever you are'}
+                      {language === 'ar' ? 'التوصيل متاح إليك' : 'Delivery available for you'}
                     </p>
                     <p className="mt-1 text-[11px] leading-5 text-[#765965] dark:text-[#D1AAB8]">
-                      {language === 'ar' ? 'نصل إليك داخل اليمن وخارجها' : 'We deliver across Yemen and beyond'}
+                      {language === 'ar' ? 'تغطية توصيل داخل اليمن وإلى السعودية' : 'Delivery across Yemen and to Saudi Arabia'}
                     </p>
                   </div>
                 </div>
