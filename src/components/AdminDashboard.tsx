@@ -766,9 +766,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const data = await res.json();
       if (res.ok && data.url) {
         callback(data.url);
-        showToast(uploadBlob.type === 'image/webp' && file.type !== 'image/webp'
-          ? 'تم ضغط الصورة ورفعها بصيغة WebP!'
-          : 'تم رفع الصورة بنجاح!');
+        showToast('تم رفع الصور بنجاح');
       } else {
         throw new Error(data.error || 'فشل رفع الصورة');
       }
