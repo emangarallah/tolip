@@ -47,7 +47,6 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
             rotateZ: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
             rotateX: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
             boxShadow: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
-            whileHover: { type: 'spring', stiffness: 260, damping: 18 },
           }}
           style={{ transformStyle: 'preserve-3d' }}
           className={`relative flex ${markSize} shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#F5D5E2] bg-gradient-to-br from-[#FFF8FA] via-[#FCE8EF] to-[#F0F6F1]`}
