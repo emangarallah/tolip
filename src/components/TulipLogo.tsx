@@ -139,7 +139,6 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
                 y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
                 scale: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
                 filter: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
-                whileHover: { type: 'spring', stiffness: 320, damping: 18 },
               }}
               className={`${titleSize} inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-transparent bg-clip-text bg-gradient-to-l from-[#8F2348] via-[#D45278] to-[#F08AA9] dark:from-[#F8BED0] dark:via-[#E98EAD] dark:to-[#D45278]`}
               style={{ backgroundSize: '200% 200%' }}
