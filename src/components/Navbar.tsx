@@ -84,7 +84,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   whileHover={{ y: -2, scale: 1.045 }}
-                  whileTap={{ scale: 0.91, y: 1, rotate: -1 }}
+                  whileTap="tap"
+                  variants={{ tap: { scale: 0.91, y: 1, rotate: -1 } }}
                   transition={{ type: 'spring', stiffness: 520, damping: 19, mass: 0.55 }}
                   className={`relative whitespace-nowrap rounded-lg py-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                     isActive
@@ -92,7 +93,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'text-[#4A4E4B] hover:text-[#1F2421] dark:text-[#A8B0AA] dark:hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg" aria-hidden="true">
+                    <motion.span
+                      variants={{ tap: { x: ['-120%', '320%'], opacity: [0, 0.95, 0] } }}
+                      transition={{ duration: 0.48, ease: 'easeInOut' }}
+                      className="absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-24deg] bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                    />
+                  </span>
+                  <span className="relative z-10">{item.label}</span>
                   {isActive && <motion.span layoutId="tolip-nav-active" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#C74169] dark:bg-[#E06287]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                 </button>
               );
@@ -208,15 +216,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick(item.id)}
               aria-current={activeTab === item.id ? 'page' : undefined}
               whileHover={{ x: -3 }}
-              whileTap={{ scale: 0.965, x: -5 }}
+              whileTap="tap"
+              variants={{ tap: { scale: 0.965, x: -5 } }}
               transition={{ type: 'spring', stiffness: 560, damping: 20, mass: 0.5 }}
-              className={`w-full rounded-xl px-4 py-3 text-start text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
+              className={`relative w-full rounded-xl px-4 py-3 text-start text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                 activeTab === item.id
                   ? 'bg-[#FFF0F4] font-bold text-[#C74169] dark:bg-[#2B1720] dark:text-[#E06287]'
                   : 'text-[#374151] hover:bg-[#F7F4F0] dark:text-[#D1D8D3] dark:hover:bg-[#1C221E]'
               }`}
             >
-              {item.label}
+              <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
+                <motion.span
+                  variants={{ tap: { x: ['-120%', '320%'], opacity: [0, 0.95, 0] } }}
+                  transition={{ duration: 0.48, ease: 'easeInOut' }}
+                  className="absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-24deg] bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                />
+              </span>
+              <span className="relative z-10">{item.label}</span>
             </button>
           ))}
 
