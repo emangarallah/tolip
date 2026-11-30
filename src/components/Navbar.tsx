@@ -79,10 +79,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
+                  whileHover={{ y: -2, scale: 1.045 }}
+                  whileTap={{ scale: 0.91, y: 1, rotate: -1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 19, mass: 0.55 }}
                   className={`relative whitespace-nowrap rounded-lg py-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                     isActive
                       ? 'font-semibold text-[#C74169] dark:text-[#E06287]'
@@ -200,10 +203,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="animate-in slide-in-from-top-2 space-y-2 border-t border-[#F0EBE6] bg-[#FCFCFA] px-3 pb-5 pt-3 text-[#1F2421] shadow-xl dark:border-[#222724] dark:bg-[#141715] dark:text-[#F1F4F2] sm:px-5 md:hidden"
         >
           {navItems.map((item) => (
-            <button
+            <motion.button
               key={item.id}
               onClick={() => handleNavClick(item.id)}
               aria-current={activeTab === item.id ? 'page' : undefined}
+              whileHover={{ x: -3 }}
+              whileTap={{ scale: 0.965, x: -5 }}
+              transition={{ type: 'spring', stiffness: 560, damping: 20, mass: 0.5 }}
               className={`w-full rounded-xl px-4 py-3 text-start text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                 activeTab === item.id
                   ? 'bg-[#FFF0F4] font-bold text-[#C74169] dark:bg-[#2B1720] dark:text-[#E06287]'
