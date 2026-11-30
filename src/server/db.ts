@@ -937,10 +937,15 @@ class StoreDatabase {
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 5000,
     });
-    const client = await pool.connect();
+    // Keep the client handle nullable so failed pool.connect() calls are also
+    // cleaned up. A checked-out client must be released before pool.end(), or
+    // node-postgres waits for the very client that is still held by this scope.
+    let client: any = null;
+    let clientReleased = false;
     let transactionStarted = false;
 
     try {
+      client = await pool.connect();
       await client.query('BEGIN');
       transactionStarted = true;
       await client.query("SET LOCAL lock_timeout = '10s'");
@@ -1168,13 +1173,20 @@ class StoreDatabase {
       transactionStarted = false;
       this.pool = pool;
     } catch (error) {
-      if (transactionStarted) {
+      if (client && transactionStarted) {
         try { await client.query('ROLLBACK'); } catch {}
+      }
+      if (client && !clientReleased) {
+        clientReleased = true;
+        try { client.release(); } catch {}
       }
       await pool.end().catch(() => undefined);
       throw error;
     } finally {
-      client.release();
+      if (client && !clientReleased) {
+        clientReleased = true;
+        client.release();
+      }
     }
   }
 
