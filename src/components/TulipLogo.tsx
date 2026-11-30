@@ -151,13 +151,7 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
               >
                 ✦
               </motion.span>
-              <motion.span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[5%] right-[5%] -bottom-[3px] h-[2px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#D45278] to-transparent"
-                animate={{ scaleX: [0.25, 1, 0.25], opacity: [0.35, 0.95, 0.35] }}
-                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ willChange: 'transform, opacity', boxShadow: '0 0 5px rgba(212,82,120,0.55)' }}
-              />
+
             </motion.span>
             <span className={`${subSize} tracking-[0.16em] uppercase text-[#C74169] dark:text-[#E06287] font-medium mt-1 font-sans`}>Tulip Natural Care</span>
           </motion.div>
