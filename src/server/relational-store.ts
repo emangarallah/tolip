@@ -318,9 +318,21 @@ export async function getRelationalOrderPage(
 
   if (filters.status && filters.status !== 'all') add('o.status = ?', filters.status);
   if (filters.search?.trim()) {
-    values.push(`%${filters.search.trim()}%`);
-    const index = values.length;
-    conditions.push(`(o.order_number ILIKE $${index} OR o.customer_details->>'fullName' ILIKE $${index} OR o.customer_details->>'phone' ILIKE $${index} OR o.customer_details->>'city' ILIKE $${index})`);
+    // Match each search word independently, preserving the previous multi-word behavior.
+    const tokens = filters.search.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    for (const token of tokens) {
+      values.push(`%${token}%`);
+      const valueIndex = values.length;
+      const placeholder = '$' + valueIndex;
+      conditions.push(
+        `(p.name ILIKE ${placeholder} OR p.slug ILIKE ${placeholder} OR p.description ILIKE ${placeholder} OR p.features::text ILIKE ${placeholder} OR ` +
+        `COALESCE(c.name, 'عام') ILIKE ${placeholder} OR EXISTS (` +
+        `SELECT 1 FROM tolip_product_variants search_variant WHERE search_variant.product_id = p.id AND ` +
+        `(search_variant.name ILIKE ${placeholder} OR COALESCE(search_variant.sku, '') ILIKE ${placeholder} OR ` +
+        `COALESCE(search_variant.price::text, '') ILIKE ${placeholder} OR COALESCE(search_variant.stock::text, '') ILIKE ${placeholder}))` +
+        `)`
+      );
+    }
   }
 
   const whereSql = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
