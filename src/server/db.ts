@@ -2471,6 +2471,7 @@ class StoreDatabase {
       return date.toISOString().slice(0, 10);
     };
 
+    if (!context?.client) {
     const allConfirmed = this.data.orders.filter((order) => includedStatuses.includes(order.status));
     const allYearTotals = new Map<number, { revenueNorth: number; orderCount: number }>();
     const availableYearsSet = new Set<number>();
@@ -2549,7 +2550,6 @@ class StoreDatabase {
         : null,
     };
 
-    if (!context?.client) {
       return {
         period,
         year,
