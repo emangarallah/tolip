@@ -200,6 +200,17 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
     const salesChart = chartPoints.length
       ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220"><line x1="26" y1="176" x2="734" y2="176" stroke="#D9D2C9"/><line x1="26" y1="105" x2="734" y2="105" stroke="#EEE9E4" stroke-dasharray="4 5"/><line x1="26" y1="34" x2="734" y2="34" stroke="#EEE9E4" stroke-dasharray="4 5"/><polyline points="' + escapeHtml(chartPointString) + '" fill="none" stroke="#C74169" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + chartCircles + chartLabels + '</svg>'
       : '<p>لا توجد بيانات للرسم البياني في هذه الفترة.</p>';
+    const currencyChart = currencyBars.map((item) => {
+      const width = Math.max(0, Math.min(100, (item.amount / currencyMaximum) * 100));
+      return '<div style="margin:8px 0"><p>' + escapeHtml(item.label) + ' — ' + money(item.amount) + ' ريال شمالي قديم</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#7D9180;border-radius:8px"></div></div></div>';
+    }).join('');
+    const comparisonChart = [
+      { label: String(report.comparison.year), amount: report.comparison.revenueNorth },
+      { label: String(report.comparison.previousYear), amount: report.comparison.previousRevenueNorth },
+    ].map((item) => {
+      const width = Math.max(0, Math.min(100, (item.amount / comparisonMaximum) * 100));
+      return '<div style="margin:8px 0"><p>' + escapeHtml(item.label) + ' — ' + money(item.amount) + '</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#C74169;border-radius:8px"></div></div></div>';
+    }).join('');
     const productChart = report.topProducts.slice(0, 5).map((product, index) => {
       const width = Math.max(0, Math.min(100, (product.revenueNorth / productMaximum) * 100));
       return '<div style="margin:8px 0"><p>' + escapeHtml((index + 1) + '. ' + product.name) + ' — ' + money(product.revenueNorth) + ' ريال شمالي قديم</p><div style="height:10px;background:#eee;border-radius:8px;overflow:hidden"><div style="height:10px;width:' + width + '%;background:#C74169;border-radius:8px"></div></div></div>';
@@ -226,6 +237,8 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
       '<h2>ملخص المبيعات</h2><table>' + summaryHtml + '</table>' +
       '<h2>مخطط حركة المبيعات</h2>' + salesChart +
       '<h2>أفضل المنتجات بيانيًا</h2>' + productChart +
+      '<h2>المبيعات حسب العملة بعد التحويل إلى الشمالي القديم</h2>' + currencyChart +
+      '<h2>المقارنة السنوية</h2>' + comparisonChart +
       '<h2>تفاصيل الفترات</h2><table><tr><th>الفترة</th><th>الطلبات</th><th>الوحدات</th><th>قيمة المنتجات (شمالي قديم)</th><th>التوصيل</th><th>الإجمالي (شمالي قديم)</th></tr>' +
       periodRows + '</table><h2>أفضل المنتجات</h2><table><tr><th>المنتج</th><th>الوحدات</th><th>قيمة المبيعات بالشمالي القديم</th></tr>' +
       productRows + '</table></body></html>';
@@ -442,6 +455,7 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
           <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
             <h3 className="mb-3 text-sm font-extrabold text-[#1F2421] dark:text-white">أفضل المنتجات في الفترة المحددة</h3>
             {report.topProducts.length ? (
+              <>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[440px] text-right text-xs">
                   <thead><tr className="border-b border-[#EFE9E2] text-[#717772] dark:border-[#2D332F]"><th className="p-2">المنتج</th><th className="p-2">عدد الوحدات</th><th className="p-2">قيمة المبيعات بالشمالي القديم</th></tr></thead>
@@ -470,6 +484,7 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
                   </div>
                 ))}
               </div>
+              </>
             ) : (
               <p className="text-xs text-[#717772]">لا توجد منتجات مباعة في الفترة المحددة.</p>
             )}
