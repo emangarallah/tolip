@@ -545,14 +545,20 @@ export async function persistRelationalChanges(
     conditions.push('p.in_stock = true AND EXISTS (SELECT 1 FROM tolip_product_variants stock_variant WHERE stock_variant.product_id = p.id AND stock_variant.stock > 0)');
   }
   if (filters.search?.trim()) {
-    values.push(`%${filters.search.trim()}%`);
-    const valueIndex = values.length;
-    conditions.push(
-      `(p.name ILIKE ${valueIndex} OR p.description ILIKE ${valueIndex} OR p.features::text ILIKE ${valueIndex} OR ` +
-      `COALESCE(c.name, 'عام') ILIKE ${valueIndex} OR EXISTS (` +
-      `SELECT 1 FROM tolip_product_variants search_variant WHERE search_variant.product_id = p.id AND ` +
-      `(search_variant.name ILIKE ${valueIndex} OR COALESCE(search_variant.sku, '') ILIKE ${valueIndex})))`
-    );
+    // Match each search word independently, preserving the previous multi-word behavior.
+    const tokens = filters.search.trim().split(/\\s+/).filter(Boolean).slice(0, 8);
+    for (const token of tokens) {
+      values.push(`%${token}%`);
+      const valueIndex = values.length;
+      conditions.push(
+        `(p.name ILIKE ${valueIndex} OR p.slug ILIKE ${valueIndex} OR p.description ILIKE ${valueIndex} OR p.features::text ILIKE ${valueIndex} OR ` +
+        `COALESCE(c.name, 'عام') ILIKE ${valueIndex} OR EXISTS (` +
+        `SELECT 1 FROM tolip_product_variants search_variant WHERE search_variant.product_id = p.id AND ` +
+        `(search_variant.name ILIKE ${valueIndex} OR COALESCE(search_variant.sku, '') ILIKE ${valueIndex} OR ` +
+        `COALESCE(search_variant.price::text, '') ILIKE ${valueIndex} OR COALESCE(search_variant.stock::text, '') ILIKE ${valueIndex}))` +
+        `)`
+      );
+    }
   }
 
   const whereSql = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
