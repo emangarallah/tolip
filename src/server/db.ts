@@ -1713,6 +1713,7 @@ class StoreDatabase {
   // --- Products Methods ---
   public getProducts(options?: {
     categoryId?: string;
+    ids?: string[];
     search?: string;
     isFeatured?: boolean;
     isBestSeller?: boolean;
@@ -1728,6 +1729,11 @@ class StoreDatabase {
 
     if (options?.categoryId && options.categoryId !== 'all') {
       list = list.filter((p) => p.categoryId === options.categoryId);
+    }
+
+    if (options?.ids?.length) {
+      const selectedIds = new Set(options.ids);
+      list = list.filter((p) => selectedIds.has(p.id));
     }
 
     if (options?.isFeatured) {
@@ -1786,6 +1792,7 @@ class StoreDatabase {
   public async getProductsPage(
     options: {
       categoryId?: string;
+      ids?: string[];
       search?: string;
       isFeatured?: boolean;
       isBestSeller?: boolean;

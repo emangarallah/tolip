@@ -209,6 +209,7 @@ export async function getRelationalProductPage(
   client: any,
   filters: {
     categoryId?: string;
+    ids?: string[];
     search?: string;
     isFeatured?: boolean;
     isBestSeller?: boolean;
@@ -228,19 +229,32 @@ export async function getRelationalProductPage(
 
   if (!filters.includeInactive) conditions.push('p.is_active = true');
   if (filters.categoryId && filters.categoryId !== 'all') add('p.category_id = ?', filters.categoryId);
+  if (filters.ids?.length) add('p.id = ANY(?::text[])', filters.ids);
   if (filters.isFeatured) conditions.push('p.is_featured = true');
   if (filters.isBestSeller) conditions.push('p.is_best_seller = true');
-  if (filters.inStockOnly) conditions.push('p.in_stock = true');
+  if (filters.inStockOnly) {
+    conditions.push('p.in_stock = true AND EXISTS (SELECT 1 FROM tolip_product_variants stock_variant WHERE stock_variant.product_id = p.id AND stock_variant.stock > 0)');
+  }
   if (filters.search?.trim()) {
-    add('(p.name ILIKE ? OR p.description ILIKE ? OR p.features::text ILIKE ?)', `%${filters.search.trim()}%`);
-    const valueIndex = values.length;
-    // One parameter can be reused for each searchable column.
-    conditions[conditions.length - 1] = `(p.name ILIKE $${valueIndex} OR p.description ILIKE $${valueIndex} OR p.features::text ILIKE $${valueIndex})`;
+    // Match each search word independently across products and their variants.
+    const tokens = filters.search.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    for (const token of tokens) {
+      values.push(`%${token}%`);
+      const placeholder = '$' + values.length;
+      conditions.push(
+        `(p.name ILIKE ${placeholder} OR p.slug ILIKE ${placeholder} OR p.description ILIKE ${placeholder} OR p.features::text ILIKE ${placeholder} OR ` +
+        `COALESCE(c.name, 'عام') ILIKE ${placeholder} OR EXISTS (` +
+        `SELECT 1 FROM tolip_product_variants search_variant WHERE search_variant.product_id = p.id AND ` +
+        `(search_variant.name ILIKE ${placeholder} OR COALESCE(search_variant.sku, '') ILIKE ${placeholder} OR ` +
+        `COALESCE(search_variant.price::text, '') ILIKE ${placeholder} OR COALESCE(search_variant.stock::text, '') ILIKE ${placeholder}))` +
+        `)`
+      );
+    }
   }
 
   const whereSql = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
   const countResult = await client.query(
-    `SELECT count(*)::int AS total FROM tolip_products p ${whereSql}`,
+    `SELECT count(*)::int AS total FROM tolip_products p LEFT JOIN tolip_categories c ON c.id = p.category_id ${whereSql}`,
     values
   );
   const total = Number(countResult.rows[0]?.total) || 0;

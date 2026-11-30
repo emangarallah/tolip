@@ -99,8 +99,17 @@ router.get('/api/products', async (req: Request, res: Response) => {
   try {
     const { categoryId, search, isFeatured, isBestSeller, inStockOnly, includeInactive, sortBy } = req.query;
     const requestsInactive = includeInactive === 'true';
+    const rawIds = typeof req.query.ids === 'string' ? req.query.ids : '';
+    const requestedIds = rawIds
+      ? Array.from(new Set(rawIds.split(',').map((id) => id.trim()).filter(Boolean)))
+      : undefined;
+    if (requestedIds && (requestedIds.length > 100 || requestedIds.some((id) => id.length > 128))) {
+      res.status(400).json({ error: 'قائمة المنتجات المطلوبة غير صحيحة.' });
+      return;
+    }
     const options = {
       categoryId: categoryId as string,
+      ids: requestedIds,
       search: search as string,
       isFeatured: isFeatured === 'true',
       isBestSeller: isBestSeller === 'true',

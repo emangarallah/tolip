@@ -714,29 +714,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Image Upload Handler
-  const handleImageUpload = (file: File, callback: (url: string) => void) => {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const base64Data = reader.result as string;
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({ base64Data, filename: file.name }),
-        });
-        const data = await res.json();
-        if (res.ok && data.url) {
-          callback(data.url);
-          showToast('تم رفع الصورة بنجاح!');
-        } else {
-          alert(data.error || 'فشل رفع الصورة');
+  // Image Upload Handler: convert common still images to smaller WebP files
+  // before upload. Animated GIFs and existing WebP files are preserved as-is.
+  const handleImageUpload = async (file: File, callback: (url: string) => void) => {
+    try {
+      let uploadBlob: Blob = file;
+
+      if ((file.type === 'image/jpeg' || file.type === 'image/png') && typeof createImageBitmap === 'function') {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const maxDimension = 1920;
+          const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext('2d', { alpha: true });
+          if (!context) throw new Error('تعذر تجهيز الصورة للضغط.');
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          bitmap.close();
+
+          const webpBlob = await new Promise<Blob | null>((resolve) => {
+            canvas.toBlob(resolve, 'image/webp', 0.82);
+          });
+          // Keep the original whenever WebP would not actually reduce its size.
+          if (webpBlob && webpBlob.type === 'image/webp' && webpBlob.size < file.size) {
+            uploadBlob = webpBlob;
+          }
+        } catch (optimizationError) {
+          // Upload the original file if the browser cannot decode or encode it.
+          console.warn('Image optimization skipped; uploading original image.', optimizationError);
         }
-      } catch (err) {
-        alert('حدث خطأ أثناء رفع الصورة');
       }
-    };
-    reader.readAsDataURL(file);
+
+      if (uploadBlob.size > 8 * 1024 * 1024) {
+        throw new Error('حجم الصورة بعد الضغط ما زال يتجاوز 8 ميجابايت.');
+      }
+
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('تعذر قراءة الصورة.'));
+        reader.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+        reader.readAsDataURL(uploadBlob);
+      });
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ base64Data, filename: file.name }),
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        callback(data.url);
+        showToast(uploadBlob.type === 'image/webp' && file.type !== 'image/webp'
+          ? 'تم ضغط الصورة ورفعها بصيغة WebP!'
+          : 'تم رفع الصورة بنجاح!');
+      } else {
+        throw new Error(data.error || 'فشل رفع الصورة');
+      }
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'حدث خطأ أثناء رفع الصورة');
+    }
   };
 
   // Status mapping

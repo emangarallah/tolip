@@ -12,9 +12,10 @@ interface Props {
 
 export const OffersSection: React.FC<Props> = ({ products, settings, onOrder, language }) => {
   const [offers, setOffers] = useState<StoreOffer[]>([]);
+  const [offerProducts, setOfferProducts] = useState<Product[]>([]);
 
-  // Product data is fetched by the storefront once and passed into this section.
-  // It is deliberately not a dependency of the offers request.
+  // Fetch the active offer catalog, then retrieve only products linked to those
+  // offers so pagination does not hide an offer's product or price.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -23,21 +24,48 @@ export const OffersSection: React.FC<Props> = ({ products, settings, onOrder, la
         if (!response.ok) throw new Error('تعذر تحميل العروض');
         return response.json();
       })
-      .then((data: unknown) => {
+      .then(async (data: unknown) => {
+        const loadedOffers = Array.isArray(data) ? data as StoreOffer[] : [];
+        if (controller.signal.aborted) return;
+        setOffers(loadedOffers);
+
+        const productIds = Array.from(new Set(
+          loadedOffers.flatMap((offer) => offer.productIds || [])
+        )).slice(0, 100);
+        if (!productIds.length) {
+          setOfferProducts([]);
+          return;
+        }
+
+        const params = new URLSearchParams({
+          ids: productIds.join(','),
+          page: '1',
+          pageSize: String(Math.min(100, productIds.length)),
+        });
+        const productsResponse = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+          headers: { 'X-Tolip-Storefront': '1' },
+        });
+        if (!productsResponse.ok) throw new Error('تعذر تحميل منتجات العروض');
+        const productsPage = await productsResponse.json();
         if (!controller.signal.aborted) {
-          setOffers(Array.isArray(data) ? data as StoreOffer[] : []);
+          setOfferProducts(Array.isArray(productsPage.items) ? productsPage.items : []);
         }
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setOffers([]);
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          console.error('Unable to load offers:', error);
+          setOffers([]);
+          setOfferProducts([]);
+        }
       });
 
     return () => controller.abort();
   }, []);
 
   const productsById = useMemo(
-    () => new Map(products.map((product) => [product.id, product])),
-    [products]
+    () => new Map([...products, ...offerProducts].map((product) => [product.id, product])),
+    [products, offerProducts]
   );
 
   const visible = offers.filter((offer) =>

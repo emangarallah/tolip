@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Search, ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Product, Category } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
@@ -24,46 +24,46 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const isRtl = language === 'ar';
   const [query, setQuery] = useState('');
   const [selectedCat, setSelectedCat] = useState<string>('all');
+  const [results, setResults] = useState<Product[]>(products.slice(0, 20));
+  const [searchLoading, setSearchLoading] = useState(false);
 
-  // Normalize Arabic spelling/diacritics and English casing consistently.
-  const normalizeSearchText = (value: unknown) =>
-    String(value ?? '')
-      .normalize('NFKC')
-      .toLocaleLowerCase(language)
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ة/g, 'ه')
-      .replace(/\s+/g, ' ')
-      .trim();
+  // The search dialog requests one server-filtered page instead of searching
+  // only the currently visible catalog page in the browser.
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const normalizedQuery = normalizeSearchText(query);
-  const results = useMemo(() => {
-    const tokens = normalizedQuery.split(' ').filter(Boolean);
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearchLoading(true);
+      const params = new URLSearchParams({ page: '1', pageSize: '20' });
+      if (selectedCat !== 'all') params.set('categoryId', selectedCat);
+      if (query.trim()) params.set('search', query.trim());
 
-    return products.filter((product) => {
-      if (selectedCat !== 'all' && product.categoryId !== selectedCat) return false;
-      if (tokens.length === 0) return true;
+      try {
+        const response = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+          headers: { 'X-Tolip-Storefront': '1' },
+        });
+        if (!response.ok) throw new Error('تعذر البحث عن المنتجات');
+        const data = await response.json();
+        if (!controller.signal.aborted) {
+          setResults(Array.isArray(data.items) ? data.items : []);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error('Product search failed:', error);
+          setResults([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) setSearchLoading(false);
+      }
+    }, query.trim() ? 220 : 0);
 
-      const searchableText = normalizeSearchText([
-        product.name,
-        product.slug,
-        product.description,
-        product.categoryName,
-        ...(product.features ?? []),
-        ...(product.variants ?? []).flatMap((variant) => [
-          variant.name,
-          variant.sku,
-          variant.price,
-          variant.originalPrice,
-          variant.stock,
-        ]),
-      ].filter((value) => value !== null && value !== undefined).join(' '));
-
-      // Allow different words in a query to match different product fields.
-      return tokens.every((token) => searchableText.includes(token));
-    });
-  }, [products, selectedCat, normalizedQuery, language]);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query, selectedCat]);
 
   if (!isOpen) return null;
 
@@ -141,7 +141,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         {/* Results List */}
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-2" aria-live="polite">
-          {results.length === 0 ? (
+          {searchLoading ? (
+            Array.from({ length: 5 }, (_, index) => (
+              <div key={index} aria-hidden="true" className="flex animate-pulse items-center gap-3 rounded-2xl border border-[#EFE9E2] p-3 dark:border-[#262C28]">
+                <span className="h-14 w-14 shrink-0 rounded-xl bg-[#F0E9E5] dark:bg-[#2B322D]" />
+                <span className="min-w-0 flex-1 space-y-2">
+                  <span className="block h-3 w-1/3 rounded-full bg-[#F0E9E5] dark:bg-[#2B322D]" />
+                  <span className="block h-4 w-2/3 rounded-full bg-[#E9E1DC] dark:bg-[#303832]" />
+                  <span className="block h-3 w-1/4 rounded-full bg-[#F0E9E5] dark:bg-[#2B322D]" />
+                </span>
+              </div>
+            ))
+          ) : results.length === 0 ? (
             <div className="p-8 text-center space-y-2">
               <p className="text-sm font-bold text-[#1F2421] dark:text-white">{t.noProductsFound}</p>
               <p className="text-xs text-[#717772] dark:text-[#8D9690]">
