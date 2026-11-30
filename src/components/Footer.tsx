@@ -1,5 +1,6 @@
 import React from 'react';
-import { MessageCircle, Facebook, Instagram, MapPin, Lock, Heart, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { motion } from 'motion/react';
+import { MessageCircle, Facebook, Instagram, Lock, Heart, ArrowUpRight, Sun, Moon, Truck } from 'lucide-react';
 import { TulipLogo } from './TulipLogo.tsx';
 import { PWAInstallButton } from './PWAInstallButton.tsx';
 import type { Category, StoreSettings } from '../types/store.ts';
@@ -60,12 +61,48 @@ export const Footer: React.FC<FooterProps> = ({
                 </div>
               </a>
 
-              <div className="flex items-center gap-2.5 text-[#616662] dark:text-[#8D9690]">
-                <div className="w-8 h-8 rounded-full bg-[#F2EDE8] dark:bg-[#1D221F] flex items-center justify-center text-[#4A4E4B] dark:text-[#A8B0AA]">
-                  <MapPin className="w-4 h-4" />
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+                className="relative isolate overflow-hidden rounded-2xl border border-[#F0D4DF] bg-gradient-to-br from-[#FFF9FB] via-[#FFF0F5] to-[#F4F8F2] p-4 shadow-[0_10px_28px_rgba(199,65,105,0.09)] dark:border-[#50303B] dark:from-[#2A1B21] dark:via-[#24191E] dark:to-[#1A261E]"
+              >
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-1/3 z-0 w-1/3 skew-x-[-24deg] bg-gradient-to-r from-transparent via-white/70 to-transparent dark:via-white/10"
+                  animate={{ x: ['-30%', '430%'], opacity: [0, 0.7, 0] }}
+                  transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 7, ease: 'easeInOut' }}
+                />
+                <div className="relative z-10 flex items-center gap-3">
+                  <motion.div
+                    animate={{ y: [0, -2, 0], scale: [1, 1.06, 1] }}
+                    transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#C74169] text-white shadow-lg shadow-[#C74169]/20 dark:bg-[#D45278]"
+                  >
+                    <Truck className="h-5 w-5" />
+                  </motion.div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-[#8F2348] dark:text-[#F0A8C1]">
+                      {language === 'ar' ? 'التوصيل متاح إليك' : 'Delivery available for you'}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-5 text-[#765965] dark:text-[#D1AAB8]">
+                      {language === 'ar' ? 'تغطية توصيل داخل اليمن وإلى السعودية' : 'Delivery across Yemen and to Saudi Arabia'}
+                    </p>
+                  </div>
                 </div>
-                <span>{t.yemenDeliveryAllGov}</span>
-              </div>
+
+                <div className="relative z-10 mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="flex min-h-11 items-center gap-2 rounded-xl border border-[#F0D4DF] bg-white/80 px-3 py-2 text-[11px] font-bold text-[#713047] shadow-sm dark:border-[#50303B] dark:bg-[#321F28]/80 dark:text-[#F4C6D5]">
+                    <span className="text-lg" aria-hidden="true">🇾🇪</span>
+                    <span>{language === 'ar' ? 'جميع محافظات الجمهورية اليمنية' : 'All governorates of Yemen'}</span>
+                  </div>
+                  <div className="flex min-h-11 items-center gap-2 rounded-xl border border-[#E2E9DF] bg-white/80 px-3 py-2 text-[11px] font-bold text-[#365B3E] shadow-sm dark:border-[#344B38] dark:bg-[#1C2B20]/80 dark:text-[#B9D9BF]">
+                    <span className="text-lg" aria-hidden="true">🇸🇦</span>
+                    <span>{language === 'ar' ? 'المملكة العربية السعودية' : 'Saudi Arabia'}</span>
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
             {/* Social Links & Theme/Language shortcuts in footer */}
