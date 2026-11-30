@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import {
   X,
   LayoutDashboard,
+  BarChart3,
   Package,
   FolderTree,
   ShoppingBag,
@@ -29,6 +30,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AdminOffers } from './AdminOffers.tsx';
+import { AdminReports } from './AdminReports.tsx';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.tsx';
 import type {
   Product,
@@ -48,7 +50,7 @@ interface AdminDashboardProps {
   onStoreUpdated: () => void;
 }
 
-type AdminTab = 'overview' | 'products' | 'categories' | 'orders' | 'offers' | 'settings' | 'security';
+type AdminTab = 'overview' | 'reports' | 'products' | 'categories' | 'orders' | 'offers' | 'settings' | 'security';
 
 interface PageMetadata {
   page: number;
@@ -910,6 +912,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </motion.button>
 
               <motion.button whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.985 }}
+                onClick={() => navigateToTab('reports')}
+                className={`flex shrink-0 items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  activeTab === 'reports'
+                    ? 'bg-[#1F2421] text-white dark:bg-[#D45278] shadow-sm'
+                    : 'text-[#555C57] dark:text-[#A8B0AA] hover:bg-[#EFE9E2] dark:hover:bg-[#1C211E]'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>تقارير المبيعات</span>
+              </motion.button>
+
+              <motion.button whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.985 }}
                 onClick={() => navigateToTab('products')}
                 className={`flex shrink-0 items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeTab === 'products'
@@ -1153,6 +1167,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* -------------------------------------------------------------
                   TAB 2: PRODUCTS MANAGEMENT
               ------------------------------------------------------------- */}
+              {activeTab === 'reports' && <AdminReports token={token} />}
+
               {activeTab === 'products' && (
                 <div className="space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

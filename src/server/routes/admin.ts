@@ -143,6 +143,39 @@ router.post('/api/admin/change-password', requireAdmin, async (req: Request, res
   }
 });
 
+router.get('/api/admin/reports', requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const allowedPeriods = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+    const requestedPeriod = typeof req.query.period === 'string' ? req.query.period : 'monthly';
+    if (!allowedPeriods.includes(requestedPeriod as typeof allowedPeriods[number])) {
+      res.status(400).json({ error: 'نوع تقرير المبيعات غير صحيح.' });
+      return;
+    }
+
+    const currentYear = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Aden', year: 'numeric' }).format(new Date()));
+    const currentMonth = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Aden', month: 'numeric' }).format(new Date()));
+    const year = req.query.year === undefined ? currentYear : Number(req.query.year);
+    const month = req.query.month === undefined ? currentMonth : Number(req.query.month);
+
+    if (!Number.isInteger(year) || year < 1970 || year > 2100 ||
+        !Number.isInteger(month) || month < 1 || month > 12) {
+      res.status(400).json({ error: 'السنة أو الشهر المحدد غير صحيح.' });
+      return;
+    }
+
+    const report = await db.getAdminSalesReport(
+      requestedPeriod as typeof allowedPeriods[number],
+      year,
+      month
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(report);
+  } catch (err) {
+    console.error('Admin sales report failed:', err);
+    res.status(500).json({ error: 'تعذر إنشاء تقرير المبيعات حاليًا.' });
+  }
+});
+
 router.get('/api/admin/stats', requireAdmin, async (req: Request, res: Response) => {
   try {
     const stats = await db.getAdminStatsForDashboard();

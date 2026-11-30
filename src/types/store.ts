@@ -131,6 +131,8 @@ export interface Order {
   deliveryFeeNote?: string;
   finalTotal: number | null;
   status: OrderStatus;
+  /** First timestamp when the order entered a confirmed sales state. */
+  confirmedAt?: string;
   createdAt: string;
   updatedAt: string;
   whatsappMessage: string;

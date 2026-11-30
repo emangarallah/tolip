@@ -48,6 +48,7 @@ export interface NeonInitializationReadiness {
   offerFixedCurrencyReady?: boolean;
   adminSessionsReady?: boolean;
   orderCurrencyReady?: boolean;
+  orderConfirmationReady?: boolean;
 }
 
 /**
@@ -63,7 +64,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false &&
     readiness.offerFixedCurrencyReady !== false &&
     readiness.adminSessionsReady !== false &&
-    readiness.orderCurrencyReady !== false;
+    readiness.orderCurrencyReady !== false &&
+    readiness.orderConfirmationReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -969,10 +971,11 @@ class StoreDatabase {
       let offerFixedCurrencyReady = false;
       let adminSessionsReady = false;
       let orderCurrencyReady = false;
+      let orderConfirmationReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7, 8) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -1016,6 +1019,11 @@ class StoreDatabase {
         );
         orderCurrencyReady = installedVersions.has(7) && Number(orderCurrencyColumnsResult.rows[0]?.present) === 3;
 
+        const orderConfirmationColumnResult = await client.query(
+          "SELECT count(*)::int AS present FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tolip_orders' AND column_name = 'confirmed_at'"
+        );
+        orderConfirmationReady = installedVersions.has(8) && Number(orderConfirmationColumnResult.rows[0]?.present) === 1;
+
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
           "JOIN pg_namespace n ON n.oid = c.relnamespace " +
@@ -1058,6 +1066,7 @@ class StoreDatabase {
         offerFixedCurrencyReady,
         adminSessionsReady,
         orderCurrencyReady,
+        orderConfirmationReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1130,6 +1139,17 @@ class StoreDatabase {
         );
       }
 
+      if (!orderConfirmationReady) {
+        await client.query("ALTER TABLE tolip_orders ADD COLUMN IF NOT EXISTS confirmed_at timestamptz");
+        // Backfill old confirmed sales using creation date; no confirmation date was stored then.
+        await client.query(
+          "UPDATE tolip_orders SET confirmed_at = created_at " +
+          "WHERE confirmed_at IS NULL AND status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')"
+        );
+        await client.query(
+          "INSERT INTO tolip_schema_migrations (version, name) VALUES (8, 'order-confirmation-timestamp') ON CONFLICT (version) DO NOTHING"
+        );
+      }
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
 
       // Persist only an actual repair made by ensurePerfumesCategory(). Do not
@@ -2257,8 +2277,12 @@ class StoreDatabase {
   public updateOrderStatus(id: string, status: OrderStatus): Order | null {
     const order = this.data.orders.find((item) => item.id === id || item.orderNumber === id);
     if (!order) return null;
+    const now = new Date().toISOString();
     order.status = status;
-    order.updatedAt = new Date().toISOString();
+    if (!order.confirmedAt && ['confirmed', 'processing', 'out_for_delivery', 'delivered'].includes(status)) {
+      order.confirmedAt = now;
+    }
+    order.updatedAt = now;
     this.persist('orders', order.id);
     return order;
   }
@@ -2280,9 +2304,11 @@ class StoreDatabase {
 
     const result = await context.client.query(
       `UPDATE tolip_orders
-       SET status = $2, updated_at = now()
+       SET status = $2,
+           confirmed_at = COALESCE(confirmed_at, CASE WHEN $2 IN ('confirmed', 'processing', 'out_for_delivery', 'delivered') THEN now() END),
+           updated_at = now()
        WHERE id = $1 OR order_number = $1
-       RETURNING id, order_number, status, updated_at`,
+       RETURNING id, order_number, status, updated_at, confirmed_at`,
       [id, status]
     );
     const row = result.rows[0];
@@ -2292,9 +2318,13 @@ class StoreDatabase {
       ? row.updated_at.toISOString()
       : new Date(row.updated_at).toISOString();
 
+    const confirmedAt = row.confirmed_at instanceof Date
+      ? row.confirmed_at.toISOString()
+      : row.confirmed_at ? new Date(row.confirmed_at).toISOString() : undefined;
     const cachedOrder = context.data.orders.find((item) => item.id === row.id);
     if (cachedOrder) {
       cachedOrder.status = row.status;
+      if (confirmedAt) cachedOrder.confirmedAt = confirmedAt;
       cachedOrder.updatedAt = updatedAt;
     }
 
@@ -2376,6 +2406,293 @@ class StoreDatabase {
     return order;
   }
 
+
+  // Admin-only sales analytics. Each order keeps the conversion rate captured
+  // at checkout, so historical reports never use today's exchange settings.
+  public async getAdminSalesReport(
+    period: 'daily' | 'weekly' | 'monthly' | 'yearly',
+    year: number,
+    month: number
+  ): Promise<any> {
+    const context = this.requestStorage.getStore();
+    const includedStatuses: OrderStatus[] = ['confirmed', 'processing', 'out_for_delivery', 'delivered'];
+
+    const getLocalDateKey = (value: string): string => {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Aden',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date(value));
+      const yearPart = parts.find((part) => part.type === 'year')?.value || '1970';
+      const monthPart = parts.find((part) => part.type === 'month')?.value || '01';
+      const dayPart = parts.find((part) => part.type === 'day')?.value || '01';
+      return yearPart + '-' + monthPart + '-' + dayPart;
+    };
+
+    const createTotals = () => ({
+      orderCount: 0,
+      units: 0,
+      itemsNorth: 0,
+      deliveryNorth: 0,
+      revenueNorth: 0,
+      salesByCurrency: { yerNorth: 0, yerSouth: 0, sar: 0 },
+    });
+
+    const addOrderToTotals = (target: any, order: Order) => {
+      const currency = order.currency || 'yer_north';
+      const originalItems = Number(order.itemsTotal) || 0;
+      const rate = Number(order.conversionRateToNorth) > 0 ? Number(order.conversionRateToNorth) : 1;
+      const itemsNorth = order.itemsTotalNorth !== null && order.itemsTotalNorth !== undefined
+        ? Number(order.itemsTotalNorth)
+        : originalItems * rate;
+      const deliveryNorth = Number(order.deliveryFee) || 0;
+      const revenueNorth = order.finalTotal !== null && order.finalTotal !== undefined
+        ? Number(order.finalTotal)
+        : itemsNorth + deliveryNorth;
+
+      target.orderCount += 1;
+      target.itemsNorth += itemsNorth;
+      target.deliveryNorth += deliveryNorth;
+      target.revenueNorth += revenueNorth;
+      target.units += (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      if (currency === 'yer_south') target.salesByCurrency.yerSouth += originalItems;
+      else if (currency === 'sar') target.salesByCurrency.sar += originalItems;
+      else target.salesByCurrency.yerNorth += originalItems;
+    };
+
+    const makePeriodKey = (dateKey: string): string => {
+      if (period === 'daily') return dateKey;
+      if (period === 'monthly') return dateKey.slice(0, 7) + '-01';
+      if (period === 'yearly') return dateKey.slice(0, 4) + '-01-01';
+      const date = new Date(dateKey + 'T00:00:00Z');
+      const weekday = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() - weekday + 1);
+      return date.toISOString().slice(0, 10);
+    };
+
+    if (!context?.client) {
+    const allConfirmed = this.data.orders.filter((order) => includedStatuses.includes(order.status));
+    const allYearTotals = new Map<number, { revenueNorth: number; orderCount: number }>();
+    const availableYearsSet = new Set<number>();
+    for (const order of allConfirmed) {
+      const dateKey = getLocalDateKey(order.confirmedAt || order.createdAt);
+      const orderYear = Number(dateKey.slice(0, 4));
+      availableYearsSet.add(orderYear);
+      const current = allYearTotals.get(orderYear) || { revenueNorth: 0, orderCount: 0 };
+      const currentOrderTotals = createTotals();
+      addOrderToTotals(currentOrderTotals, order);
+      current.revenueNorth += currentOrderTotals.revenueNorth;
+      current.orderCount += 1;
+      allYearTotals.set(orderYear, current);
+    }
+
+    const scopedOrders = allConfirmed.filter((order) => {
+      if (period === 'yearly') return true;
+      const dateKey = getLocalDateKey(order.confirmedAt || order.createdAt);
+      if (period === 'daily') {
+        return dateKey.slice(0, 7) === year + '-' + String(month).padStart(2, '0');
+      }
+      return dateKey.slice(0, 4) === String(year);
+    });
+
+    const totals = createTotals();
+    const periodsMap = new Map<string, any>();
+    const productMap = new Map<string, any>();
+    for (const order of scopedOrders) {
+      addOrderToTotals(totals, order);
+      const key = makePeriodKey(getLocalDateKey(order.confirmedAt || order.createdAt));
+      const periodTotals = periodsMap.get(key) || {
+        periodKey: key,
+        orderCount: 0,
+        units: 0,
+        itemsNorth: 0,
+        deliveryNorth: 0,
+        revenueNorth: 0,
+      };
+      const oneOrderTotals = createTotals();
+      addOrderToTotals(oneOrderTotals, order);
+      periodTotals.orderCount += 1;
+      periodTotals.units += oneOrderTotals.units;
+      periodTotals.itemsNorth += oneOrderTotals.itemsNorth;
+      periodTotals.deliveryNorth += oneOrderTotals.deliveryNorth;
+      periodTotals.revenueNorth += oneOrderTotals.revenueNorth;
+      periodsMap.set(key, periodTotals);
+
+      const rate = Number(order.conversionRateToNorth) > 0 ? Number(order.conversionRateToNorth) : 1;
+      for (const item of order.items || []) {
+        const existing = productMap.get(item.productId) || {
+          id: item.productId,
+          name: item.productName,
+          units: 0,
+          revenueNorth: 0,
+        };
+        const lineTotal = item.totalPrice !== null && item.totalPrice !== undefined
+          ? Number(item.totalPrice)
+          : (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0);
+        existing.units += Number(item.quantity) || 0;
+        existing.revenueNorth += lineTotal * rate;
+        productMap.set(item.productId, existing);
+      }
+    }
+
+    const availableYears = Array.from(availableYearsSet).sort((a, b) => b - a);
+    const comparisonYear = period === 'yearly' ? (availableYears[0] || year) : year;
+    const currentYearTotals = allYearTotals.get(comparisonYear) || { revenueNorth: 0, orderCount: 0 };
+    const previousYearTotals = allYearTotals.get(comparisonYear - 1) || { revenueNorth: 0, orderCount: 0 };
+    const comparison = {
+      year: comparisonYear,
+      previousYear: comparisonYear - 1,
+      revenueNorth: currentYearTotals.revenueNorth,
+      previousRevenueNorth: previousYearTotals.revenueNorth,
+      changePercent: previousYearTotals.revenueNorth > 0
+        ? ((currentYearTotals.revenueNorth - previousYearTotals.revenueNorth) / previousYearTotals.revenueNorth) * 100
+        : null,
+    };
+
+      return {
+        period,
+        year,
+        month,
+        totals,
+        periods: Array.from(periodsMap.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey)),
+        topProducts: Array.from(productMap.values()).sort((a, b) => b.units - a.units).slice(0, 10),
+        availableYears,
+        comparison,
+      };
+    }
+
+    const bucketExpression = period === 'daily'
+      ? "date_trunc('day', sale_local)"
+      : period === 'weekly'
+        ? "date_trunc('week', sale_local)"
+        : period === 'monthly'
+          ? "date_trunc('month', sale_local)"
+          : "date_trunc('year', sale_local)";
+    const dateFilter = period === 'daily'
+      ? "sale_local >= make_date($1::int, $2::int, 1)::timestamp AND sale_local < (make_date($1::int, $2::int, 1) + INTERVAL '1 month')"
+      : period === 'yearly'
+        ? 'TRUE'
+        : "sale_local >= make_date($1::int, 1, 1)::timestamp AND sale_local < make_date(($1::int + 1), 1, 1)::timestamp";
+    const parameters = period === 'daily' ? [year, month] : [year];
+    const baseCte =
+      "WITH order_units AS (" +
+      " SELECT order_id, SUM(quantity)::int AS units FROM tolip_order_items GROUP BY order_id" +
+      "), normalized_orders AS (" +
+      " SELECT o.id, COALESCE(o.currency, 'yer_north') AS currency, " +
+      " COALESCE(o.items_total, 0)::numeric AS items_total, " +
+      " COALESCE(o.items_total_north, COALESCE(o.items_total, 0) * COALESCE(NULLIF(o.conversion_rate_to_north, 0), 1))::numeric AS items_north, " +
+      " COALESCE(o.delivery_fee, 0)::numeric AS delivery_north, " +
+      " COALESCE(NULLIF(o.final_total, 0), COALESCE(o.items_total_north, COALESCE(o.items_total, 0) * COALESCE(NULLIF(o.conversion_rate_to_north, 0), 1)) + COALESCE(o.delivery_fee, 0))::numeric AS revenue_north, " +
+      " COALESCE(NULLIF(o.conversion_rate_to_north, 0), 1)::numeric AS conversion_rate, " +
+      " COALESCE(ou.units, 0)::int AS units, COALESCE(o.confirmed_at, o.created_at) AS sale_at " +
+      " FROM tolip_orders o LEFT JOIN order_units ou ON ou.order_id = o.id " +
+      " WHERE o.status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')" +
+      "), scoped_orders AS (" +
+      " SELECT *, sale_at AT TIME ZONE 'Asia/Aden' AS sale_local FROM normalized_orders" +
+      ")";
+    const filteredCte = baseCte + ", filtered_orders AS (SELECT * FROM scoped_orders WHERE " + dateFilter + ")";
+
+    const [summaryResult, periodsResult, productsResult, yearTotalsResult] = await Promise.all([
+      context.client.query(
+        filteredCte +
+        " SELECT COUNT(*)::int AS order_count, COALESCE(SUM(units), 0)::int AS units, " +
+        " COALESCE(SUM(items_north), 0)::numeric AS items_north, " +
+        " COALESCE(SUM(delivery_north), 0)::numeric AS delivery_north, " +
+        " COALESCE(SUM(revenue_north), 0)::numeric AS revenue_north, " +
+        " COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_total ELSE 0 END), 0)::numeric AS sales_yer_north, " +
+        " COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_total ELSE 0 END), 0)::numeric AS sales_yer_south, " +
+        " COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric AS sales_sar " +
+        " FROM filtered_orders",
+        parameters
+      ),
+      context.client.query(
+        filteredCte +
+        " SELECT TO_CHAR(bucket, 'YYYY-MM-DD') AS period_key, order_count, units, items_north, delivery_north, revenue_north " +
+        " FROM (" +
+        "   SELECT " + bucketExpression + " AS bucket, COUNT(*)::int AS order_count, " +
+        "   COALESCE(SUM(units), 0)::int AS units, " +
+        "   COALESCE(SUM(items_north), 0)::numeric AS items_north, " +
+        "   COALESCE(SUM(delivery_north), 0)::numeric AS delivery_north, " +
+        "   COALESCE(SUM(revenue_north), 0)::numeric AS revenue_north " +
+        "   FROM filtered_orders GROUP BY 1" +
+        " ) grouped_periods ORDER BY bucket",
+        parameters
+      ),
+      context.client.query(
+        filteredCte +
+        " SELECT oi.product_id AS id, COALESCE(MAX(oi.product_name), '') AS name, " +
+        " SUM(oi.quantity)::int AS units, " +
+        " COALESCE(SUM(COALESCE(oi.total_price, COALESCE(oi.unit_price, 0) * oi.quantity) * fo.conversion_rate), 0)::numeric AS revenue_north " +
+        " FROM filtered_orders fo JOIN tolip_order_items oi ON oi.order_id = fo.id " +
+        " GROUP BY oi.product_id ORDER BY units DESC, name ASC LIMIT 10",
+        parameters
+      ),
+      context.client.query(
+        baseCte +
+        " SELECT EXTRACT(YEAR FROM sale_local)::int AS year, COUNT(*)::int AS order_count, " +
+        " COALESCE(SUM(revenue_north), 0)::numeric AS revenue_north " +
+        " FROM scoped_orders GROUP BY 1 ORDER BY 1 DESC"
+      ),
+    ]);
+
+    const summary = summaryResult.rows[0] || {};
+    const yearRows = yearTotalsResult.rows || [];
+    const sqlAvailableYears = yearRows.map((row: any) => Number(row.year)).filter((value: number) => Number.isInteger(value));
+    const sqlYearTotals = new Map<number, { revenueNorth: number; orderCount: number }>();
+    for (const row of yearRows) {
+      sqlYearTotals.set(Number(row.year), {
+        revenueNorth: Number(row.revenue_north) || 0,
+        orderCount: Number(row.order_count) || 0,
+      });
+    }
+    const selectedComparisonYear = period === 'yearly' ? (sqlAvailableYears[0] || year) : year;
+    const currentSqlYear = sqlYearTotals.get(selectedComparisonYear) || { revenueNorth: 0, orderCount: 0 };
+    const previousSqlYear = sqlYearTotals.get(selectedComparisonYear - 1) || { revenueNorth: 0, orderCount: 0 };
+
+    return {
+      period,
+      year,
+      month,
+      totals: {
+        orderCount: Number(summary.order_count) || 0,
+        units: Number(summary.units) || 0,
+        itemsNorth: Number(summary.items_north) || 0,
+        deliveryNorth: Number(summary.delivery_north) || 0,
+        revenueNorth: Number(summary.revenue_north) || 0,
+        salesByCurrency: {
+          yerNorth: Number(summary.sales_yer_north) || 0,
+          yerSouth: Number(summary.sales_yer_south) || 0,
+          sar: Number(summary.sales_sar) || 0,
+        },
+      },
+      periods: (periodsResult.rows || []).map((row: any) => ({
+        periodKey: row.period_key,
+        orderCount: Number(row.order_count) || 0,
+        units: Number(row.units) || 0,
+        itemsNorth: Number(row.items_north) || 0,
+        deliveryNorth: Number(row.delivery_north) || 0,
+        revenueNorth: Number(row.revenue_north) || 0,
+      })),
+      topProducts: (productsResult.rows || []).map((row: any) => ({
+        id: row.id,
+        name: row.name,
+        units: Number(row.units) || 0,
+        revenueNorth: Number(row.revenue_north) || 0,
+      })),
+      availableYears: sqlAvailableYears,
+      comparison: {
+        year: selectedComparisonYear,
+        previousYear: selectedComparisonYear - 1,
+        revenueNorth: currentSqlYear.revenueNorth,
+        previousRevenueNorth: previousSqlYear.revenueNorth,
+        changePercent: previousSqlYear.revenueNorth > 0
+          ? ((currentSqlYear.revenueNorth - previousSqlYear.revenueNorth) / previousSqlYear.revenueNorth) * 100
+          : null,
+      },
+    };
+  }
+
   // Dashboard analytics are aggregated in PostgreSQL so the admin login
   // does not hydrate the entire products and order history into Node memory.
   public async getAdminStatsForDashboard(): Promise<AdminStats> {
@@ -2397,15 +2714,15 @@ class StoreDatabase {
              )) AS out_of_stock_products,
            (SELECT COALESCE(SUM(COALESCE(NULLIF(final_total, 0), items_total_north, items_total, 0)), 0)::numeric
              FROM tolip_orders
-             WHERE status IN ('confirmed', 'delivered', 'processing')) AS confirmed_revenue,
+             WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS confirmed_revenue,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_north,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_yer_north,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_south,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_yer_south,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_sar,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_sar,
            (SELECT COALESCE(SUM(delivery_fee), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS delivery_north
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS delivery_north
        ),
        best_selling AS (
          SELECT
@@ -2516,7 +2833,7 @@ class StoreDatabase {
 
     // Confirmed orders revenue
     const confirmedOrders = this.data.orders.filter(
-      (o) => o.status === 'confirmed' || o.status === 'delivered' || o.status === 'processing'
+      (o) => o.status === 'confirmed' || o.status === 'processing' || o.status === 'out_for_delivery' || o.status === 'delivered'
     );
     const salesByCurrency = confirmedOrders.reduce((totals, order) => {
       const currency = order.currency || 'yer_north';
