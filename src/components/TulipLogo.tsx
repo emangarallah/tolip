@@ -140,7 +140,7 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
                 scale: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
                 filter: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className={`${titleSize} inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-[#1F2421] dark:text-white`}
+              className={`${titleSize} inline-flex items-center gap-1 font-bold tracking-tight text-[#1F2421] dark:text-white`}
               style={{ backgroundSize: '200% 200%' }}
             >
               <span>توليب</span>
