@@ -48,6 +48,7 @@ export interface NeonInitializationReadiness {
   offerFixedCurrencyReady?: boolean;
   adminSessionsReady?: boolean;
   orderCurrencyReady?: boolean;
+  orderConfirmationReady?: boolean;
 }
 
 /**
@@ -63,7 +64,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.productCurrencyPricesReady !== false && readiness.productRegionalDiscountPricesReady !== false &&
     readiness.offerFixedCurrencyReady !== false &&
     readiness.adminSessionsReady !== false &&
-    readiness.orderCurrencyReady !== false;
+    readiness.orderCurrencyReady !== false &&
+    readiness.orderConfirmationReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -969,10 +971,11 @@ class StoreDatabase {
       let offerFixedCurrencyReady = false;
       let adminSessionsReady = false;
       let orderCurrencyReady = false;
+      let orderConfirmationReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7, 8) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -1016,6 +1019,11 @@ class StoreDatabase {
         );
         orderCurrencyReady = installedVersions.has(7) && Number(orderCurrencyColumnsResult.rows[0]?.present) === 3;
 
+        const orderConfirmationColumnResult = await client.query(
+          "SELECT count(*)::int AS present FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tolip_orders' AND column_name = 'confirmed_at'"
+        );
+        orderConfirmationReady = installedVersions.has(8) && Number(orderConfirmationColumnResult.rows[0]?.present) === 1;
+
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
           "JOIN pg_namespace n ON n.oid = c.relnamespace " +
@@ -1058,6 +1066,7 @@ class StoreDatabase {
         offerFixedCurrencyReady,
         adminSessionsReady,
         orderCurrencyReady,
+        orderConfirmationReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1130,6 +1139,17 @@ class StoreDatabase {
         );
       }
 
+      if (!orderConfirmationReady) {
+        await client.query("ALTER TABLE tolip_orders ADD COLUMN IF NOT EXISTS confirmed_at timestamptz");
+        // Backfill old confirmed sales using creation date; no confirmation date was stored then.
+        await client.query(
+          "UPDATE tolip_orders SET confirmed_at = created_at " +
+          "WHERE confirmed_at IS NULL AND status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')"
+        );
+        await client.query(
+          "INSERT INTO tolip_schema_migrations (version, name) VALUES (8, 'order-confirmation-timestamp') ON CONFLICT (version) DO NOTHING"
+        );
+      }
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
 
       // Persist only an actual repair made by ensurePerfumesCategory(). Do not
@@ -2257,8 +2277,12 @@ class StoreDatabase {
   public updateOrderStatus(id: string, status: OrderStatus): Order | null {
     const order = this.data.orders.find((item) => item.id === id || item.orderNumber === id);
     if (!order) return null;
+    const now = new Date().toISOString();
     order.status = status;
-    order.updatedAt = new Date().toISOString();
+    if (!order.confirmedAt && ['confirmed', 'processing', 'out_for_delivery', 'delivered'].includes(status)) {
+      order.confirmedAt = now;
+    }
+    order.updatedAt = now;
     this.persist('orders', order.id);
     return order;
   }
@@ -2280,9 +2304,11 @@ class StoreDatabase {
 
     const result = await context.client.query(
       `UPDATE tolip_orders
-       SET status = $2, updated_at = now()
+       SET status = $2,
+           confirmed_at = COALESCE(confirmed_at, CASE WHEN $2 IN ('confirmed', 'processing', 'out_for_delivery', 'delivered') THEN now() END),
+           updated_at = now()
        WHERE id = $1 OR order_number = $1
-       RETURNING id, order_number, status, updated_at`,
+       RETURNING id, order_number, status, updated_at, confirmed_at`,
       [id, status]
     );
     const row = result.rows[0];
@@ -2292,9 +2318,13 @@ class StoreDatabase {
       ? row.updated_at.toISOString()
       : new Date(row.updated_at).toISOString();
 
+    const confirmedAt = row.confirmed_at instanceof Date
+      ? row.confirmed_at.toISOString()
+      : row.confirmed_at ? new Date(row.confirmed_at).toISOString() : undefined;
     const cachedOrder = context.data.orders.find((item) => item.id === row.id);
     if (cachedOrder) {
       cachedOrder.status = row.status;
+      if (confirmedAt) cachedOrder.confirmedAt = confirmedAt;
       cachedOrder.updatedAt = updatedAt;
     }
 
@@ -2397,15 +2427,15 @@ class StoreDatabase {
              )) AS out_of_stock_products,
            (SELECT COALESCE(SUM(COALESCE(NULLIF(final_total, 0), items_total_north, items_total, 0)), 0)::numeric
              FROM tolip_orders
-             WHERE status IN ('confirmed', 'delivered', 'processing')) AS confirmed_revenue,
+             WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS confirmed_revenue,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_north' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_north,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_yer_north,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'yer_south' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_yer_south,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_yer_south,
            (SELECT COALESCE(SUM(CASE WHEN currency = 'sar' THEN items_total ELSE 0 END), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS sales_sar,
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS sales_sar,
            (SELECT COALESCE(SUM(delivery_fee), 0)::numeric
-             FROM tolip_orders WHERE status IN ('confirmed', 'delivered', 'processing')) AS delivery_north
+             FROM tolip_orders WHERE status IN ('confirmed', 'processing', 'out_for_delivery', 'delivered')) AS delivery_north
        ),
        best_selling AS (
          SELECT
@@ -2516,7 +2546,7 @@ class StoreDatabase {
 
     // Confirmed orders revenue
     const confirmedOrders = this.data.orders.filter(
-      (o) => o.status === 'confirmed' || o.status === 'delivered' || o.status === 'processing'
+      (o) => o.status === 'confirmed' || o.status === 'processing' || o.status === 'out_for_delivery' || o.status === 'delivered'
     );
     const salesByCurrency = confirmedOrders.reduce((totals, order) => {
       const currency = order.currency || 'yer_north';
