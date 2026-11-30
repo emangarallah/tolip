@@ -430,6 +430,7 @@ export default function App() {
       setActiveTab('products');
       if (categoryId) setSelectedCategoryId(categoryId);
       setShowFavoritesOnly(false);
+      setCatalogPage(1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (tab === 'offers') {
       setActiveTab('offers');
@@ -500,6 +501,7 @@ export default function App() {
           setFilterBestSellersOnly(false);
           setProductSortBy('newest');
           setShowFavoritesOnly(true);
+          setCatalogPage(1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenSearch={() => setIsSearchOpen(true)}
