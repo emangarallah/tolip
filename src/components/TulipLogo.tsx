@@ -124,28 +124,40 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
             transition={{ duration: 0.42, delay: 0.12 }}
             className="flex flex-col text-right leading-none select-none"
           >
-            <span className={`${titleSize} font-bold tracking-tight text-[#1F2421] dark:text-white`}>توليب</span>
             <motion.span
+              whileHover={{ scale: 1.07 }}
               animate={{
-                backgroundPosition: ['100% 50%', '0% 50%', '100% 50%'],
-                opacity: [0.86, 1, 0.86],
+                y: [0, -1.2, 0],
+                scale: [1, 1.035, 1],
                 filter: [
                   'drop-shadow(0 1px 1px rgba(199,65,105,0.08))',
-                  'drop-shadow(0 2px 6px rgba(199,65,105,0.28))',
+                  'drop-shadow(0 3px 7px rgba(199,65,105,0.24))',
                   'drop-shadow(0 1px 1px rgba(199,65,105,0.08))',
                 ],
               }}
-              whileHover={{ scale: 1.05 }}
               transition={{
-                backgroundPosition: { duration: 5, repeat: Infinity, ease: 'linear' },
-                opacity: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
-                filter: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+                scale: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
+                filter: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className={`${subSize} tracking-[0.16em] uppercase font-medium mt-1 font-sans bg-gradient-to-r from-[#C74169] via-[#F08AA9] to-[#C74169] dark:from-[#E06287] dark:via-[#F8BED0] dark:to-[#E06287] bg-clip-text text-transparent`}
-              style={{ backgroundSize: '200% 100%' }}
+              className={`${titleSize} inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-transparent bg-clip-text bg-gradient-to-l from-[#8F2348] via-[#D45278] to-[#F08AA9] dark:from-[#F8BED0] dark:via-[#E98EAD] dark:to-[#D45278]`}
+              style={{ backgroundSize: '200% 200%' }}
             >
-              Tulip Natural Care
+              <span>توليب</span>
+              <motion.span
+                aria-hidden="true"
+                className="text-[0.62em] text-[#D45278] dark:text-[#F0A8C1]"
+                animate={{
+                  opacity: [0.45, 1, 0.45],
+                  scale: [0.82, 1.2, 0.82],
+                  rotate: [0, 18, 0],
+                }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                ✦
+              </motion.span>
             </motion.span>
+            <span className={`${subSize} tracking-[0.16em] uppercase text-[#C74169] dark:text-[#E06287] font-medium mt-1 font-sans`}>Tulip Natural Care</span>
           </motion.div>
         )}
       </motion.div>
