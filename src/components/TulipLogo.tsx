@@ -136,7 +136,7 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
                 scale: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
               }}
               className={`${titleSize} relative inline-flex items-center gap-1 font-bold tracking-tight text-black dark:text-black`}
-              style={{ color: '#000000', fontFamily: 'inherit', WebkitTextFillColor: '#000000' }}
+              style={{ color: '#000000', fontFamily: "'Tajawal', sans-serif", WebkitTextFillColor: '#000000' }}
             >
               <span className="relative z-10 inline-block">
                 <span className="relative z-10">توليب</span>
