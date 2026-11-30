@@ -126,22 +126,17 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
           >
             <motion.span
               animate={{
-                y: [0, -0.8, 0],
-                scale: [1, 1.025, 1],
-                textShadow: [
-                  '0 0 0 rgba(212,82,120,0)',
-                  '0 0 7px rgba(212,82,120,0.38)',
-                  '0 0 0 rgba(212,82,120,0)',
-                ],
+                y: [0, -0.6, 0],
+                scale: [1, 1.015, 1],
               }}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.99 }}
               transition={{
-                y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-                scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-                textShadow: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
+                scale: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className={`${titleSize} relative inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-[#000000] dark:text-[#000000]`}
+              className={`${titleSize} relative inline-flex items-center gap-1 font-bold tracking-tight text-black dark:text-black`}
+              style={{ color: '#000000', fontFamily: 'inherit', WebkitTextFillColor: '#000000' }}
             >
               <span className="relative z-10">توليب</span>
               <motion.span
