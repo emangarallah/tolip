@@ -18,7 +18,7 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
 }) => {
   if (letterMark) {
     const markSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
-    const titleSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-xl';
+    const titleSize = size === 'sm' ? 'text-lg' : size === 'lg' ? 'text-3xl' : 'text-2xl';
     const subSize = size === 'sm' ? 'text-[9px]' : size === 'lg' ? 'text-[11px]' : 'text-[10px]';
 
     return (
@@ -125,25 +125,25 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
             className="flex flex-col text-right leading-none select-none"
           >
             <motion.span
-              whileHover={{ scale: 1.07 }}
               animate={{
-                y: [0, -1.2, 0],
-                scale: [1, 1.035, 1],
-                filter: [
-                  'drop-shadow(0 1px 1px rgba(199,65,105,0.08))',
-                  'drop-shadow(0 3px 7px rgba(199,65,105,0.24))',
-                  'drop-shadow(0 1px 1px rgba(199,65,105,0.08))',
+                y: [0, -0.8, 0],
+                scale: [1, 1.025, 1],
+                textShadow: [
+                  '0 0 0 rgba(212,82,120,0)',
+                  '0 0 7px rgba(212,82,120,0.38)',
+                  '0 0 0 rgba(212,82,120,0)',
                 ],
               }}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.98 }}
               transition={{
-                y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-                scale: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
-                filter: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                textShadow: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className={`${titleSize} inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-transparent bg-clip-text bg-gradient-to-l from-[#8F2348] via-[#D45278] to-[#F08AA9] dark:from-[#F8BED0] dark:via-[#E98EAD] dark:to-[#D45278]`}
-              style={{ backgroundSize: '200% 200%' }}
+              className={`${titleSize} relative inline-flex items-center gap-1 font-extrabold tracking-tight font-serif text-[#000000] dark:text-[#000000]`}
             >
-              <span>توليب</span>
+              <span className="relative z-10">توليب</span>
               <motion.span
                 aria-hidden="true"
                 className="text-[0.62em] text-[#D45278] dark:text-[#F0A8C1]"
@@ -156,6 +156,13 @@ export const TulipLogo: React.FC<TulipLogoProps> = ({
               >
                 ✦
               </motion.span>
+              <motion.span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[5%] right-[5%] -bottom-[3px] h-[2px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#D45278] to-transparent"
+                animate={{ scaleX: [0.25, 1, 0.25], opacity: [0.35, 0.95, 0.35] }}
+                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ willChange: 'transform, opacity', boxShadow: '0 0 5px rgba(212,82,120,0.55)' }}
+              />
             </motion.span>
             <span className={`${subSize} tracking-[0.16em] uppercase text-[#C74169] dark:text-[#E06287] font-medium mt-1 font-sans`}>Tulip Natural Care</span>
           </motion.div>
