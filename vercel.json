@@ -8,6 +8,13 @@
       "maxDuration": 30
     }
   },
+  "redirects": [
+    {
+      "source": "/favicon.ico",
+      "destination": "/images/tolip-logo.png",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/",
