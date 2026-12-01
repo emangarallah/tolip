@@ -108,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({
             {/* Social Links & Theme/Language shortcuts in footer */}
             <div className="flex items-center gap-3 pt-2">
               <a
-                href={settings.facebookUrl || 'https://www.facebook.com/share/1FrKX6pP1p/'}
+                href={settings.facebookUrl || 'https://www.facebook.com/profile.php?id=61593499303278'}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -117,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href={settings.instagramUrl || 'https://www.instagram.com/tolip.s14?utm_source=qr&bqrl=bTV2YmJoZ3dsZmZh'}
+                href={settings.instagramUrl || 'https://www.instagram.com/tolip.s14/'}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
