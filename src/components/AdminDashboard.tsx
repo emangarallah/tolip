@@ -81,7 +81,7 @@ const getPriceDraftKey = (variant: Pick<ProductVariant, 'id'>, index: number, fi
 const normalizePriceDraft = (value: string) => value
   .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-  .replace(/٫/g, '.')
+  .replace(/[٫,]/g, '.')
   .replace(/٬/g, '');
 
 const sanitizePriceDraft = (value: string) => {
@@ -470,7 +470,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             const key = getPriceDraftKey(variant, variantIndex, field);
             return Object.prototype.hasOwnProperty.call(priceDrafts, key)
               ? parsePriceDraft(priceDrafts[key])
-              : currentValue ?? null;
+              : currentValue;
           };
 
           return {
