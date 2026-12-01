@@ -294,6 +294,26 @@ export default function App() {
     fetchStoreData();
   }, []);
 
+  // Keep structured search data aligned with the social profiles configured by the admin.
+  useEffect(() => {
+    const schemaScript = document.getElementById('store-website-schema');
+    if (!schemaScript || !settings) return;
+
+    try {
+      const schema = JSON.parse(schemaScript.textContent || '{}') as Record<string, unknown>;
+      const sameAs = [settings.facebookUrl, settings.instagramUrl]
+        .filter((url): url is string => typeof url === 'string' && /^https?:\/\/\S+$/i.test(url.trim()))
+        .map((url) => url.trim());
+
+      if (sameAs.length > 0) schema.sameAs = sameAs;
+      else delete schema.sameAs;
+
+      schemaScript.textContent = JSON.stringify(schema);
+    } catch (error) {
+      console.error('Unable to sync store social schema:', error);
+    }
+  }, [settings]);
+
   // Fetch only the requested 20-product page; filters and sorting are applied in SQL.
   const favoriteIdsKey = favorites.join(',');
   useEffect(() => {
@@ -891,7 +911,7 @@ export default function App() {
                 <h3 className="text-lg font-bold text-[#1F2421] dark:text-white">{t.otherChannels}</h3>
                 <div className="space-y-3 text-xs">
                   <a
-                    href="https://www.facebook.com/share/1FrKX6pP1p/"
+                    href={settings.facebookUrl || 'https://www.facebook.com/share/1FrKX6pP1p/'}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between p-3 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] hover:border-[#1877F2] transition-colors"
@@ -901,7 +921,7 @@ export default function App() {
                   </a>
 
                   <a
-                    href="https://www.instagram.com/tolip.s14?utm_source=qr&bqrl=bTV2YmJoZ3dsZmZh"
+                    href={settings.instagramUrl || 'https://www.instagram.com/tolip.s14?utm_source=qr&bqrl=bTV2YmJoZ3dsZmZh'}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-between p-3 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] hover:border-[#E1306C] transition-colors"
