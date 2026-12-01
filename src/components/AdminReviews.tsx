@@ -13,6 +13,19 @@ const STATUS_LABELS: Record<ProductReviewStatus, string> = {
   rejected: 'مرفوض',
 };
 
+async function readApiResponse(response: Response): Promise<any> {
+  const body = await response.text();
+  if (!body) return {};
+  try {
+    return JSON.parse(body);
+  } catch {
+    const message = response.status === 404
+      ? 'مسار نشر التقييم غير موجود على الخادم (404).'
+      : `استجابة الخادم غير صالحة (HTTP ${response.status}).`;
+    throw new Error(message);
+  }
+}
+
 export const AdminReviews: React.FC<AdminReviewsProps> = ({ token }) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [reviews, setReviews] = useState<ProductReview[]>([]);
@@ -135,7 +148,7 @@ export const AdminReviews: React.FC<AdminReviewsProps> = ({ token }) => {
         headers: headers(),
         body: JSON.stringify({ productId, customerName: customerName.trim(), rating, comment: comment.trim(), images, customerConsent: true }),
       });
-      const data = await response.json();
+      const data = await readApiResponse(response);
       if (!response.ok) throw new Error(data.error || 'تعذرت إضافة التقييم.');
       setCustomerName('');
       setRating(5);
@@ -158,7 +171,7 @@ export const AdminReviews: React.FC<AdminReviewsProps> = ({ token }) => {
       const response = await fetch('/api/reviews/' + encodeURIComponent(review.id) + '/status', {
         method: 'PATCH', headers: headers(), body: JSON.stringify({ status }),
       });
-      const data = await response.json();
+      const data = await readApiResponse(response);
       if (!response.ok) throw new Error(data.error || 'تعذر تحديث حالة التقييم.');
       setReviews((current) => current.map((item) => item.id === review.id ? data : item));
     } catch (statusError) {
