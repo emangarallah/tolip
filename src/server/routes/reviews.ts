@@ -95,7 +95,7 @@ router.post('/api/reviews', async (req: Request, res: Response) => {
 // Admin-imported WhatsApp feedback is published after the admin submits it.
 router.post('/api/reviews/admin', requireAdmin, async (req: Request, res: Response) => {
   try {
-    if (rejectUnknownFields(req.body, ['productId', 'customerName', 'rating', 'comment', 'images'])) {
+    if (rejectUnknownFields(req.body, ['productId', 'customerName', 'rating', 'comment', 'images', 'customerConsent']) || req.body.customerConsent !== true) {
       res.status(400).json({ error: 'بيانات التقييم غير صحيحة.' });
       return;
     }
