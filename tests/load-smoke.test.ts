@@ -95,6 +95,7 @@ test('local API absorbs concurrent storefront reads and isolated test orders', {
         body: JSON.stringify({
           currency: 'yer_north',
           customerDetails: {
+            countryCode: 'YE',
             fullName: `Load Test Customer ${index + 1}`,
             phone: `77010010${String(index).padStart(2, '0')}`,
             city: 'صنعاء',
