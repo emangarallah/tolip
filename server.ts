@@ -14,6 +14,7 @@ import { UPLOADS_DIR } from './src/server/storage/uploads.ts';
 import { db, verifyToken } from './src/server/db.ts';
 import { isReadOnlyStoreRequest } from './src/server/request-mode.ts';
 import { getRequiredStoreDataSections } from './src/server/request-scope.ts';
+import { createRetryableInitializer } from './src/server/retryable-initialization.ts';
 import { applySecurityHeaders, createRateLimit, validateOrderPayload } from './src/server/middleware/security.ts';
 
 dotenv.config();
@@ -198,11 +199,7 @@ app.use((error: any, _req: Request, res: Response, next: NextFunction) => {
 
 // 7. Vite Integration (SPA & Static Serving)
 // ==========================================
-let initialization: Promise<void> | null = null;
-export function initializeApp(): Promise<void> {
-  if (!initialization) initialization = db.initializePersistentStore();
-  return initialization;
-}
+export const initializeApp = createRetryableInitializer(() => db.initializePersistentStore());
 
 const isProduction = process.env.NODE_ENV === 'production';
 if (isProduction) {
