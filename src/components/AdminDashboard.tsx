@@ -88,7 +88,7 @@ const sanitizePriceDraft = (value: string) => {
   const normalized = normalizePriceDraft(value).replace(/[^0-9.]/g, '');
   const decimalIndex = normalized.indexOf('.');
   if (decimalIndex === -1) return normalized;
-  return `${normalized.slice(0, decimalIndex + 1)}${normalized.slice(decimalIndex + 1).replace(/\\./g, '')}`;
+  return `${normalized.slice(0, decimalIndex + 1)}${normalized.slice(decimalIndex + 1).replace(/\./g, '')}`;
 };
 
 const parsePriceDraft = (value: string): number | null => {
