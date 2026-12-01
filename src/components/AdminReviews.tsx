@@ -133,7 +133,7 @@ export const AdminReviews: React.FC<AdminReviewsProps> = ({ token }) => {
       const response = await fetch('/api/reviews/admin', {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ productId, customerName: customerName.trim(), rating, comment: comment.trim(), images }),
+        body: JSON.stringify({ productId, customerName: customerName.trim(), rating, comment: comment.trim(), images, customerConsent: true }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'تعذرت إضافة التقييم.');
