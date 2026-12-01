@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { AdminOffers } from './AdminOffers.tsx';
 import { AdminReports } from './AdminReports.tsx';
+import { AdminReviews } from './AdminReviews.tsx';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.tsx';
 import type {
   Product,
@@ -51,7 +52,7 @@ interface AdminDashboardProps {
   onStoreUpdated: () => void;
 }
 
-type AdminTab = 'overview' | 'reports' | 'products' | 'categories' | 'orders' | 'offers' | 'settings' | 'security';
+type AdminTab = 'overview' | 'reports' | 'products' | 'categories' | 'orders' | 'reviews' | 'offers' | 'settings' | 'security';
 
 interface PageMetadata {
   page: number;
@@ -1062,6 +1063,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </motion.button>
 
               <motion.button whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.985 }}
+                onClick={() => navigateToTab('reviews')}
+                className={`flex shrink-0 items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  activeTab === 'reviews' ? 'bg-[#1F2421] text-white dark:bg-[#D45278] shadow-sm' : 'text-[#555C57] dark:text-[#A8B0AA] hover:bg-[#EFE9E2] dark:hover:bg-[#1C211E]'
+                }`}
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>تقييمات المنتجات</span>
+              </motion.button>
+
+              <motion.button whileHover={{ scale: 1.015 }} whileTap={{ scale: 0.985 }}
                 onClick={() => navigateToTab('offers')}
                 className={`flex shrink-0 items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeTab === 'offers' ? 'bg-[#1F2421] text-white dark:bg-[#D45278] shadow-sm' : 'text-[#555C57] dark:text-[#A8B0AA] hover:bg-[#EFE9E2] dark:hover:bg-[#1C211E]'
@@ -1268,6 +1279,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   TAB 2: PRODUCTS MANAGEMENT
               ------------------------------------------------------------- */}
               {activeTab === 'reports' && <AdminReports token={token} />}
+              {activeTab === 'reviews' && <AdminReviews token={token} />}
 
               {activeTab === 'products' && (
                 <div className="space-y-5">
