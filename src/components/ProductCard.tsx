@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Heart, MessageCircle, Eye } from 'lucide-react';
+import { Heart, MessageCircle, Eye, Sparkles } from 'lucide-react';
 import type { Product } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
@@ -14,6 +14,10 @@ interface ProductCardProps {
   onOrder: (product: Product) => void;
 }
 
+// Keep price digits Western (0–9) even when the storefront language is Arabic.
+const formatPrice = (value: number) =>
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   isFavorite,
@@ -24,17 +28,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const t = translations[language];
 
-  // Determine pricing display
   const hasVariants = product.variants.length > 1;
-  const hasDiscount = product.variants.some((variant) => getRegionalPrices(variant).some((price) => price.originalValue != null && price.originalValue > price.value));
-  const hasAvailableVariant = product.variants.some((variant) => variant.stock > 0);
-  const isAvailable = hasAvailableVariant;
+  const hasDiscount = product.variants.some((variant) =>
+    getRegionalPrices(variant).some(
+      (price) => price.originalValue != null && price.originalValue > price.value
+    )
+  );
+  const isAvailable = product.variants.some((variant) => variant.stock > 0);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} whileHover={{ y: -5 }} whileTap={{ scale: 0.975, y: -2, transition: { duration: 0.16, ease: "easeOut" } }} transition={{ duration: 0.38, ease: "easeOut" }} className="group relative rounded-2xl bg-white dark:bg-[#181C19] border border-[#EFE9E2] dark:border-[#262C28] hover:border-[#DFCFC3] dark:hover:border-[#3B443E] hover:shadow-lg active:border-[#DFCFC3] active:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden text-start">
-      {/* Top Image Area */}
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      whileHover={{ y: -5 }}
+      whileTap={{ scale: 0.985, transition: { duration: 0.16, ease: 'easeOut' } }}
+      transition={{ duration: 0.32, ease: 'easeOut' }}
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
+    >
+      {/* Product image and floating controls */}
       <div
-        className="relative aspect-[4/3] w-full bg-[#FAF7F2] dark:bg-[#202522] overflow-hidden cursor-pointer"
+        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#F8F4EF] dark:bg-[#202522]"
         onClick={() => onViewDetails(product)}
       >
         <motion.img
@@ -43,120 +57,133 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 group-active:scale-105"
-          whileTap={{ scale: 1.07 }}
-          transition={{ duration: 0.48, ease: 'easeOut' }}
-          onError={(e) => {
-            (e.target as HTMLElement).style.display = 'none';
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          transition={{ duration: 0.55, ease: 'easeOut' }}
+          onError={(event) => {
+            (event.target as HTMLImageElement).style.display = 'none';
           }}
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/5" />
 
-        {/* Favorite Button */}
         <button
-          onClick={(e) => {
-            e.stopPropagation();
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
             onToggleFavorite(product);
           }}
           aria-label={isFavorite ? t.favorites : t.favorites}
-          className={`absolute top-3 start-3 p-2 rounded-full transition-all duration-200 z-10 ${
+          aria-pressed={isFavorite}
+          className={`absolute start-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full shadow-md backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
             isFavorite
-              ? 'bg-[#FFF0F4] dark:bg-[#2A161E] text-[#C74169] dark:text-[#E06287] shadow-sm'
-              : 'bg-white/80 dark:bg-[#141715]/80 text-[#6B7280] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] hover:bg-white dark:hover:bg-[#1A1E1B] shadow-sm'
+              ? 'bg-[#FFF0F4]/95 text-[#C74169] dark:bg-[#2A161E]/95 dark:text-[#E97898]'
+              : 'bg-white/90 text-[#606862] hover:bg-white hover:text-[#C74169] dark:bg-[#171B19]/85 dark:text-[#D0D6D1] dark:hover:bg-[#202522]'
           }`}
         >
-          <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#C74169] dark:fill-[#E06287]' : ''}`} />
+          <Heart className={`h-[18px] w-[18px] ${isFavorite ? 'fill-current' : ''}`} />
         </button>
 
-        {/* Discount or Best Seller Tag */}
-        <div className="absolute top-3 end-3 flex flex-col gap-1 z-10">
+        <div className="absolute end-3 top-3 z-10 flex flex-col items-end gap-1.5">
           {hasDiscount && (
-            <span className="bg-[#C74169] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+            <span className="rounded-full bg-[#C74169] px-3 py-1 text-[10px] font-extrabold text-white shadow-md">
               {t.specialDiscount}
             </span>
           )}
           {product.isBestSeller && !hasDiscount && (
-            <span className="bg-[#3B6948] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#356B49] px-3 py-1 text-[10px] font-extrabold text-white shadow-md">
+              <Sparkles className="h-3 w-3" />
               {t.mostRequested}
             </span>
           )}
         </div>
 
-        {/* Quick View Overlay on hover */}
-        <div className="absolute inset-0 bg-black/20 dark:bg-black/40 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-          <span className="bg-white/95 dark:bg-[#161917]/95 backdrop-blur-sm text-[#1F2421] dark:text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5" />
-            <span>{t.viewDetails}</span>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-xs font-bold text-[#202521] shadow-lg backdrop-blur">
+            <Eye className="h-4 w-4" />
+            {t.viewDetails}
           </span>
         </div>
       </div>
 
-      {/* Card Content */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-white dark:bg-[#181C19]">
-        <div>
-          {/* Category & Status */}
-          <div className="flex items-center justify-between text-xs text-[#717772] dark:text-[#8D9690] mb-1.5">
-            <span className="hover:text-[#1F2421] dark:hover:text-white group-active:text-[#1F2421] dark:group-active:text-white transition-colors">
-              {product.categoryName}
-            </span>
-            <span className={isAvailable ? 'text-[#2D5237] dark:text-[#42E67D]' : 'text-[#DC2626] dark:text-[#F87171]'}>
-              {isAvailable ? t.inStock : t.outOfStock}
-            </span>
-          </div>
-
-          {/* Product Title */}
-          <h3
-            onClick={() => onViewDetails(product)}
-            className="text-base font-bold text-[#1F2421] dark:text-white hover:text-[#C74169] dark:hover:text-[#E06287] group-active:text-[#C74169] dark:group-active:text-[#E06287] cursor-pointer transition-colors leading-snug line-clamp-1"
+      {/* Product information */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate rounded-full bg-[#F7F2ED] px-2.5 py-1 text-[10px] font-semibold text-[#806C60] dark:bg-[#252B27] dark:text-[#B9C2BB]">
+            {product.categoryName}
+          </span>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold ${
+              isAvailable
+                ? 'text-[#2D7144] dark:text-[#5BD681]'
+                : 'text-[#C43F49] dark:text-[#F07A80]'
+            }`}
           >
-            {product.name}
-          </h3>
-
-          {/* Short description */}
-          <p className="text-xs text-[#6B7280] dark:text-[#9DA6A0] line-clamp-2 mt-1 leading-relaxed">
-            {product.description}
-          </p>
-
-          {/* Variants count indicator */}
-          {hasVariants && (
-            <p className="text-[11px] text-[#8C938E] dark:text-[#78827A] mt-2">
-              {t.availableVariants.replace('{count}', String(product.variants.length))}
-            </p>
-          )}
+            <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? 'bg-current' : 'bg-current'}`} />
+            {isAvailable ? t.inStock : t.outOfStock}
+          </span>
         </div>
 
-        {/* Pricing & Actions */}
-        <div className="pt-4 mt-3 border-t border-[#F2ECE6] dark:border-[#262C28] space-y-3">
-          {/* All recorded regional prices are shown together for each variant. */}
-          <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => onViewDetails(product)}
+          className="line-clamp-1 text-start text-[15px] font-extrabold leading-6 text-[#202521] transition-colors hover:text-[#C74169] focus-visible:outline-none focus-visible:text-[#C74169] dark:text-white dark:hover:text-[#E97898]"
+        >
+          {product.name}
+        </button>
+
+        <p className="mt-1.5 line-clamp-2 min-h-10 text-xs leading-5 text-[#747C76] dark:text-[#A0AAA2]">
+          {product.description}
+        </p>
+
+        {hasVariants && (
+          <p className="mt-2 text-[10px] font-medium text-[#8A928C] dark:text-[#8D9890]">
+            {t.availableVariants.replace('{count}', String(product.variants.length))}
+          </p>
+        )}
+
+        {/* Regional prices */}
+        <div className="mt-auto space-y-3 pt-4">
+          <div className="border-t border-[#F0EBE6] pt-3 dark:border-[#2B332E]">
             {product.variants.map((variant) => {
               const regionalPrices = getRegionalPrices(variant);
+
               return (
-                <div key={variant.id} className="space-y-1.5">
+                <div key={variant.id} className="space-y-2">
                   {hasVariants && (
-                    <p className="text-[11px] font-semibold text-[#555C57] dark:text-[#A8B0AA]">
+                    <p className="text-[11px] font-bold text-[#555F58] dark:text-[#C0C9C2]">
                       {variant.name}
                     </p>
                   )}
+
                   {regionalPrices.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {regionalPrices.map(({ label, value, originalValue }) => (
-                        <div key={label} className="min-w-0 rounded-lg bg-[#FAF7F2] dark:bg-[#202522] px-2 py-1.5">
-                          <span className="block text-[10px] font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                          <div className="flex items-baseline justify-center flex-wrap gap-x-1">
-                            {originalValue != null && (
-                              <span className="text-[10px] text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
-                                {originalValue.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
-                              </span>
-                            )}
-                            <span className={`text-xs font-extrabold tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
-                              {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                        <div
+                          key={label}
+                          className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-[#EEE8E1] bg-[#FAF8F5] px-1.5 py-2 dark:border-[#303A33] dark:bg-[#202622]"
+                        >
+                          <span className="mb-1 text-[9px] font-bold text-[#858D87] dark:text-[#A0AAA2]">
+                            {label}
+                          </span>
+                          {originalValue != null && (
+                            <span className="text-[10px] font-medium leading-none text-[#9A9F9B] line-through tabular-nums">
+                              {formatPrice(originalValue)}
                             </span>
-                          </div>
+                          )}
+                          <span
+                            dir="ltr"
+                            className={`mt-0.5 max-w-full whitespace-nowrap text-sm font-black tracking-tight tabular-nums sm:text-[15px] ${
+                              originalValue != null
+                                ? 'text-[#C74169] dark:text-[#F07898]'
+                                : 'text-[#202521] dark:text-white'
+                            }`}
+                          >
+                            {formatPrice(value)}
+                          </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs font-semibold text-[#8C4A5E] dark:text-[#E06287]">
+                    <p className="rounded-xl bg-[#FAF6F2] px-3 py-2 text-center text-xs font-semibold text-[#8C4A5E] dark:bg-[#25201F] dark:text-[#E97898]">
                       {t.contactForPrice}
                     </p>
                   )}
@@ -165,12 +192,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             })}
           </div>
 
-          {/* Single order action: product details allow the customer to choose a size before delivery details. */}
-          <div className="grid grid-cols-1 gap-2">
-            <button type="button" onClick={() => onOrder(product)} disabled={!isAvailable} className={`flex items-center justify-center gap-1.5 py-3 px-2 rounded-xl text-xs font-bold transition-all ${isAvailable ? "bg-[#25D366] text-white hover:bg-[#20BA57] shadow-sm" : "bg-gray-100 dark:bg-[#222724] text-gray-400 dark:text-gray-600 cursor-not-allowed"}`}>
-              <MessageCircle className="w-4 h-4" /><span>{language === "ar" ? "اطلب الآن" : "Order now"}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onOrder(product)}
+            disabled={!isAvailable}
+            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+              isAvailable
+                ? 'bg-[#25D366] text-white shadow-sm hover:bg-[#20BA57] hover:shadow-md focus-visible:ring-[#25D366] dark:focus-visible:ring-offset-[#181C19]'
+                : 'cursor-not-allowed bg-[#F0F1EF] text-[#A3AAA4] dark:bg-[#252B27] dark:text-[#69736B]'
+            }`}
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>{language === 'ar' ? 'اطلب الآن' : 'Order now'}</span>
+          </button>
         </div>
       </div>
     </motion.div>
