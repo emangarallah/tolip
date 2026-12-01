@@ -29,6 +29,7 @@ export async function loadRelationalStore(
     products: [],
     orders: [],
     offers: [],
+    reviews: initial.reviews || [],
   };
 
   const adminResult = await client.query('SELECT id, email, password_hash, salt, session_version, bootstrap_completed, name FROM tolip_admin_users LIMIT 1');

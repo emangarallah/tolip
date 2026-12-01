@@ -3,6 +3,7 @@ import { X, Heart, MessageCircle, Plus, Minus, Check, Sparkles } from 'lucide-re
 import type { Product, ProductVariant } from '../types/store.ts';
 import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
+import ProductReviews from './ProductReviews.tsx';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -307,6 +308,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
           </div>
         </div>
+
+        <ProductReviews productId={product.id} language={language} />
 
         {/* Similar Products Recommendation Strip */}
         {similarProducts.length > 0 && (

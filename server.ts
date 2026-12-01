@@ -6,6 +6,7 @@ import settingsRouter from './src/server/routes/settings.ts';
 import categoriesRouter from './src/server/routes/categories.ts';
 import offersRouter from './src/server/routes/offers.ts';
 import productsRouter from './src/server/routes/products.ts';
+import reviewsRouter from './src/server/routes/reviews.ts';
 import ordersRouter from './src/server/routes/orders.ts';
 import adminRouter from './src/server/routes/admin.ts';
 import uploadRouter from './src/server/routes/upload.ts';
@@ -49,6 +50,10 @@ app.post('/api/orders', createRateLimit({
 app.post('/api/orders/track', createRateLimit({
   keyPrefix: 'track-order', windowMs: 10 * 60 * 1000, max: 30,
   message: 'تم تجاوز عدد محاولات تتبع الطلب. يرجى المحاولة بعد قليل.',
+}));
+app.post('/api/reviews', createRateLimit({
+  keyPrefix: 'create-review', windowMs: 15 * 60 * 1000, max: 4,
+  message: 'تم تجاوز عدد محاولات إرسال التقييم. يرجى المحاولة لاحقًا.',
 }));
 app.post('/api/orders', validateOrderPayload);
 
@@ -163,6 +168,7 @@ app.use(settingsRouter);
 app.use(categoriesRouter);
 app.use(offersRouter);
 app.use(productsRouter);
+app.use(reviewsRouter);
 app.use(ordersRouter);
 app.use(adminRouter);
 app.use(uploadRouter);

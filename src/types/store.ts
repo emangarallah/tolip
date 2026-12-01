@@ -39,6 +39,22 @@ export interface ProductVariant {
   sku?: string;
 }
 
+export type ProductReviewStatus = 'pending' | 'approved' | 'rejected';
+export type ProductReviewSource = 'customer' | 'admin';
+
+export interface ProductReview {
+  id: string;
+  productId: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  status: ProductReviewStatus;
+  source: ProductReviewSource;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Product {
   id: string;
   name: string;

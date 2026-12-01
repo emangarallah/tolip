@@ -31,6 +31,15 @@ export function getRequiredStoreDataSections(
       scopes.add('categories');
     }
     // Product DELETE is a direct SQL DELETE; foreign keys cascade variants and offer links.
+  } else if (path === '/api/reviews' || path.startsWith('/api/reviews/')) {
+    if (normalizedMethod === 'POST' && (path === '/api/reviews' || path === '/api/reviews/admin')) {
+      // Review submissions validate the target product and category before writing.
+      scopes.add('categories');
+      scopes.add('products');
+    } else if (normalizedMethod === 'GET' && /^\/api\/reviews\/product\/[^/]+$/.test(path)) {
+      scopes.add('categories');
+      scopes.add('products');
+    }
   } else if (path === '/api/offers' || path.startsWith('/api/offers/')) {
     const isOfferDeletion =
       (normalizedMethod === 'DELETE' && /^\/api\/offers\/[^/]+$/.test(path)) ||

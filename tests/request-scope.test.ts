@@ -21,6 +21,15 @@ test('product writes load only collections required by the operation', () => {
   assert.deepEqual([...getRequiredStoreDataSections('DELETE', '/api/products/prod-1')], ['adminUser']);
 });
 
+test('review routes load only the product data needed for submissions', () => {
+  assert.deepEqual([...getRequiredStoreDataSections('GET', '/api/reviews/product/prod-1')].sort(), ['adminUser', 'categories', 'products'].sort());
+  assert.deepEqual([...getRequiredStoreDataSections('GET', '/api/reviews')], ['adminUser']);
+  assert.deepEqual([...getRequiredStoreDataSections('POST', '/api/reviews')].sort(), ['adminUser', 'categories', 'products'].sort());
+  assert.deepEqual([...getRequiredStoreDataSections('POST', '/api/reviews/admin')].sort(), ['adminUser', 'categories', 'products'].sort());
+  assert.deepEqual([...getRequiredStoreDataSections('PATCH', '/api/reviews/review-1/status')], ['adminUser']);
+  assert.deepEqual([...getRequiredStoreDataSections('DELETE', '/api/reviews/review-1')], ['adminUser']);
+});
+
 test('offer reads and writes use operation-specific scopes', () => {
   assert.deepEqual([...getRequiredStoreDataSections('GET', '/api/offers')].sort(), ['adminUser', 'offers'].sort());
   assert.deepEqual([...getRequiredStoreDataSections('POST', '/api/offers')].sort(), ['adminUser', 'products'].sort());

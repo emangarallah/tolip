@@ -13,6 +13,9 @@ import type {
   AdminStats,
   OrderStatus,
   StoreOffer,
+  ProductReview,
+  ProductReviewStatus,
+  ProductReviewSource,
 } from '../types/store.ts';
 
 dotenv.config();
@@ -49,6 +52,7 @@ export interface NeonInitializationReadiness {
   adminSessionsReady?: boolean;
   orderCurrencyReady?: boolean;
   orderConfirmationReady?: boolean;
+  productReviewsReady?: boolean;
 }
 
 /**
@@ -65,7 +69,8 @@ export function getNeonInitializationLockQuery(readiness: NeonInitializationRead
     readiness.offerFixedCurrencyReady !== false &&
     readiness.adminSessionsReady !== false &&
     readiness.orderCurrencyReady !== false &&
-    readiness.orderConfirmationReady !== false;
+    readiness.orderConfirmationReady !== false &&
+    readiness.productReviewsReady !== false;
 
   return canInitializeConcurrently
     ? 'SELECT pg_advisory_xact_lock_shared(7319462027)'
@@ -95,6 +100,7 @@ export interface DatabaseSchema {
   products: Product[];
   orders: Order[];
   offers?: StoreOffer[];
+  reviews?: ProductReview[];
 }
 
 export type StoreDataSection = 'adminUser' | 'settings' | 'categories' | 'products' | 'offers' | 'orders';
@@ -113,6 +119,34 @@ export interface StoreRequestIdentity {
   loginEmail?: string;
   trackingOrderNumber?: string;
   trackingPhone?: string;
+}
+
+
+function mapProductReviewRow(row: any): ProductReview {
+  let images: string[] = [];
+  if (Array.isArray(row.images)) images = row.images.filter((item: unknown): item is string => typeof item === 'string');
+  else if (typeof row.images === 'string') {
+    try {
+      const parsed = JSON.parse(row.images);
+      if (Array.isArray(parsed)) images = parsed.filter((item: unknown): item is string => typeof item === 'string');
+    } catch { images = []; }
+  }
+  const date = (value: unknown) => {
+    const parsed = value instanceof Date ? value : new Date(String(value || ''));
+    return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
+  };
+  return {
+    id: String(row.id),
+    productId: String(row.product_id),
+    customerName: String(row.customer_name || ''),
+    rating: Number(row.rating) || 0,
+    comment: String(row.comment || ''),
+    images,
+    status: row.status as ProductReviewStatus,
+    source: row.source as ProductReviewSource,
+    createdAt: date(row.created_at),
+    updatedAt: date(row.updated_at),
+  };
 }
 
 const ALL_STORE_SECTIONS = new Set<StoreDataSection>([
@@ -805,6 +839,7 @@ function createDefaultDatabase(): DatabaseSchema {
     products: defaultProducts,
     orders: [],
     offers: [],
+    reviews: [],
   };
 }
 
@@ -832,6 +867,7 @@ class StoreDatabase {
   constructor() {
     this.data = this.loadDatabase();
     if (!Array.isArray(this.data.offers)) this.data.offers = [];
+    if (!Array.isArray(this.data.reviews)) this.data.reviews = [];
 
     // In production, the tracked seed file must never define the owner's login.
     // Use deployment secrets as the authoritative initial admin credentials.
@@ -977,10 +1013,11 @@ class StoreDatabase {
       let adminSessionsReady = false;
       let orderCurrencyReady = false;
       let orderConfirmationReady = false;
+      let productReviewsReady = false;
 
       if (schemaReady) {
         const migrationResult = await client.query(
-          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7, 8) ORDER BY version'
+          'SELECT version FROM tolip_schema_migrations WHERE version IN (1, 2, 3, 4, 5, 6, 7, 8, 9) ORDER BY version'
         );
         const installedVersions = new Set(migrationResult.rows.map((row: any) => Number(row.version)));
         migrationsReady = installedVersions.has(1) && installedVersions.has(2);
@@ -1029,6 +1066,20 @@ class StoreDatabase {
         );
         orderConfirmationReady = installedVersions.has(8) && Number(orderConfirmationColumnResult.rows[0]?.present) === 1;
 
+        const productReviewsSecurityResult = await client.query(
+          "SELECT c.relrowsecurity AND c.relforcerowsecurity AS rls_ready, " +
+          "EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'tolip_product_reviews' AND p.policyname = 'tolip_product_reviews_read') AS read_policy_ready, " +
+          "EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'tolip_product_reviews' AND p.policyname = 'tolip_product_reviews_public_insert') AS public_insert_policy_ready, " +
+          "EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname = 'public' AND p.tablename = 'tolip_product_reviews' AND p.policyname = 'tolip_product_reviews_admin_write') AS admin_write_policy_ready " +
+          "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " +
+          "WHERE n.nspname = 'public' AND c.relname = 'tolip_product_reviews' AND c.relkind = 'r'"
+        );
+        const reviewSecurity = productReviewsSecurityResult.rows[0];
+        productReviewsReady = installedVersions.has(9) && Boolean(
+          reviewSecurity?.rls_ready && reviewSecurity?.read_policy_ready &&
+          reviewSecurity?.public_insert_policy_ready && reviewSecurity?.admin_write_policy_ready
+        );
+
         const rlsResult = await client.query(
           "SELECT count(*)::int AS enabled FROM pg_class c " +
           "JOIN pg_namespace n ON n.oid = c.relnamespace " +
@@ -1072,6 +1123,7 @@ class StoreDatabase {
         adminSessionsReady,
         orderCurrencyReady,
         orderConfirmationReady,
+        productReviewsReady,
       }));
 
       if (!schemaReady || !migrationsReady) {
@@ -1155,6 +1207,48 @@ class StoreDatabase {
           "INSERT INTO tolip_schema_migrations (version, name) VALUES (8, 'order-confirmation-timestamp') ON CONFLICT (version) DO NOTHING"
         );
       }
+      if (!productReviewsReady) {
+        await client.query(
+          "CREATE TABLE IF NOT EXISTS tolip_product_reviews (" +
+          "id text PRIMARY KEY, " +
+          "product_id text NOT NULL REFERENCES tolip_products(id) ON DELETE CASCADE, " +
+          "customer_name text NOT NULL CHECK (char_length(customer_name) BETWEEN 1 AND 60), " +
+          "rating smallint NOT NULL CHECK (rating BETWEEN 1 AND 5), " +
+          "comment text NOT NULL DEFAULT '', " +
+          "images jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(images) = 'array' AND jsonb_array_length(images) <= 6), " +
+          "status text NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')), " +
+          "source text NOT NULL CHECK (source IN ('customer', 'admin')), " +
+          "created_at timestamptz NOT NULL DEFAULT NOW(), " +
+          "updated_at timestamptz NOT NULL DEFAULT NOW()" +
+          ")"
+        );
+        await client.query("CREATE INDEX IF NOT EXISTS tolip_product_reviews_product_status_created_idx ON tolip_product_reviews (product_id, status, created_at DESC)");
+        await client.query("GRANT SELECT, INSERT, UPDATE, DELETE ON tolip_product_reviews TO tolip_runtime");
+        await client.query("ALTER TABLE tolip_product_reviews ENABLE ROW LEVEL SECURITY");
+        await client.query("ALTER TABLE tolip_product_reviews FORCE ROW LEVEL SECURITY");
+        await client.query("DROP POLICY IF EXISTS tolip_product_reviews_read ON tolip_product_reviews");
+        await client.query(
+          "CREATE POLICY tolip_product_reviews_read ON tolip_product_reviews FOR SELECT USING (" +
+          "current_setting('app.actor_role', true) IN ('admin', 'bootstrap') OR " +
+          "(status = 'approved' AND EXISTS (SELECT 1 FROM tolip_products p WHERE p.id = tolip_product_reviews.product_id AND p.is_active = true))" +
+          ")"
+        );
+        await client.query("DROP POLICY IF EXISTS tolip_product_reviews_public_insert ON tolip_product_reviews");
+        await client.query(
+          "CREATE POLICY tolip_product_reviews_public_insert ON tolip_product_reviews FOR INSERT WITH CHECK (" +
+          "current_setting('app.actor_role', true) = 'public' AND status = 'pending' AND source = 'customer' AND images = '[]'::jsonb AND " +
+          "EXISTS (SELECT 1 FROM tolip_products p WHERE p.id = tolip_product_reviews.product_id AND p.is_active = true)" +
+          ")"
+        );
+        await client.query("DROP POLICY IF EXISTS tolip_product_reviews_admin_write ON tolip_product_reviews");
+        await client.query(
+          "CREATE POLICY tolip_product_reviews_admin_write ON tolip_product_reviews FOR ALL USING (current_setting('app.actor_role', true) IN ('admin', 'bootstrap')) WITH CHECK (current_setting('app.actor_role', true) IN ('admin', 'bootstrap'))"
+        );
+        await client.query(
+          "INSERT INTO tolip_schema_migrations (version, name) VALUES (9, 'product-reviews-with-multiple-images') ON CONFLICT (version) DO NOTHING"
+        );
+      }
+
       this.baseData = await loadRelationalStore(client, this.baseData, ALL_STORE_SECTIONS);
 
       // Persist only an actual repair made by ensurePerfumesCategory(). Do not
@@ -1833,6 +1927,91 @@ class StoreDatabase {
       ...product,
       categoryName: cat?.name || 'عام',
     };
+  }
+
+  public async getProductReviews(productId: string): Promise<ProductReview[]> {
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      const result = await context.client.query(
+        "SELECT id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at FROM tolip_product_reviews WHERE product_id = $1 AND status = 'approved' ORDER BY created_at DESC, id DESC",
+        [productId]
+      );
+      return result.rows.map(mapProductReviewRow);
+    }
+    return (this.data.reviews || [])
+      .filter((review) => review.productId === productId && review.status === 'approved')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  public async getAdminProductReviews(): Promise<ProductReview[]> {
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      const result = await context.client.query(
+        'SELECT r.id, r.product_id, r.customer_name, r.rating, r.comment, r.images, r.status, r.source, r.created_at, r.updated_at FROM tolip_product_reviews r ORDER BY r.created_at DESC, r.id DESC'
+      );
+      return result.rows.map(mapProductReviewRow);
+    }
+    return [...(this.data.reviews || [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  public async createProductReview(input: Omit<ProductReview, 'id' | 'createdAt' | 'updatedAt'>): Promise<ProductReview> {
+    const id = `review-${crypto.randomUUID()}`;
+    const now = new Date().toISOString();
+    const review: ProductReview = { ...input, id, createdAt: now, updatedAt: now };
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      const insertValues = [id, review.productId, review.customerName, review.rating, review.comment, JSON.stringify(review.images), review.status, review.source, now, now];
+      if (review.source === 'customer') {
+        // Pending guest submissions are intentionally hidden by the public SELECT policy,
+        // so do not request INSERT ... RETURNING for this role.
+        await context.client.query(
+          'INSERT INTO tolip_product_reviews (id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10)',
+          insertValues
+        );
+        return review;
+      }
+      const result = await context.client.query(
+        'INSERT INTO tolip_product_reviews (id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10) RETURNING id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at',
+        insertValues
+      );
+      return mapProductReviewRow(result.rows[0]);
+    }
+    if (!Array.isArray(this.data.reviews)) this.data.reviews = [];
+    this.data.reviews.unshift(review);
+    this.saveDirect(context?.data || this.data);
+    return review;
+  }
+
+  public async setProductReviewStatus(id: string, status: ProductReviewStatus): Promise<ProductReview | null> {
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      const result = await context.client.query(
+        'UPDATE tolip_product_reviews SET status = $2, updated_at = NOW() WHERE id = $1 RETURNING id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at',
+        [id, status]
+      );
+      return result.rows[0] ? mapProductReviewRow(result.rows[0]) : null;
+    }
+    const reviews = this.data.reviews || [];
+    const review = reviews.find((item) => item.id === id);
+    if (!review) return null;
+    review.status = status;
+    review.updatedAt = new Date().toISOString();
+    this.saveDirect(context?.data || this.data);
+    return review;
+  }
+
+  public async deleteProductReview(id: string): Promise<boolean> {
+    const context = this.requestStorage.getStore();
+    if (context?.client) {
+      const result = await context.client.query('DELETE FROM tolip_product_reviews WHERE id = $1 RETURNING id', [id]);
+      return result.rows.length > 0;
+    }
+    const reviews = this.data.reviews || [];
+    const index = reviews.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    reviews.splice(index, 1);
+    this.saveDirect(context?.data || this.data);
+    return true;
   }
 
   public createProduct(input: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Product {

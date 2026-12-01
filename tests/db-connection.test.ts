@@ -48,6 +48,7 @@ test('incomplete database readiness always requires the exclusive initialization
     { ...base, rowLevelSecurityReady: false },
     { ...base, perfumeCategoryReady: false },
     { ...base, orderConfirmationReady: false },
+    { ...base, productReviewsReady: false },
   ];
 
   for (const readiness of checks) {
