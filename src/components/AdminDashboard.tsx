@@ -67,6 +67,40 @@ const getOrderCurrencyLabel = (currency?: OrderCurrency) =>
     : currency === 'sar' ? 'الريال السعودي'
       : 'الريال اليمني الشمالي القديم';
 
+type EditablePriceField =
+  | 'priceSar'
+  | 'priceYerSouth'
+  | 'priceYerNorth'
+  | 'originalPriceSar'
+  | 'originalPriceYerSouth'
+  | 'originalPriceYerNorth';
+
+const getPriceDraftKey = (variant: Pick<ProductVariant, 'id'>, index: number, field: EditablePriceField) =>
+  `${variant.id || index}:${field}`;
+
+const normalizePriceDraft = (value: string) => value
+  .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+  .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+  .replace(/٫/g, '.')
+  .replace(/٬/g, '');
+
+const sanitizePriceDraft = (value: string) => {
+  const normalized = normalizePriceDraft(value).replace(/[^0-9.]/g, '');
+  const decimalIndex = normalized.indexOf('.');
+  if (decimalIndex === -1) return normalized;
+  return `${normalized.slice(0, decimalIndex + 1)}${normalized.slice(decimalIndex + 1).replace(/\\./g, '')}`;
+};
+
+const parsePriceDraft = (value: string): number | null => {
+  const normalized = normalizePriceDraft(value).trim();
+  if (!normalized) return null;
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    throw new Error('يرجى إدخال قيمة سعر صحيحة وغير سالبة.');
+  }
+  return parsed;
+};
+
 const emptyPageMetadata: PageMetadata = {
   page: 1,
   pageSize: 12,
@@ -117,6 +151,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Modals inside Admin
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
+  // Keep price values as text while typing so browsers do not normalize the
+  // first digit or move the caret in controlled number inputs.
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [editingCategory, setEditingCategory] = useState<Partial<Category> | null>(null);
   const [savingProduct, setSavingProduct] = useState(false);
   const productSaveInFlight = useRef(false);
@@ -161,6 +198,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const navigateToTab = (tab: AdminTab) => {
     setEditingProduct(null);
+    setPriceDrafts({});
     setEditingCategory(null);
     setActiveTab(tab);
   };
@@ -425,6 +463,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     productSaveInFlight.current = true;
     setSavingProduct(true);
     try {
+      const productPayload: Partial<Product> = {
+        ...editingProduct,
+        variants: (editingProduct.variants || []).map((variant, variantIndex) => {
+          const readPrice = (field: EditablePriceField, currentValue?: number | null) => {
+            const key = getPriceDraftKey(variant, variantIndex, field);
+            return Object.prototype.hasOwnProperty.call(priceDrafts, key)
+              ? parsePriceDraft(priceDrafts[key])
+              : currentValue ?? null;
+          };
+
+          return {
+            ...variant,
+            priceSar: readPrice('priceSar', variant.priceSar),
+            priceYerSouth: readPrice('priceYerSouth', variant.priceYerSouth),
+            priceYerNorth: readPrice('priceYerNorth', variant.priceYerNorth),
+            originalPriceSar: readPrice('originalPriceSar', variant.originalPriceSar),
+            originalPriceYerSouth: readPrice('originalPriceYerSouth', variant.originalPriceYerSouth),
+            originalPriceYerNorth: readPrice('originalPriceYerNorth', variant.originalPriceYerNorth),
+          };
+        }),
+      };
       const isNew = !editingProduct.id;
       const url = isNew ? '/api/products' : `/api/products/${editingProduct.id}`;
       const method = isNew ? 'POST' : 'PUT';
@@ -432,7 +491,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const res = await fetch(url, {
         method,
         headers: authHeaders(),
-        body: JSON.stringify(editingProduct),
+        body: JSON.stringify(productPayload),
       });
 
       if (!res.ok) {
@@ -442,6 +501,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       showToast(isNew ? 'تمت إضافة المنتج بنجاح!' : 'تم تحديث بيانات المنتج بنجاح!');
       setEditingProduct(null);
+      setPriceDrafts({});
       void Promise.all([loadAdminData(), onStoreUpdated()]).catch((error) => {
         console.error('Product saved, but a background refresh failed:', error);
       });
@@ -1126,6 +1186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="flex flex-wrap gap-3">
                     <button
                       onClick={() => {
+                        setPriceDrafts({});
                         setEditingProduct({
                           name: '',
                           slug: '',
@@ -1321,7 +1382,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                             {/* Edit Button */}
                             <button
-                              onClick={() => setEditingProduct({ ...prod })}
+                              onClick={() => {
+                                setPriceDrafts({});
+                                setEditingProduct({ ...prod });
+                              }}
                               className="p-1.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F2EDE6] text-[#1F2421] border border-[#D9D2C9]"
                               title="تعديل المنتج"
                             >
@@ -1932,7 +1996,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {editingProduct.id ? 'تعديل المنتج' : 'إضافة منتج جديد'}
                 </h3>
                 <button
-                  onClick={() => setEditingProduct(null)}
+                  onClick={() => {
+                    setPriceDrafts({});
+                    setEditingProduct(null);
+                  }}
                   className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#252C28] text-gray-500 dark:text-gray-400"
                 >
                   <X className="w-5 h-5" />
@@ -2056,8 +2123,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div className="space-y-2">
                     {(editingProduct.variants || []).map((v, vIdx) => (
-                      <div key={v.id || vIdx} className="grid grid-cols-2 items-center gap-2 rounded-xl border border-[#EAE3DC] bg-white p-2 dark:border-[#2D3830] dark:bg-[#1A1F1C] sm:grid-cols-12">
-                        <div className="col-span-2 min-w-0 sm:col-span-3">
+                      <div key={v.id || vIdx} className="grid grid-cols-2 items-start gap-2 rounded-xl border border-[#EAE3DC] bg-white p-2 dark:border-[#2D3830] dark:bg-[#1A1F1C] sm:grid-cols-3 lg:grid-cols-4">
+                        <div className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-4">
                           <input
                             type="text"
                             value={v.name}
@@ -2073,57 +2140,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <div className="col-span-1 min-w-0 sm:col-span-1">
                           <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال سعودي</label>
                           <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={v.priceSar === null || v.priceSar === undefined ? '' : v.priceSar}
-                            onChange={(e) => {
-                              const newV = [...(editingProduct.variants || [])];
-                              const val = e.target.value === '' ? null : Number(e.target.value);
-                              newV[vIdx] = { ...newV[vIdx], priceSar: val };
-                              setEditingProduct({ ...editingProduct, variants: newV });
-                            }}
+                            type="text"
+                            inputMode="decimal"
+                            autoComplete="off"
+                            spellCheck={false}
+                            value={priceDrafts[getPriceDraftKey(v, vIdx, 'priceSar')] ?? (v.priceSar === null || v.priceSar === undefined ? '' : String(v.priceSar))}
+                            onChange={(e) => setPriceDrafts((current) => ({
+                              ...current,
+                              [getPriceDraftKey(v, vIdx, 'priceSar')]: sanitizePriceDraft(e.target.value),
+                            }))}
                             placeholder="0"
                             aria-label="السعر بالريال السعودي"
-                            className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
+                            className="w-full min-w-0 px-2 py-2 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-sm tabular-nums text-left text-[#1F2421] dark:text-white focus:border-[#C74169] focus:outline-none focus:ring-2 focus:ring-[#C74169]/15"
                             dir="ltr"
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
                           <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال يمني جنوبي</label>
                           <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={v.priceYerSouth === null || v.priceYerSouth === undefined ? '' : v.priceYerSouth}
-                            onChange={(e) => {
-                              const newV = [...(editingProduct.variants || [])];
-                              const val = e.target.value === '' ? null : Number(e.target.value);
-                              newV[vIdx] = { ...newV[vIdx], priceYerSouth: val };
-                              setEditingProduct({ ...editingProduct, variants: newV });
-                            }}
+                            type="text"
+                            inputMode="decimal"
+                            autoComplete="off"
+                            spellCheck={false}
+                            value={priceDrafts[getPriceDraftKey(v, vIdx, 'priceYerSouth')] ?? (v.priceYerSouth === null || v.priceYerSouth === undefined ? '' : String(v.priceYerSouth))}
+                            onChange={(e) => setPriceDrafts((current) => ({
+                              ...current,
+                              [getPriceDraftKey(v, vIdx, 'priceYerSouth')]: sanitizePriceDraft(e.target.value),
+                            }))}
                             placeholder="0"
                             aria-label="السعر بالريال اليمني الجنوبي"
-                            className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
+                            className="w-full min-w-0 px-2 py-2 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-sm tabular-nums text-left text-[#1F2421] dark:text-white focus:border-[#C74169] focus:outline-none focus:ring-2 focus:ring-[#C74169]/15"
                             dir="ltr"
                           />
                         </div>
                         <div className="col-span-1 min-w-0 sm:col-span-1">
                           <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">ريال يمني شمالي</label>
                           <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={v.priceYerNorth === null || v.priceYerNorth === undefined ? '' : v.priceYerNorth}
-                            onChange={(e) => {
-                              const newV = [...(editingProduct.variants || [])];
-                              const val = e.target.value === '' ? null : Number(e.target.value);
-                              newV[vIdx] = { ...newV[vIdx], priceYerNorth: val };
-                              setEditingProduct({ ...editingProduct, variants: newV });
-                            }}
+                            type="text"
+                            inputMode="decimal"
+                            autoComplete="off"
+                            spellCheck={false}
+                            value={priceDrafts[getPriceDraftKey(v, vIdx, 'priceYerNorth')] ?? (v.priceYerNorth === null || v.priceYerNorth === undefined ? '' : String(v.priceYerNorth))}
+                            onChange={(e) => setPriceDrafts((current) => ({
+                              ...current,
+                              [getPriceDraftKey(v, vIdx, 'priceYerNorth')]: sanitizePriceDraft(e.target.value),
+                            }))}
                             placeholder="0"
                             aria-label="السعر بالريال اليمني الشمالي"
-                            className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
+                            className="w-full min-w-0 px-2 py-2 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-sm tabular-nums text-left text-[#1F2421] dark:text-white focus:border-[#C74169] focus:outline-none focus:ring-2 focus:ring-[#C74169]/15"
                             dir="ltr"
                           />
                         </div>
@@ -2135,19 +2199,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <div key={field} className="col-span-1 min-w-0 sm:col-span-1">
                             <label className="mb-1 block text-[10px] font-semibold leading-tight text-[#555C57] dark:text-[#BAC0BB]">{label}</label>
                             <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={v[field] === null || v[field] === undefined ? '' : v[field]}
-                              onChange={(e) => {
-                                const newV = [...(editingProduct.variants || [])];
-                                const val = e.target.value === '' ? null : Number(e.target.value);
-                                newV[vIdx] = { ...newV[vIdx], [field]: val };
-                                setEditingProduct({ ...editingProduct, variants: newV });
-                              }}
+                              type="text"
+                              inputMode="decimal"
+                              autoComplete="off"
+                              spellCheck={false}
+                              value={priceDrafts[getPriceDraftKey(v, vIdx, field)] ?? (v[field] === null || v[field] === undefined ? '' : String(v[field]))}
+                              onChange={(e) => setPriceDrafts((current) => ({
+                                ...current,
+                                [getPriceDraftKey(v, vIdx, field)]: sanitizePriceDraft(e.target.value),
+                              }))}
                               placeholder="0"
                               aria-label={label}
-                              className="w-full px-2 py-1.5 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-xs tabular-nums text-left text-[#1F2421] dark:text-white"
+                              className="w-full min-w-0 px-2 py-2 rounded-lg border border-[#D9D2C9] dark:border-[#2D3830] bg-white dark:bg-[#121513] text-sm tabular-nums text-left text-[#1F2421] dark:text-white focus:border-[#C74169] focus:outline-none focus:ring-2 focus:ring-[#C74169]/15"
                               dir="ltr"
                             />
                           </div>
@@ -2232,7 +2295,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="pt-2 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setEditingProduct(null)}
+                    onClick={() => {
+                      setPriceDrafts({});
+                      setEditingProduct(null);
+                    }}
                     className="px-4 py-2 rounded-xl border border-[#D9D2C9] dark:border-[#2D3830] text-xs font-semibold hover:bg-gray-50 dark:hover:bg-[#252C28]"
                   >
                     إلغاء
