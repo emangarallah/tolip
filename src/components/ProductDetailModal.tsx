@@ -5,6 +5,9 @@ import { Language, translations } from '../utils/i18n.ts';
 import { getRegionalPrices } from '../utils/regional-prices.ts';
 import ProductReviews from './ProductReviews.tsx';
 
+const formatPrice = (value: number) =>
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+
 interface ProductDetailModalProps {
   product: Product | null;
   similarProducts: Product[];
@@ -166,16 +169,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       <div className="flex items-baseline flex-wrap gap-x-2">
                         {originalValue != null && (
                           <span className="text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
-                            {(originalValue * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                            {formatPrice(originalValue * quantity)}
                           </span>
                         )}
                         <span className={`text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
-                          {(value * quantity).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
+                          {formatPrice(value * quantity)}
                         </span>
                       </div>
                       {quantity > 1 && (
                         <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A]">
-                          {value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} × {quantity}
+                          {formatPrice(value)} × {quantity}
                         </span>
                       )}
                     </div>
@@ -220,9 +223,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                 <span>{label}</span>
                                 <span className="flex items-center gap-1">
                                   {originalValue != null && (
-                                    <span className="line-through opacity-70">{originalValue.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}</span>
+                                    <span className="line-through opacity-70">{formatPrice(originalValue)}</span>
                                   )}
-                                  <span>{value.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}</span>
+                                  <span>{formatPrice(value)}</span>
                                 </span>
                               </span>
                             )) : t.determinedAfterAgreement}
@@ -336,7 +339,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </h4>
                   <span className="text-[11px] text-[#616662] dark:text-[#A8B0AA] tabular-nums">
                     {sim.variants[0]?.price !== null && sim.variants[0]?.price !== undefined
-                      ? `${sim.variants[0].price.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currencyShort}`
+                      ? `${formatPrice(sim.variants[0].price)} ${t.currencyShort}`
                       : t.contactForPrice}
                   </span>
                 </div>
