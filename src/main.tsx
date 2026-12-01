@@ -9,6 +9,16 @@ createRoot(document.getElementById('root')!).render(
   </MotionConfig>
 );
 
+// Recover once when an already-open tab requests a chunk from an older deployment.
+// Vite emits this event when a lazy-loaded module URL no longer exists.
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+  const recoveryKey = 'tolip:chunk-reload';
+  if (sessionStorage.getItem(recoveryKey) === '1') return;
+  sessionStorage.setItem(recoveryKey, '1');
+  window.location.reload();
+});
+
 // Register the PWA worker and actively check for fresh production assets.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', async () => {
