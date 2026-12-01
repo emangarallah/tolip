@@ -90,17 +90,31 @@ self.addEventListener('fetch', (event) => {
 
     event.respondWith((async () => {
       const cache = await cachePromise;
-      const cached = await cache.match(request);
-      if (cached) return cached;
 
-      try {
-        return await updatePromise;
-      } catch {
-        return new Response(url.pathname === '/api/settings' ? '{}' : '[]', {
-          status: 503,
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        });
+      // Products use network-first so an online catalog always reflects
+      // admin changes (especially deletions). Keep the last good response
+      // only as an offline fallback.
+      if (url.pathname === '/api/products') {
+        try {
+          return await updatePromise;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+        }
+      } else {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+          return await updatePromise;
+        } catch {
+          // Use the standard offline response below.
+        }
       }
+
+      return new Response(url.pathname === '/api/settings' ? '{}' : '[]', {
+        status: 503,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
     })());
     return;
   }
