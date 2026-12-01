@@ -28,10 +28,12 @@ if (!address || typeof address === 'string') throw new Error('Could not resolve 
 const baseUrl = `http://127.0.0.1:${address.port}`;
 
 const admin = db.getAdminInfo();
+const adminSession = await db.createAdminSession();
 const adminToken = generateToken({
   email: admin.email,
   id: admin.id,
   sessionVersion: db.getAdminSessionVersion(),
+  sessionId: adminSession.sessionId,
   role: 'admin',
 });
 const testProductId = 'prod-whitening-cream';
@@ -91,7 +93,9 @@ test('local API absorbs concurrent storefront reads and isolated test orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          currency: 'yer_north',
           customerDetails: {
+            countryCode: 'YE',
             fullName: `Load Test Customer ${index + 1}`,
             phone: `77010010${String(index).padStart(2, '0')}`,
             city: 'صنعاء',

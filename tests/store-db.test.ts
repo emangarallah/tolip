@@ -12,7 +12,7 @@ mkdirSync(join(tempRoot, 'data'), { recursive: true });
 runtimeProcess.chdir(tempRoot);
 
 // Import after changing cwd so the store's JSON file is isolated from the repository.
-const { db } = await import('../src/server/db.ts');
+const { db, generateToken, verifyToken } = await import('../src/server/db.ts');
 
 after(() => {
   runtimeProcess.chdir(originalCwd);
@@ -167,20 +167,33 @@ test('optimized product, offer and order creators retain the local JSON fallback
   db.deleteProduct(product.id);
 });
 
-test('admin password is scrypt-verified and login session rotation invalidates prior sessions', () => {
-  const previousSession = db.getAdminSessionVersion();
-  const email = 'owner-test@example.com';
+test('admin password is scrypt-verified and credential updates invalidate prior sessions', async () => {
+  const previousSessionVersion = db.getAdminSessionVersion();
+  const admin = db.getAdminInfo();
+  const previousSession = await db.createAdminSession();
+  const previousCandidate = verifyToken(generateToken({
+    email: admin.email,
+    id: admin.id,
+    sessionVersion: previousSessionVersion,
+    sessionId: previousSession.sessionId,
+    role: 'admin',
+  }));
+  assert.ok(previousCandidate);
+
+  const beforeUpdate = await db.beginRequest(true, undefined, { adminCandidate: previousCandidate });
+  assert.equal(beforeUpdate.adminSessionValid, true);
+  await db.endRequest(beforeUpdate);
+
   const password = 'T0lip-test-strong-password-2026!';
-  db.updateAdminCredentials(email, password);
+  db.updateAdminCredentials(admin.email, password);
 
-  assert.equal(db.verifyAdminCredentials(email, password), true);
-  assert.equal(db.verifyAdminCredentials(email, 'incorrect-password'), false);
-  const credentialSession = db.getAdminSessionVersion();
-  assert.notEqual(credentialSession, previousSession);
+  assert.equal(db.verifyAdminCredentials(admin.email, password), true);
+  assert.equal(db.verifyAdminCredentials(admin.email, 'incorrect-password'), false);
+  assert.notEqual(db.getAdminSessionVersion(), previousSessionVersion);
 
-  const nextSession = db.rotateAdminSession();
-  assert.notEqual(nextSession, credentialSession);
-  assert.equal(db.getAdminSessionVersion(), nextSession);
+  const afterUpdate = await db.beginRequest(true, undefined, { adminCandidate: previousCandidate });
+  assert.equal(afterUpdate.adminSessionValid, false);
+  await db.endRequest(afterUpdate);
 });
 
 test('order creation stores the final WhatsApp message and status', () => {
