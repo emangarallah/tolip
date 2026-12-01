@@ -1,5 +1,4 @@
 import { Router, type Request, type Response } from 'express';
-import crypto from 'crypto';
 import { db } from '../db.ts';
 import { requireAdmin } from '../middleware/admin-auth.ts';
 import { isSafeAssetReference } from '../validation/product.ts';
