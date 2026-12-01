@@ -28,10 +28,12 @@ if (!address || typeof address === 'string') throw new Error('Could not resolve 
 const baseUrl = `http://127.0.0.1:${address.port}`;
 
 const admin = db.getAdminInfo();
+const adminSession = await db.createAdminSession();
 const adminToken = generateToken({
   email: admin.email,
   id: admin.id,
   sessionVersion: db.getAdminSessionVersion(),
+  sessionId: adminSession.sessionId,
   role: 'admin',
 });
 const testProductId = 'prod-whitening-cream';
