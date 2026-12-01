@@ -93,6 +93,7 @@ test('local API absorbs concurrent storefront reads and isolated test orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          currency: 'yer_north',
           customerDetails: {
             fullName: `Load Test Customer ${index + 1}`,
             phone: `77010010${String(index).padStart(2, '0')}`,
