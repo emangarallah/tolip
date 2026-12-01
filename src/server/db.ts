@@ -1960,9 +1960,19 @@ class StoreDatabase {
     const review: ProductReview = { ...input, id, createdAt: now, updatedAt: now };
     const context = this.requestStorage.getStore();
     if (context?.client) {
+      const insertValues = [id, review.productId, review.customerName, review.rating, review.comment, JSON.stringify(review.images), review.status, review.source, now, now];
+      if (review.source === 'customer') {
+        // Pending guest submissions are intentionally hidden by the public SELECT policy,
+        // so do not request INSERT ... RETURNING for this role.
+        await context.client.query(
+          'INSERT INTO tolip_product_reviews (id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10)',
+          insertValues
+        );
+        return review;
+      }
       const result = await context.client.query(
         'INSERT INTO tolip_product_reviews (id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10) RETURNING id, product_id, customer_name, rating, comment, images, status, source, created_at, updated_at',
-        [id, review.productId, review.customerName, review.rating, review.comment, JSON.stringify(review.images), review.status, review.source, now, now]
+        insertValues
       );
       return mapProductReviewRow(result.rows[0]);
     }
