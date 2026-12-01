@@ -254,9 +254,9 @@ export default function App() {
     const [settingsResult, categoriesResult, productsResult, featuredResult, bestSellerResult] = await Promise.allSettled([
       requestJson<StoreSettings>('/api/settings', { headers: storefrontHeaders }),
       requestJson<Category[]>('/api/categories', { cache: 'no-store', headers: storefrontHeaders }),
-      requestJson<StoreProductPage>('/api/products?page=1&pageSize=20', { headers: storefrontHeaders }),
-      requestJson<StoreProductPage>('/api/products?isFeatured=true&page=1&pageSize=4', { headers: storefrontHeaders }),
-      requestJson<StoreProductPage>('/api/products?isBestSeller=true&page=1&pageSize=4', { headers: storefrontHeaders }),
+      requestJson<StoreProductPage>('/api/products?page=1&pageSize=20', { cache: 'no-store', headers: storefrontHeaders }),
+      requestJson<StoreProductPage>('/api/products?isFeatured=true&page=1&pageSize=4', { cache: 'no-store', headers: storefrontHeaders }),
+      requestJson<StoreProductPage>('/api/products?isBestSeller=true&page=1&pageSize=4', { cache: 'no-store', headers: storefrontHeaders }),
     ]);
 
     if (settingsResult.status === 'fulfilled') {
@@ -342,6 +342,7 @@ export default function App() {
 
       try {
         const response = await fetch(`/api/products?${params.toString()}`, {
+          cache: 'no-store',
           signal: controller.signal,
           headers: { 'X-Tolip-Storefront': '1' },
         });
