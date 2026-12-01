@@ -117,7 +117,10 @@ router.get('/api/products', async (req: Request, res: Response) => {
       includeInactive: requestsInactive && Boolean(getAdminPayload(req)),
       sortBy: sortBy as 'price-asc' | 'price-desc' | 'newest' | 'name',
     };
-    const cacheControl = requestsInactive
+    // Storefront catalog reads must reflect admin changes immediately.
+    // Do not serve a previously cached product list after a successful deletion.
+    const isStorefrontRequest = req.headers['x-tolip-storefront'] === '1';
+    const cacheControl = requestsInactive || isStorefrontRequest
       ? 'no-store'
       : 'public, max-age=0, s-maxage=10, stale-while-revalidate=20';
 
@@ -141,6 +144,7 @@ router.get('/api/products', async (req: Request, res: Response) => {
   }
 });
 router.get('/api/products/:id', (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const product = db.getProductById(req.params.id);
     if (!product || (!product.isActive && !getAdminPayload(req))) {
