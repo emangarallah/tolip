@@ -33,6 +33,7 @@ import {
 import { AdminOffers } from './AdminOffers.tsx';
 import { AdminReports } from './AdminReports.tsx';
 import { AdminReviews } from './AdminReviews.tsx';
+import { AdminTabSkeleton } from './AdminTabSkeleton.tsx';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.tsx';
 import type {
   Product,
@@ -1109,6 +1110,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {/* Main Content Area */}
             <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: "easeOut" }} className="admin-main-content min-h-0 min-w-0 w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto p-3 bg-[#FCFCFA] text-[#1F2421] dark:bg-[#161917] dark:text-white sm:p-6">
+              {(
+                (activeTab === 'overview' && loading) ||
+                (activeTab === 'categories' && loading) ||
+                (activeTab === 'products' && productsLoading) ||
+                (activeTab === 'orders' && ordersLoading) ||
+                (activeTab === 'settings' && !settings)
+              ) ? <AdminTabSkeleton variant={activeTab} /> : (
+                <>
               {/* -------------------------------------------------------------
                   TAB 1: OVERVIEW & STATS
               ------------------------------------------------------------- */}
@@ -1989,6 +1998,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </button>
                   </form>
                 </div>
+              )}
+                </>
               )}
             </motion.div>
           </div>
