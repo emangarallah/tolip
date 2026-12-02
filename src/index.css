@@ -2148,3 +2148,9 @@ html.dark .product-detail-loading {
   }
 }
 
+
+
+/* Product detail title: use a lighter, cleaner weight. */
+.product-detail-title {
+  font-weight: 500 !important;
+}
