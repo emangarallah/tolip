@@ -190,7 +190,7 @@ router.get('/api/products/seo/categories/:slug', async (req: Request, res: Respo
   }
 });
 
-router.get('/api/products/seo/sitemap', (_req: Request, res: Response) => {
+router.get('/api/seo-sitemap', (_req: Request, res: Response) => {
   try {
     const products = db.getProducts();
     const categories = db.getCategories();
