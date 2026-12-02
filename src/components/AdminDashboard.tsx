@@ -186,6 +186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newEmail, setNewEmail] = useState('');
   const [newPass, setNewPass] = useState('');
   const [securityMsg, setSecurityMsg] = useState('');
+  const [isChangingCredentials, setIsChangingCredentials] = useState(false);
 
   useEffect(() => {
     setDeliveryFeeDraft(viewingOrder?.deliveryFee === null || viewingOrder?.deliveryFee === undefined
@@ -750,6 +751,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setSecurityMsg('كلمة المرور الجديدة يجب ألا تقل عن 12 حرفًا.');
       return;
     }
+    setIsChangingCredentials(true);
     try {
       const res = await fetch('/api/admin/change-password', {
         method: 'POST',
@@ -774,6 +776,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     } catch (err: any) {
       setSecurityMsg(err.message);
+    } finally {
+      setIsChangingCredentials(false);
     }
   };
 
@@ -1115,7 +1119,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 (activeTab === 'categories' && loading) ||
                 (activeTab === 'products' && productsLoading) ||
                 (activeTab === 'orders' && ordersLoading) ||
-                (activeTab === 'settings' && !settings)
+                (activeTab === 'settings' && !settings) ||
+                (activeTab === 'security' && isChangingCredentials)
               ) ? <AdminTabSkeleton variant={activeTab} /> : (
                 <>
               {/* -------------------------------------------------------------
