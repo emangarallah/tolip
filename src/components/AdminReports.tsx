@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminTabSkeleton } from './AdminTabSkeleton.tsx';
 import { BarChart3, Download, FileSpreadsheet, FileText, RefreshCw, TrendingUp } from 'lucide-react';
 
 type ReportPeriod = 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -403,9 +404,9 @@ export const AdminReports: React.FC<{ token: string }> = ({ token }) => {
       </div>
 
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">{error}</div>}
-      {loading && !report && <div className="rounded-2xl border border-[#EBE4DC] bg-white p-8 text-center text-sm text-[#717772] dark:border-[#2D332F] dark:bg-[#1E2320]">جاري تحميل تقرير المبيعات...</div>}
+      {loading && <AdminTabSkeleton variant="reports" />}
 
-      {report && (
+      {!loading && report && (
         <>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
             <div className="rounded-2xl border border-[#EFE9E2] bg-white p-4 dark:border-[#2D332F] dark:bg-[#1E2320]">
