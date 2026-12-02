@@ -3,11 +3,45 @@ import App from './App.tsx';
 import { MotionConfig } from 'motion/react';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const toEnglishDigits = (value: string) =>
+  value.replace(/[٠-٩۰-۹]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660);
+  });
+
+const normalizeRenderedNumbers = (root: HTMLElement) => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode as Text);
+
+  for (const node of textNodes) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest('input, textarea, script, style, code, pre, [contenteditable="true"]')) continue;
+    const normalized = toEnglishDigits(node.nodeValue ?? '');
+    if (normalized !== node.nodeValue) node.nodeValue = normalized;
+  }
+
+  root.querySelectorAll<HTMLElement>('[placeholder], [title], [aria-label]').forEach((element) => {
+    for (const attribute of ['placeholder', 'title', 'aria-label']) {
+      const value = element.getAttribute(attribute);
+      if (value) {
+        const normalized = toEnglishDigits(value);
+        if (normalized !== value) element.setAttribute(attribute, normalized);
+      }
+    }
+  });
+};
+
+const appRoot = document.getElementById('root')!;
+createRoot(appRoot).render(
   <MotionConfig reducedMotion="user">
     <App />
   </MotionConfig>
 );
+
+normalizeRenderedNumbers(appRoot);
+const numberObserver = new MutationObserver(() => normalizeRenderedNumbers(appRoot));
+numberObserver.observe(appRoot, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
 
 // Recover once when an already-open tab requests a chunk from an older deployment.
 // Vite emits this event when a lazy-loaded module URL no longer exists.
