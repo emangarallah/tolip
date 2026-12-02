@@ -358,7 +358,7 @@ export default function App() {
 
   // Keep page titles and share metadata aligned with the selected product or category.
   useEffect(() => {
-    const category = activeTab === 'products'
+    const category = activeTab === 'products' && window.location.pathname.startsWith('/categories/')
       ? categories.find((item) => item.id === selectedCategoryId)
       : undefined;
     const origin = window.location.origin;
@@ -428,6 +428,20 @@ export default function App() {
           sku: selectedProduct.slug || selectedProduct.id,
           category: selectedProduct.categoryName,
           brand: { '@type': 'Brand', name: 'Tulip' },
+          offers: selectedProduct.variants.flatMap((variant) => [
+            { price: variant.priceYerNorth, currency: 'YER', country: 'Yemen', regionLabel: 'اليمن' },
+            { price: variant.priceYerSouth, currency: 'YER', country: 'Yemen', regionLabel: 'اليمن' },
+            { price: variant.priceSar, currency: 'SAR', country: 'Saudi Arabia', regionLabel: 'السعودية' },
+          ].filter((entry) => typeof entry.price === 'number' && Number.isFinite(entry.price) && entry.price >= 0)
+            .map((entry) => ({
+              '@type': 'Offer',
+              name: `${variant.name} - ${entry.regionLabel}`,
+              price: Number(entry.price),
+              priceCurrency: entry.currency,
+              availability: variant.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+              url,
+              eligibleRegion: { '@type': 'Country', name: entry.country },
+            }))),
         });
       } else if (category) {
         schemaScript.textContent = JSON.stringify({
