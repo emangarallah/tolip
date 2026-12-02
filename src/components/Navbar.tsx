@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const themeLabel = theme === 'dark' ? t.themeLight : t.themeDark;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#F0EBE6] bg-[#FCFCFA]/95 backdrop-blur-xl transition-colors duration-200 dark:border-[#222724] dark:bg-[#121513]/95">
+    <header className="tolip-store-navbar sticky top-0 z-40 w-full border-b border-[#F0EBE6] bg-[#FCFCFA]/95 backdrop-blur-xl transition-colors duration-200 dark:border-[#222724] dark:bg-[#121513]/95">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-2 sm:h-20 sm:gap-4 lg:gap-8">
           {/* Brand: compact mark on phones, full wordmark on larger screens */}
@@ -75,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop navigation */}
-          <nav className="hidden items-center gap-6 text-sm font-medium text-[#4A4E4B] dark:text-[#A8B0AA] md:flex lg:gap-7">
+          <nav className="tolip-navbar-links hidden items-center gap-6 text-sm font-medium text-[#4A4E4B] dark:text-[#A8B0AA] md:flex lg:gap-7">
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Desktop controls */}
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <div className="tolip-navbar-desktop-actions hidden shrink-0 items-center gap-2 md:flex">
             <button
               onClick={onToggleTheme}
               aria-label={themeLabel}
@@ -161,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Phone controls: theme is always visible, whatever page is open */}
-          <div className="flex shrink-0 items-center gap-1 md:hidden">
+          <div className="tolip-navbar-mobile-actions flex shrink-0 items-center gap-1 md:hidden">
             <button
               onClick={onToggleTheme}
               aria-label={themeLabel}
@@ -209,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           exit={{ opacity: 0, y: -8, height: 0 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           id="tolip-mobile-navigation"
-          className="animate-in slide-in-from-top-2 space-y-2 border-t border-[#F0EBE6] bg-[#FCFCFA] px-3 pb-5 pt-3 text-[#1F2421] shadow-xl dark:border-[#222724] dark:bg-[#141715] dark:text-[#F1F4F2] sm:px-5 md:hidden"
+          className="tolip-navbar-menu animate-in slide-in-from-top-2 space-y-2 border-t border-[#F0EBE6] bg-[#FCFCFA] px-3 pb-5 pt-3 text-[#1F2421] shadow-xl dark:border-[#222724] dark:bg-[#141715] dark:text-[#F1F4F2] sm:px-5 md:hidden"
         >
           {navItems.map((item) => (
             <motion.button

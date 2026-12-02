@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.99, transition: { duration: 0.16, ease: 'easeOut' } }}
       transition={{ duration: 0.32, ease: 'easeOut' }}
-      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
+      className="tolip-product-card group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
     >
       {/* Product image and floating controls */}
       <div
@@ -149,7 +149,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   )}
 
                   {regionalPrices.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-1 sm:gap-2">
+                    <div className="tolip-product-price-grid grid grid-cols-3 gap-1 sm:gap-2">
                       {regionalPrices.map(({ label, value, originalValue }) => (
                         <div
                           key={label}
