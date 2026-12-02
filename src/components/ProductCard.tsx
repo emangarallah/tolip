@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.99, transition: { duration: 0.16, ease: 'easeOut' } }}
       transition={{ duration: 0.32, ease: 'easeOut' }}
-      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
     >
       {/* Product image and floating controls */}
       <div
@@ -73,13 +73,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           }}
           aria-label={isFavorite ? t.favorites : t.favorites}
           aria-pressed={isFavorite}
-          className={`absolute start-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full shadow-md backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
+          className={`absolute start-2 top-2 z-10 grid h-8 w-8 place-items-center sm:start-3 sm:top-3 sm:h-10 sm:w-10 rounded-full shadow-md backdrop-blur-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
             isFavorite
               ? 'bg-[#FFF0F4]/95 text-[#C74169] dark:bg-[#2A161E]/95 dark:text-[#E97898]'
               : 'bg-white/90 text-[#606862] hover:bg-white hover:text-[#C74169] dark:bg-[#171B19]/85 dark:text-[#D0D6D1] dark:hover:bg-[#202522]'
           }`}
         >
-          <Heart className={`h-[18px] w-[18px] ${isFavorite ? 'fill-current' : ''}`} />
+          <Heart className={`h-4 w-4 sm:h-[18px] sm:w-[18px] ${isFavorite ? 'fill-current' : ''}`} />
         </button>
 
         <div className="absolute end-3 top-3 z-10 flex flex-col items-end gap-1.5">
@@ -99,19 +99,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Product information */}
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate rounded-full bg-[#F7F2ED] px-2.5 py-1 text-[10px] font-semibold text-[#806C60] dark:bg-[#252B27] dark:text-[#B9C2BB]">
+      <div className="flex flex-1 flex-col p-2.5 min-[420px]:p-3 sm:p-4 lg:p-5">
+        <div className="mb-2 sm:mb-3 flex items-center justify-between gap-1.5 sm:gap-2">
+          <span className="min-w-0 truncate rounded-full bg-[#F7F2ED] px-2 py-1 text-[9px] sm:px-2.5 sm:text-[10px] font-semibold text-[#806C60] dark:bg-[#252B27] dark:text-[#B9C2BB]">
             {product.categoryName}
           </span>
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold ${
+            className={`inline-flex shrink-0 items-center gap-1.5 text-[9px] sm:text-[10px] font-bold ${
               isAvailable
                 ? 'text-[#2D7144] dark:text-[#5BD681]'
                 : 'text-[#C43F49] dark:text-[#F07A80]'
             }`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${isAvailable ? 'bg-current' : 'bg-current'}`} />
+            <span className={`h-1 w-1 sm:h-1.5 sm:w-1.5 rounded-full ${isAvailable ? 'bg-current' : 'bg-current'}`} />
             {isAvailable ? t.inStock : t.outOfStock}
           </span>
         </div>
@@ -119,24 +119,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={() => onViewDetails(product)}
-          className="line-clamp-1 text-start text-[15px] font-extrabold leading-6 text-[#202521] transition-colors hover:text-[#C74169] focus-visible:outline-none focus-visible:text-[#C74169] dark:text-white dark:hover:text-[#E97898]"
+          className="line-clamp-1 text-start text-[13px] sm:text-[15px] font-extrabold leading-6 text-[#202521] transition-colors hover:text-[#C74169] focus-visible:outline-none focus-visible:text-[#C74169] dark:text-white dark:hover:text-[#E97898]"
         >
           {product.name}
         </button>
 
-        <p className="mt-1.5 line-clamp-2 min-h-10 text-xs leading-5 text-[#747C76] dark:text-[#A0AAA2]">
+        <p className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 sm:mt-1.5 sm:min-h-10 sm:text-xs sm:leading-5 text-[#747C76] dark:text-[#A0AAA2]">
           {product.description}
         </p>
 
         {hasVariants && (
-          <p className="mt-2 text-[10px] font-medium text-[#8A928C] dark:text-[#8D9890]">
+          <p className="mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] font-medium text-[#8A928C] dark:text-[#8D9890]">
             {t.availableVariants.replace('{count}', String(product.variants.length))}
           </p>
         )}
 
         {/* Regional prices */}
-        <div className="mt-auto space-y-3 pt-4">
-          <div className="border-t border-[#F0EBE6] pt-3 dark:border-[#2B332E]">
+        <div className="mt-auto space-y-2 pt-3 sm:space-y-3 sm:pt-4">
+          <div className="border-t border-[#F0EBE6] pt-2.5 sm:pt-3 dark:border-[#2B332E]">
             {product.variants.map((variant) => {
               const regionalPrices = getRegionalPrices(variant);
 
@@ -149,23 +149,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   )}
 
                   {regionalPrices.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <div className="grid grid-cols-3 gap-1 sm:gap-2">
                       {regionalPrices.map(({ label, value, originalValue }) => (
                         <div
                           key={label}
-                          className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-[#EEE8E1] bg-[#FAF8F5] px-1.5 py-2 dark:border-[#303A33] dark:bg-[#202622]"
+                          className="flex min-w-0 flex-col items-center justify-center rounded-lg sm:rounded-xl border border-[#EEE8E1] bg-[#FAF8F5] px-1 py-1.5 sm:px-1.5 sm:py-2 dark:border-[#303A33] dark:bg-[#202622]"
                         >
-                          <span className="mb-1 text-[9px] font-bold text-[#858D87] dark:text-[#A0AAA2]">
+                          <span className="mb-1 text-[8px] sm:text-[9px] font-bold text-[#858D87] dark:text-[#A0AAA2]">
                             {label}
                           </span>
                           {originalValue != null && (
-                            <span className="text-[10px] font-medium leading-none text-[#9A9F9B] line-through tabular-nums">
+                            <span className="text-[9px] sm:text-[10px] font-medium leading-none text-[#9A9F9B] line-through tabular-nums">
                               {formatPrice(originalValue)}
                             </span>
                           )}
                           <span
                             dir="ltr"
-                            className={`mt-0.5 max-w-full whitespace-nowrap text-sm font-black tracking-tight tabular-nums sm:text-[15px] ${
+                            className={`mt-0.5 max-w-full whitespace-nowrap text-[11px] sm:text-sm font-black tracking-tight tabular-nums sm:text-[15px] ${
                               originalValue != null
                                 ? 'text-[#C74169] dark:text-[#F07898]'
                                 : 'text-[#202521] dark:text-white'
@@ -186,26 +186,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             })}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => onOrder(product)}
               disabled={!isAvailable}
-              className={`flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-extrabold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs ${
+              className={`flex min-h-9 min-w-0 items-center justify-center gap-0.5 rounded-lg px-1 py-2 text-[9px] sm:min-h-10 sm:gap-1.5 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-[11px] font-extrabold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs ${
                 isAvailable
                   ? 'bg-[#25D366] text-white shadow-sm hover:bg-[#20BA57] hover:shadow-md focus-visible:ring-[#25D366] dark:focus-visible:ring-offset-[#181C19]'
                   : 'cursor-not-allowed bg-[#F0F1EF] text-[#A3AAA4] dark:bg-[#252B27] dark:text-[#69736B]'
               }`}
             >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <MessageCircle className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               <span className="truncate">{language === 'ar' ? 'اطلب الآن' : 'Order now'}</span>
             </button>
             <button
               type="button"
               onClick={() => onViewDetails(product)}
-              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E8C7D1] bg-[#FFF7F9] px-2 py-2.5 text-[11px] font-extrabold leading-tight text-[#A33F60] shadow-sm transition-all hover:border-[#D99AAF] hover:bg-[#FFF0F4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs dark:focus-visible:ring-offset-[#181C19]"
+              className="flex min-h-9 min-w-0 items-center justify-center gap-0.5 rounded-lg border border-[#E8C7D1] bg-[#FFF7F9] px-1 py-2 text-[9px] sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-[11px] font-extrabold leading-tight text-[#A33F60] shadow-sm transition-all hover:border-[#D99AAF] hover:bg-[#FFF0F4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs dark:focus-visible:ring-offset-[#181C19]"
             >
-              <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <Eye className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               <span className="truncate">{t.viewDetails}</span>
             </button>
           </div>
