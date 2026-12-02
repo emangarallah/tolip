@@ -236,7 +236,7 @@ export const Footer: React.FC<FooterProps> = ({
               {t.storePolicies}
             </h4>
             <ul className="grid grid-cols-1 gap-y-1 text-xs sm:gap-y-2.5 sm:text-xs">
-              <li>
+              <li className="order-1 sm:order-1">
                 <button
                   onClick={() => onOpenPolicy('privacy')}
                   className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
@@ -244,7 +244,7 @@ export const Footer: React.FC<FooterProps> = ({
                   {t.privacyPolicy}
                 </button>
               </li>
-              <li>
+              <li className="order-3 sm:order-2">
                 <button
                   onClick={() => onOpenPolicy('delivery')}
                   className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
@@ -252,7 +252,7 @@ export const Footer: React.FC<FooterProps> = ({
                   {t.deliveryPolicy}
                 </button>
               </li>
-              <li>
+              <li className="order-2 sm:order-3">
                 <button
                   onClick={() => onOpenPolicy('return')}
                   className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
@@ -260,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({
                   {t.returnPolicy}
                 </button>
               </li>
-              <li className="col-span-2 pt-2">
+              <li className="order-4 col-span-2 pt-2">
                 <button
                   onClick={onOpenAdmin}
                   className="inline-flex min-h-9 w-full items-center justify-start gap-1.5 text-start text-xs font-medium text-[#717772] dark:text-[#A8B0AA] hover:text-[#1F2421] dark:hover:text-white p-1 rounded transition-colors"
