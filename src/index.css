@@ -3375,3 +3375,28 @@ html.dark .product-detail-buybar {
     font-size: 9px !important;
   }
 }
+
+/* Prevent the details label from overflowing its button beside the eye icon. */
+@media (max-width: 639px), (pointer: coarse) and (max-device-width: 1280px) {
+  .product-card-details-button {
+    overflow: hidden !important;
+    gap: 4px !important;
+    padding-inline: 3px !important;
+  }
+
+  .product-card-details-button > svg {
+    flex: 0 0 12px !important;
+  }
+
+  .product-card-details-button > span {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    max-width: calc(100% - 16px) !important;
+    min-width: 0 !important;
+    font-size: clamp(8px, 2.5vw, 11px) !important;
+    letter-spacing: -0.025em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+  }
+}
