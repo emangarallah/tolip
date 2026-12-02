@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AdminTabSkeleton } from './AdminTabSkeleton.tsx';
 import { Check, ImagePlus, LoaderCircle, Star, Trash2, Upload, X, EyeOff } from 'lucide-react';
 import type { Product, ProductReview, ProductReviewStatus } from '../types/store.ts';
 
@@ -203,6 +204,8 @@ export const AdminReviews: React.FC<AdminReviewsProps> = ({ token }) => {
     approved: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
     rejected: 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300',
   };
+
+  if (loading) return <AdminTabSkeleton variant="reviews" />;
 
   return (
     <div className="min-w-0 space-y-6">
