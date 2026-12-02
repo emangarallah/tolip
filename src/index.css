@@ -2996,3 +2996,45 @@ html.dark .product-detail-buybar {
     transition: none !important;
   }
 }
+
+
+/* Fill the entire product image frame on every viewport and browser mode. */
+.product-detail-photo {
+  overflow: hidden !important;
+}
+
+.product-detail-photo > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: inherit;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .product-detail-photo > img {
+    padding: 0 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
+
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 560px) {
+  .product-detail-photo > img {
+    padding: 0 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .product-detail-photo > img {
+    padding: 0 !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+}
