@@ -3039,23 +3039,23 @@ html.dark .product-detail-buybar {
   }
 }
 
-/* Keep the eye icon beside the details label on phones and Android desktop-site mode. */
+/* Keep the eye icon inline beside the full details label on phones and Android desktop-site mode. */
 @media (max-width: 639px), (pointer: coarse) and (max-device-width: 1280px) {
   .product-card-details-button {
     box-sizing: border-box !important;
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
+    gap: 5px !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    min-height: 44px !important;
-    padding: 6px 4px !important;
+    min-height: 40px !important;
+    padding: 5px 4px !important;
     overflow: visible !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
   }
 
   .product-card-details-button > svg {
@@ -3066,18 +3066,18 @@ html.dark .product-detail-buybar {
   }
 
   .product-card-details-button > span {
-    display: block !important;
-    flex: 0 0 auto !important;
-    width: 100% !important;
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
     overflow: visible !important;
     text-overflow: clip !important;
     overflow-wrap: normal !important;
     word-break: normal !important;
     text-align: center !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
   }
 }
 
@@ -3317,5 +3317,61 @@ html.dark .product-detail-buybar {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Compact three-currency prices in the product details panel on every screen. */
+.product-detail-prices {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+
+.product-detail-price-card {
+  min-width: 0 !important;
+  min-height: 50px !important;
+  gap: 3px !important;
+  padding: 6px 4px !important;
+  border-radius: 10px !important;
+}
+
+.product-detail-price-card > span {
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere;
+}
+
+.product-detail-price-card > div {
+  justify-content: center;
+  gap: 3px !important;
+}
+
+.product-detail-price-card strong {
+  font-size: clamp(9px, 1.1vw, 13px) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap;
+}
+
+.product-detail-price-card del {
+  font-size: 8px !important;
+}
+
+@media (max-width: 380px) {
+  .product-detail-prices {
+    gap: 4px !important;
+  }
+
+  .product-detail-price-card {
+    min-height: 46px !important;
+    padding: 5px 3px !important;
+  }
+
+  .product-detail-price-card > span {
+    font-size: 8px !important;
+  }
+
+  .product-detail-price-card strong {
+    font-size: 9px !important;
   }
 }
