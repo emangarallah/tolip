@@ -169,8 +169,9 @@ if (process.env.NODE_ENV !== 'production') app.use('/uploads', express.static(UP
 app.use(settingsRouter);
 app.use(categoriesRouter);
 app.use(offersRouter);
-app.use(productsRouter);
+// SEO routes must precede the generic /api/products/:id route.
 app.use(seoRouter);
+app.use(productsRouter);
 app.use(reviewsRouter);
 app.use(ordersRouter);
 app.use(adminRouter);
