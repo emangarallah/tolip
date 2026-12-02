@@ -294,6 +294,166 @@ export default function App() {
     fetchStoreData();
   }, []);
 
+
+  // Open shared product and category URLs inside the existing storefront UI.
+  useEffect(() => {
+    let disposed = false;
+
+    const syncRoute = async () => {
+      const path = window.location.pathname;
+      const productMatch = path.match(/^\/products\/([^/]+)\/?$/);
+
+      if (productMatch) {
+        if (!window.history.state?.tulipProductFromApp) {
+          window.history.replaceState(
+            { ...(window.history.state || {}), tulipProductDirect: true },
+            '',
+            window.location.href
+          );
+        }
+        setActiveTab('products');
+        try {
+          const slug = decodeURIComponent(productMatch[1]);
+          const response = await fetch(`/api/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Product page not found');
+          const product = await response.json() as Product;
+          if (!disposed) setSelectedProduct(product);
+        } catch (error) {
+          if (!disposed) {
+            console.error('Unable to open shared product page:', error);
+            setSelectedProduct(null);
+          }
+        }
+        return;
+      }
+
+      setSelectedProduct(null);
+      const categoryMatch = path.match(/^\/categories\/([^/]+)\/?$/);
+      if (categoryMatch) {
+        try {
+          const slug = decodeURIComponent(categoryMatch[1]);
+          const response = await fetch('/api/categories', { cache: 'no-store' });
+          if (!response.ok) throw new Error('Category page not found');
+          const availableCategories = await response.json() as Category[];
+          const category = availableCategories.find((item) => item.slug === slug && item.isActive);
+          if (!disposed && category) {
+            setActiveTab('products');
+            setSelectedCategoryId(category.id);
+            setShowFavoritesOnly(false);
+          }
+        } catch (error) {
+          if (!disposed) console.error('Unable to open shared category page:', error);
+        }
+      }
+    };
+
+    const handlePopState = () => { void syncRoute(); };
+    void syncRoute();
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      disposed = true;
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  // Keep page titles and share metadata aligned with the selected product or category.
+  useEffect(() => {
+    const category = activeTab === 'products'
+      ? categories.find((item) => item.id === selectedCategoryId)
+      : undefined;
+    const origin = window.location.origin;
+    const productPage = Boolean(selectedProduct);
+    const title = selectedProduct
+      ? `${selectedProduct.name} | متجر توليب للعناية والجمال`
+      : category
+        ? `${category.name} | متجر توليب`
+        : 'متجر توليب | العناية بالبشرة والشعر والعطور في اليمن والسعودية';
+    const description = selectedProduct
+      ? (selectedProduct.description?.trim() || `تعرّفي على ${selectedProduct.name} من متجر توليب للعناية والجمال.`)
+      : category
+        ? (category.description?.trim() || `تصفحي منتجات قسم ${category.name} من متجر توليب.`)
+        : 'تسوّقي من متجر توليب منتجات العناية بالبشرة والجسم والشعر والعطور، مع إمكانية الطلب أونلاين والتوصيل في اليمن والسعودية.';
+    const rawImage = selectedProduct?.images?.[0] || category?.image || '/images/tolip-logo.png';
+    const image = (() => { try { return new URL(rawImage, origin).toString(); } catch { return `${origin}/images/tolip-logo.png`; } })();
+    const url = selectedProduct
+      ? `${origin}/products/${encodeURIComponent(selectedProduct.slug || selectedProduct.id)}`
+      : category
+        ? `${origin}/categories/${encodeURIComponent(category.slug)}`
+        : `${origin}/`;
+
+    document.title = title;
+    const setMeta = (key: string, value: string, attribute: 'name' | 'property' = 'name') => {
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.content = value.slice(0, 300);
+    };
+    setMeta('description', description);
+    setMeta('og:type', productPage ? 'product' : 'website', 'property');
+    setMeta('og:title', title, 'property');
+    setMeta('og:description', description, 'property');
+    setMeta('og:url', url, 'property');
+    setMeta('og:image', image, 'property');
+    setMeta('twitter:title', title);
+    setMeta('twitter:description', description);
+    setMeta('twitter:image', image);
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
+
+    const schemaId = 'seo-page-schema';
+    let schemaScript = document.getElementById(schemaId) as HTMLScriptElement | null;
+    if (selectedProduct || category) {
+      if (!schemaScript) {
+        schemaScript = document.createElement('script');
+        schemaScript.id = schemaId;
+        schemaScript.type = 'application/ld+json';
+        document.head.appendChild(schemaScript);
+      }
+      if (selectedProduct) {
+        schemaScript.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: selectedProduct.name,
+          description,
+          image: selectedProduct.images.map((item) => { try { return new URL(item, origin).toString(); } catch { return image; } }),
+          sku: selectedProduct.slug || selectedProduct.id,
+          category: selectedProduct.categoryName,
+          brand: { '@type': 'Brand', name: 'Tulip' },
+        });
+      } else if (category) {
+        schemaScript.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: category.name,
+          description,
+          url,
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: products
+              .filter((item) => item.categoryId === category.id)
+              .map((item, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                name: item.name,
+                url: `${origin}/products/${encodeURIComponent(item.slug || item.id)}`,
+              })),
+          },
+        });
+      }
+    } else {
+      schemaScript?.remove();
+    }
+  }, [selectedProduct, categories, selectedCategoryId, activeTab, products]);
+
   // Keep structured search data aligned with the social profiles configured by the admin.
   useEffect(() => {
     const schemaScript = document.getElementById('store-website-schema');
@@ -431,6 +591,30 @@ export default function App() {
     setCheckoutOffer(offer);
     setSelectedProduct(null);
     setIsCheckoutOpen(true);
+  };
+
+
+  const openProductDetails = (product: Product) => {
+    const productPath = `/products/${encodeURIComponent(product.slug || product.id)}`;
+    if (window.location.pathname !== productPath) {
+      window.history.pushState(
+        { ...(window.history.state || {}), tulipProductFromApp: true },
+        '',
+        productPath
+      );
+    }
+    setSelectedProduct(product);
+  };
+
+  const closeProductDetails = () => {
+    if (window.location.pathname.startsWith('/products/')) {
+      if (window.history.state?.tulipProductFromApp) {
+        window.history.back();
+        return;
+      }
+      window.history.replaceState({}, '', '/');
+    }
+    setSelectedProduct(null);
   };
 
   // Favorites Action
@@ -602,7 +786,7 @@ export default function App() {
                         isFavorite={favorites.includes(product.id)}
                         language={language}
                         onToggleFavorite={handleToggleFavorite}
-                        onViewDetails={(p) => setSelectedProduct(p)}
+                        onViewDetails={openProductDetails}
                         onOrder={(p) => handleStartOrder(p)}
                       />
                     ))}
@@ -769,7 +953,7 @@ export default function App() {
                         isFavorite={favorites.includes(product.id)}
                         language={language}
                         onToggleFavorite={handleToggleFavorite}
-                        onViewDetails={(p) => setSelectedProduct(p)}
+                        onViewDetails={openProductDetails}
                         onOrder={(p) => handleStartOrder(p)}
                       />
                 ))}
@@ -1011,10 +1195,10 @@ export default function App() {
             similarProducts={similarProducts}
             isFavorite={favorites.includes(selectedProduct.id)}
             language={language}
-            onClose={() => setSelectedProduct(null)}
+            onClose={closeProductDetails}
             onToggleFavorite={handleToggleFavorite}
             onOrder={handleStartOrder}
-            onSelectSimilarProduct={(p) => setSelectedProduct(p)}
+            onSelectSimilarProduct={openProductDetails}
           />
         )}
 
@@ -1025,7 +1209,7 @@ export default function App() {
             categories={categories}
             language={language}
             onClose={() => setIsSearchOpen(false)}
-            onSelectProduct={(p) => setSelectedProduct(p)}
+            onSelectProduct={openProductDetails}
           />
         )}
 
