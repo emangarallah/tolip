@@ -83,10 +83,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  whileHover={{ y: -2, scale: 1.045 }}
+                  whileHover={{ y: -1, scale: 1.02 }}
                   whileTap="tap"
-                  variants={{ tap: { scale: 0.91, y: 1, rotate: -1 } }}
-                  transition={{ type: 'spring', stiffness: 520, damping: 19, mass: 0.55 }}
+                  variants={{ tap: { scale: 0.97, y: 1 } }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24, mass: 0.6 }}
                   style={{ fontFamily: "'Cairo', sans-serif", fontWeight: 600 }}
                   className={`relative whitespace-nowrap rounded-lg py-2 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                     isActive
