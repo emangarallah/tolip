@@ -119,7 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={() => onViewDetails(product)}
-          className="line-clamp-1 text-start text-[13px] sm:text-[15px] font-extrabold leading-6 text-[#202521] transition-colors hover:text-[#C74169] focus-visible:outline-none focus-visible:text-[#C74169] dark:text-white dark:hover:text-[#E97898]"
+          className="product-card-title line-clamp-1 text-start text-[11px] min-[420px]:text-xs sm:text-[15px] font-bold leading-5 sm:leading-6 text-[#202521] transition-colors hover:text-[#C74169] focus-visible:outline-none focus-visible:text-[#C74169] dark:text-white dark:hover:text-[#E97898]"
         >
           {product.name}
         </button>
