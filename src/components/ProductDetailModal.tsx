@@ -360,7 +360,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       onClick={() => setQuantity((current) => Math.min(maxQuantity, current + 1))}
                       disabled={!canIncreaseQuantity}
                       aria-label={isArabic ? 'زيادة الكمية' : 'Increase quantity'}
-                      className="grid h-10 w-10 place-items-center rounded-full text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
+                      className="grid h-8 w-8 place-items-center rounded-full sm:h-10 sm:w-10 text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -432,7 +432,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <MessageCircle className="h-5 w-5" />
                   <span>{canOrder ? t.orderNowViaWhatsApp : t.outOfStockNow}</span>
                 </button>
-                <p className="mt-2.5 text-center text-[10px] leading-5 text-[#8A817B] dark:text-[#9BA69E]">
+                <p className="mt-1 text-center text-[9px] leading-4 text-[#8A817B] dark:text-[#9BA69E] sm:mt-2.5 sm:text-[10px] sm:leading-5">
                   {t.codDisclaimer}
                 </p>
               </div>
