@@ -612,3 +612,14 @@ html.dark :where(button, a, input, select, textarea, [role="button"]):focus-visi
     font-weight: 500 !important;
   }
 }
+
+/* Softer admin dashboard typography on phones, including Android Chrome desktop mode. */
+@media (max-width: 767px), (pointer: coarse) and (max-device-width: 1024px) {
+  .admin-dashboard :is([class~="font-black"], [class~="font-extrabold"]) {
+    font-weight: 600 !important;
+  }
+
+  .admin-dashboard :is([class~="font-bold"], [class~="font-semibold"]) {
+    font-weight: 500 !important;
+  }
+}
