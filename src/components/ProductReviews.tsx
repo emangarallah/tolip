@@ -146,18 +146,18 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ productId, language }) 
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div>
             <label htmlFor="review-customer-name" className="block text-xs font-semibold text-[#555C57] dark:text-[#B8C0BA] mb-1.5">{isArabic ? 'اسمك' : 'Your name'}</label>
             <input id="review-customer-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required autoComplete="name"
               placeholder={isArabic ? 'اكتب اسمك' : 'Enter your name'}
-              className="w-full min-w-0 rounded-lg border border-[#E5DDD4] dark:border-[#354139] bg-white dark:bg-[#161917] px-2.5 py-2 text-xs text-[#1F2421] dark:text-white outline-none focus:border-[#C74169] sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-sm" />
+              className="w-full min-w-0 rounded-lg border border-[#E5DDD4] dark:border-[#354139] bg-white dark:bg-[#161917] px-2 py-1.5 text-[10px] text-[#1F2421] dark:text-white outline-none focus:border-[#C74169] sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs" />
           </div>
           <div>
             <label htmlFor="review-comment" className="block text-xs font-semibold text-[#555C57] dark:text-[#B8C0BA] mb-1.5">{isArabic ? 'تعليقك (اختياري)' : 'Comment (optional)'}</label>
             <textarea id="review-comment" value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1200} rows={2}
               placeholder={isArabic ? 'شاركنا تجربتك مع المنتج...' : 'Share your experience...'}
-              className="w-full min-w-0 resize-y rounded-lg border border-[#E5DDD4] dark:border-[#354139] bg-white dark:bg-[#161917] px-2.5 py-2 text-xs text-[#1F2421] dark:text-white outline-none focus:border-[#C74169] sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-sm" />
+              className="w-full min-w-0 resize-y rounded-lg border border-[#E5DDD4] dark:border-[#354139] bg-white dark:bg-[#161917] px-2 py-1.5 text-[10px] text-[#1F2421] dark:text-white outline-none focus:border-[#C74169] sm:rounded-xl sm:px-3 sm:py-2 sm:text-xs" />
           </div>
         </div>
         {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
