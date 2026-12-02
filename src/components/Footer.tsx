@@ -235,7 +235,7 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="min-h-0 text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-5 whitespace-normal text-[#1F2421] dark:text-white">
               {t.storePolicies}
             </h4>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:gap-y-2.5 sm:text-xs">
+            <ul className="grid grid-cols-1 gap-y-1 text-xs sm:gap-y-2.5 sm:text-xs">
               <li>
                 <button
                   onClick={() => onOpenPolicy('delivery')}
