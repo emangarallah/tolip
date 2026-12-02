@@ -2716,7 +2716,7 @@ html.dark .product-detail-buybar {
   .product-detail-skeleton-layout {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(132px, 27dvh) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(190px, 38dvh) minmax(0, 1fr) !important;
     grid-template-areas: "gallery" "content" !important;
     gap: 9px !important;
     padding: 10px 11px 12px !important;
@@ -3039,28 +3039,42 @@ html.dark .product-detail-buybar {
   }
 }
 
-/* Keep the product-details label fully inside narrow mobile/touch buttons. */
-@media (max-width: 639px), (pointer: coarse) and (max-device-width: 1024px) {
+/* Keep the eye icon beside the details label on phones and Android desktop-site mode. */
+@media (max-width: 639px), (pointer: coarse) and (max-device-width: 1280px) {
   .product-card-details-button {
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    padding: 6px 4px !important;
+    padding: 6px 8px !important;
     overflow: hidden !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
+  }
+
+  .product-card-details-button > svg {
+    display: block !important;
+    flex: 0 0 auto !important;
+    width: 12px !important;
+    height: 12px !important;
   }
 
   .product-card-details-button > span {
-    display: block !important;
-    width: 100% !important;
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    word-break: normal !important;
+    max-width: calc(100% - 18px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
     text-align: center !important;
     line-height: 1.2 !important;
   }
