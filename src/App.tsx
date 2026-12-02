@@ -703,21 +703,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFF9F7] text-[#5B2638] dark:bg-[#111512] dark:text-[#E7ECE8] selection:bg-[#F8D7E3] dark:selection:bg-[#6A2035] selection:text-[#832742] dark:selection:text-[#FCE8EF] transition-colors duration-200">
-      {selectedProduct ? (
-        <Suspense fallback={<div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#FFF9F7] text-[#8C4A5E] dark:bg-[#121513] dark:text-[#E06287]">{language === 'ar' ? 'جارٍ تحميل المنتج...' : 'Loading product...'}</div>}>
-          <ProductDetailPage
-            product={selectedProduct}
-            similarProducts={similarProducts}
-            isFavorite={favorites.includes(selectedProduct.id)}
-            language={language}
-            onBack={closeProductDetails}
-            onToggleFavorite={handleToggleFavorite}
-            onOrder={handleStartOrder}
-            onSelectSimilarProduct={openProductDetails}
-          />
-        </Suspense>
-      ) : (
-        <>
+      <>
       {/* 1. Header & Navigation */}
       <Navbar
         settings={settings}
@@ -1169,7 +1155,21 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-        </>
+      </>
+
+      {selectedProduct && (
+        <Suspense fallback={<div className="product-detail-modal-backdrop"><div className="product-detail-loading">{language === 'ar' ? 'جارٍ تحميل المنتج...' : 'Loading product...'}</div></div>}>
+          <ProductDetailPage
+            product={selectedProduct}
+            similarProducts={similarProducts}
+            isFavorite={favorites.includes(selectedProduct.id)}
+            language={language}
+            onBack={closeProductDetails}
+            onToggleFavorite={handleToggleFavorite}
+            onOrder={handleStartOrder}
+            onSelectSimilarProduct={openProductDetails}
+          />
+        </Suspense>
       )}
 
       {/* -------------------------------------------------------------
