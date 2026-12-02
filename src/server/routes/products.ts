@@ -7,6 +7,26 @@ import { hasPaginationQuery, parsePaginationQuery } from '../pagination.ts';
 
 const router = Router();
 
+const arabicSlugLetters: Record<string, string> = {
+  'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th',
+  'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z',
+  'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a',
+  'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n',
+  'ه': 'h', 'ة': 'h', 'و': 'w', 'ؤ': 'w', 'ي': 'y', 'ى': 'a', 'ئ': 'y',
+  'ء': '',
+};
+
+function createUniqueSeoSlug(value: string, fallback: string): string {
+  const transliterated = Array.from(value.toLowerCase().normalize('NFKD'))
+    .map((character) => arabicSlugLetters[character] ?? character)
+    .join('')
+    .replace(/[\u064B-\u065F\u0670\u0300-\u036F]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `${transliterated || fallback}-${crypto.randomUUID().slice(0, 8)}`;
+}
+
+
 function parseProductWritePayload(body: any, partial: boolean): { value?: Record<string, any>; error?: string } {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'بيانات المنتج غير صحيحة.' };
   const value: Record<string, any> = {};
@@ -170,7 +190,7 @@ router.post('/api/products', requireAdmin, async (req: Request, res: Response) =
       return;
     }
     const value = parsed.value;
-    const slug = value.slug || 'product-' + crypto.randomUUID();
+    const slug = value.slug || createUniqueSeoSlug(value.name, 'product');
     const newProduct = await db.createProductInStore({
       name: value.name,
       slug,
