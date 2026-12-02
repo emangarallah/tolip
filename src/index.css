@@ -1692,3 +1692,88 @@ html.dark .product-detail-similar-grid small { color: #E89AB2; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Product detail mobile fix: keep secondary-info links visible and remove the artificial gap above the order button. */
+@media (max-width: 767px), (pointer: coarse) and (max-device-width: 1024px) {
+  .product-detail-content {
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .product-detail-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-detail-copy {
+    flex: 0 0 auto !important;
+    min-height: 0;
+    overflow: visible !important;
+    gap: clamp(4px, .7dvh, 7px);
+  }
+
+  .product-detail-links {
+    display: flex !important;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-height: 28px;
+    gap: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 1px 3px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .product-detail-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product-detail-links button {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+  }
+
+  .product-detail-buybar {
+    flex: 0 0 auto;
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+}
+
+/* On short phones keep all detail links visible; only the long description is compacted. */
+@media (max-height: 680px) and (max-width: 767px),
+       (pointer: coarse) and (max-device-width: 1024px) and (max-height: 680px) {
+  .product-detail-gallery {
+    flex-basis: clamp(108px, 19dvh, 142px);
+  }
+
+  .product-detail-description,
+  .product-detail-guarantee {
+    display: none !important;
+  }
+
+  .product-detail-links {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .product-detail-copy {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    gap: 4px;
+  }
+
+  .product-detail-content {
+    overflow-y: auto;
+  }
+
+  .product-detail-buybar {
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+}
