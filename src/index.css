@@ -3038,3 +3038,30 @@ html.dark .product-detail-buybar {
     object-position: center center !important;
   }
 }
+
+/* Keep the product-details label fully inside narrow mobile/touch buttons. */
+@media (max-width: 639px), (pointer: coarse) and (max-device-width: 1024px) {
+  .product-card-details-button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 6px 4px !important;
+    overflow: hidden !important;
+    white-space: normal !important;
+  }
+
+  .product-card-details-button > span {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+  }
+}
