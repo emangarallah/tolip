@@ -449,7 +449,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         alt={similarProduct.name}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
                     </span>
                     <span className="mt-2.5 block truncate text-xs font-extrabold text-[#302923] group-hover:text-[#C74169] dark:text-white dark:group-hover:text-[#F095B0]">
