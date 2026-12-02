@@ -238,6 +238,14 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="grid grid-cols-1 gap-y-1 text-xs sm:gap-y-2.5 sm:text-xs">
               <li>
                 <button
+                  onClick={() => onOpenPolicy('privacy')}
+                  className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                >
+                  {t.privacyPolicy}
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onOpenPolicy('delivery')}
                   className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
@@ -250,14 +258,6 @@ export const Footer: React.FC<FooterProps> = ({
                   className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.returnPolicy}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onOpenPolicy('privacy')}
-                  className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
-                >
-                  {t.privacyPolicy}
                 </button>
               </li>
               <li className="col-span-2 pt-2">
