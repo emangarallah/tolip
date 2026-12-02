@@ -57,17 +57,17 @@ function applyPageMetadata(
   const image = escapeHtml(metadata.image);
   let output = html;
 
-  output = replaceTag(output, /<title>[\\s\\S]*?<\\/title>/i, `<title>${title}</title>`);
-  output = replaceTag(output, /<meta\\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${description}" />`);
-  output = replaceTag(output, /<link\\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${url}" />`);
-  output = replaceTag(output, /<meta\\s+property=["']og:type["'][^>]*>/i, `<meta property="og:type" content="${escapeHtml(metadata.ogType || 'website')}" />`);
-  output = replaceTag(output, /<meta\\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${title}" />`);
-  output = replaceTag(output, /<meta\\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${description}" />`);
-  output = replaceTag(output, /<meta\\s+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${url}" />`);
-  output = replaceTag(output, /<meta\\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${image}" />`);
-  output = replaceTag(output, /<meta\\s+name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${title}" />`);
-  output = replaceTag(output, /<meta\\s+name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${description}" />`);
-  output = replaceTag(output, /<meta\\s+name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${image}" />`);
+  output = replaceTag(output, /<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
+  output = replaceTag(output, /<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${description}" />`);
+  output = replaceTag(output, /<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${url}" />`);
+  output = replaceTag(output, /<meta\s+property=["']og:type["'][^>]*>/i, `<meta property="og:type" content="${escapeHtml(metadata.ogType || 'website')}" />`);
+  output = replaceTag(output, /<meta\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${title}" />`);
+  output = replaceTag(output, /<meta\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${description}" />`);
+  output = replaceTag(output, /<meta\s+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${url}" />`);
+  output = replaceTag(output, /<meta\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${image}" />`);
+  output = replaceTag(output, /<meta\s+name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${title}" />`);
+  output = replaceTag(output, /<meta\s+name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${description}" />`);
+  output = replaceTag(output, /<meta\s+name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${image}" />`);
 
   const schemaScript = `<script id="seo-page-schema" type="application/ld+json">${safeJson(schema)}</script>`;
   output = output.replace('</head>', `  ${schemaScript}\n</head>`);
