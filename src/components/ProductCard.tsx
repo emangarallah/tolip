@@ -165,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                           )}
                           <span
                             dir="ltr"
-                            className={`mt-0.5 max-w-full whitespace-nowrap text-[11px] sm:text-sm font-black tracking-tight tabular-nums sm:text-[15px] ${
+                            className={`product-card-price mt-0.5 max-w-full whitespace-nowrap text-[11px] sm:text-sm font-black tracking-tight tabular-nums sm:text-[15px] ${
                               originalValue != null
                                 ? 'text-[#C74169] dark:text-[#F07898]'
                                 : 'text-[#202521] dark:text-white'
@@ -194,7 +194,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               whileTap={isAvailable ? { scale: 0.96 } : undefined}
               whileHover={isAvailable ? { y: -1 } : undefined}
               transition={{ type: 'spring', stiffness: 420, damping: 25 }}
-              className={`flex min-h-9 min-w-0 overflow-hidden items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[9px] min-[420px]:text-[10px] sm:min-h-10 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+              className={`product-card-action flex min-h-9 min-w-0 overflow-hidden items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[9px] min-[420px]:text-[10px] sm:min-h-10 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
                 isAvailable
                   ? 'bg-[#25C96A] text-white shadow-[0_2px_8px_rgba(37,201,106,0.16)] hover:bg-[#20BA57] hover:shadow-[0_4px_12px_rgba(37,201,106,0.22)] focus-visible:ring-[#25D366] dark:focus-visible:ring-offset-[#181C19]'
                   : 'cursor-not-allowed bg-[#F0F1EF] text-[#A3AAA4] dark:bg-[#252B27] dark:text-[#69736B]'
@@ -209,7 +209,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               whileTap={{ scale: 0.96 }}
               whileHover={{ y: -1 }}
               transition={{ type: 'spring', stiffness: 420, damping: 25 }}
-              className="flex min-h-9 min-w-0 overflow-hidden items-center justify-center gap-0.5 rounded-full border border-[#E8C7D1] bg-white px-1 py-1.5 text-[8px] min-[420px]:text-[9px] sm:min-h-10 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
+              className="product-card-action flex min-h-9 min-w-0 overflow-hidden items-center justify-center gap-0.5 rounded-full border border-[#E8C7D1] bg-white px-1 py-1.5 text-[8px] min-[420px]:text-[9px] sm:min-h-10 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
             >
               <Eye className="hidden h-3 w-3 shrink-0 sm:block sm:h-3.5 sm:w-3.5" />
               <span className="min-w-0 max-w-full truncate sm:whitespace-nowrap">{t.viewDetails}</span>
