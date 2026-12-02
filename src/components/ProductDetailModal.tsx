@@ -125,14 +125,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             {/* Product gallery */}
             <div className="min-w-0 border-b border-[#F0E8E4] bg-[radial-gradient(ellipse_at_top,_#FFF7F4_0%,_#F8F3EE_72%)] p-3 dark:border-[#2B332E] dark:bg-[radial-gradient(ellipse_at_top,_#202722_0%,_#171C19_72%)] sm:p-6 lg:border-b-0 lg:border-e lg:p-8">
               <div className="mx-auto max-w-[600px]">
-                <div className="group relative aspect-[4/3] overflow-hidden rounded-[1.35rem] border border-white/80 bg-white/75 shadow-[0_14px_40px_rgba(77,53,43,0.08)] dark:border-[#303833] dark:bg-[#1D2420] sm:aspect-square sm:rounded-[1.75rem]">
+                <div className="group relative aspect-square overflow-hidden rounded-[1.35rem] border border-white/80 bg-white/75 shadow-[0_14px_40px_rgba(77,53,43,0.08)] dark:border-[#303833] dark:bg-[#1D2420] sm:rounded-[1.75rem]">
                   <img
                     src={activeImage}
                     alt={product.name}
                     decoding="async"
                     fetchPriority="high"
                     referrerPolicy="no-referrer"
-                    className="h-full w-full select-none object-contain p-3 sm:p-6"
+                    className="h-full w-full select-none object-cover object-center"
                     onError={(event) => {
                       (event.currentTarget as HTMLImageElement).src = '/images/tolip-logo.png';
                     }}
