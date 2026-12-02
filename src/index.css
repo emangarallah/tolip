@@ -628,15 +628,17 @@ html.dark :where(button, a, input, select, textarea, [role="button"]):focus-visi
 /* Dedicated product page: keep primary product details within the visible viewport. */
 .product-detail-page {
   position: fixed;
-  inset: 0;
+  inset: clamp(7px, 1.8vw, 24px);
   z-index: 80;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  width: auto;
+  height: auto;
   min-height: 0;
   overflow: hidden;
+  border: 1px solid #E9DCD9;
+  border-radius: clamp(16px, 2vw, 26px);
+  box-shadow: 0 16px 54px rgba(54, 32, 39, .16);
   background: #FFF9F7;
   color: #35272B;
 }
@@ -1409,6 +1411,11 @@ html.dark .product-detail-similar-grid small { color: #E89AB2; }
 
 /* Portrait phones and Android Chrome's desktop-site mode (coarse pointer). */
 @media (max-width: 767px), (pointer: coarse) and (max-device-width: 1024px) {
+  .product-detail-page {
+    inset: max(6px, env(safe-area-inset-top, 0px)) 6px max(6px, env(safe-area-inset-bottom, 0px));
+    border-radius: 17px;
+  }
+
   .product-detail-header {
     flex-basis: 48px;
     min-height: 48px;
