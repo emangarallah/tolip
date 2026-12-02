@@ -161,30 +161,30 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </h2>
 
               {/* The selected variant's regional prices, shown together. */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 pb-3 border-b border-[#F0EBE6] dark:border-[#262C28]">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-1 pb-3 border-b border-[#F0EBE6] dark:border-[#262C28]">
                 {selectedRegionalPrices.length > 0 ? (
                   selectedRegionalPrices.map(({ label, value, originalValue }) => (
-                    <div key={label} className="rounded-xl bg-[#FAF7F2] dark:bg-[#202522] px-3 py-2">
-                      <span className="block text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
-                      <div className="flex items-baseline flex-wrap gap-x-2">
+                    <div key={label} className="min-w-0 rounded-xl bg-[#FAF7F2] dark:bg-[#202522] px-1.5 sm:px-3 py-2">
+                      <span className="block break-words text-[9px] leading-tight sm:text-xs font-semibold text-[#717772] dark:text-[#8D9690]">{label}</span>
+                      <div className="flex min-w-0 items-baseline flex-wrap gap-x-1 sm:gap-x-2">
                         {originalValue != null && (
-                          <span className="text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
+                          <span className="text-[9px] sm:text-xs text-[#8C938E] dark:text-[#78827A] line-through tabular-nums">
                             {formatPrice(originalValue * quantity)}
                           </span>
                         )}
-                        <span className={`product-detail-price text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
+                        <span className={`product-detail-price text-sm sm:text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
                           {formatPrice(value * quantity)}
                         </span>
                       </div>
                       {quantity > 1 && (
-                        <span className="block text-[10px] text-[#8C938E] dark:text-[#78827A]">
+                        <span className="block text-[9px] sm:text-[10px] text-[#8C938E] dark:text-[#78827A]">
                           {formatPrice(value)} × {quantity}
                         </span>
                       )}
                     </div>
                   ))
                 ) : (
-                  <div className="sm:col-span-3 flex items-center gap-2 text-sm font-semibold text-[#C74169] dark:text-[#E06287] bg-[#FFF0F4] dark:bg-[#2A161E] px-3.5 py-2 rounded-xl">
+                  <div className="col-span-3 flex items-center gap-2 text-sm font-semibold text-[#C74169] dark:text-[#E06287] bg-[#FFF0F4] dark:bg-[#2A161E] px-3.5 py-2 rounded-xl">
                     <span>{t.consultPriceWhatsApp}</span>
                   </div>
                 )}
