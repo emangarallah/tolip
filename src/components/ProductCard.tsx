@@ -48,7 +48,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     >
       {/* Product image and floating controls */}
       <div
-        className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-[#F8F4EF] dark:bg-[#202522]"
+        className="relative aspect-square w-full cursor-pointer overflow-hidden bg-[#F8F4EF] dark:bg-[#202522]"
         onClick={() => onViewDetails(product)}
       >
         <motion.img
@@ -96,12 +96,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
-          <span className="inline-flex items-center gap-2 rounded-full border-2 border-white bg-white px-5 py-3 text-sm font-extrabold text-[#171B18] shadow-xl ring-2 ring-black/20">
-            <Eye className="h-4 w-4" />
-            {t.viewDetails}
-          </span>
-        </div>
       </div>
 
       {/* Product information */}
@@ -192,19 +186,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOrder(product)}
-            disabled={!isAvailable}
-            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-extrabold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-              isAvailable
-                ? 'bg-[#25D366] text-white shadow-sm hover:bg-[#20BA57] hover:shadow-md focus-visible:ring-[#25D366] dark:focus-visible:ring-offset-[#181C19]'
-                : 'cursor-not-allowed bg-[#F0F1EF] text-[#A3AAA4] dark:bg-[#252B27] dark:text-[#69736B]'
-            }`}
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>{language === 'ar' ? 'اطلب الآن' : 'Order now'}</span>
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onOrder(product)}
+              disabled={!isAvailable}
+              className={`flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[11px] font-extrabold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs ${
+                isAvailable
+                  ? 'bg-[#25D366] text-white shadow-sm hover:bg-[#20BA57] hover:shadow-md focus-visible:ring-[#25D366] dark:focus-visible:ring-offset-[#181C19]'
+                  : 'cursor-not-allowed bg-[#F0F1EF] text-[#A3AAA4] dark:bg-[#252B27] dark:text-[#69736B]'
+              }`}
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="truncate">{language === 'ar' ? 'اطلب الآن' : 'Order now'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewDetails(product)}
+              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E8C7D1] bg-[#FFF7F9] px-2 py-2.5 text-[11px] font-extrabold leading-tight text-[#A33F60] shadow-sm transition-all hover:border-[#D99AAF] hover:bg-[#FFF0F4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs dark:focus-visible:ring-offset-[#181C19]"
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="truncate">{t.viewDetails}</span>
+            </button>
+          </div>
         </div>
       </div>
     </motion.div>
