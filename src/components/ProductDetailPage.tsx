@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, Check, Heart, Info, MessageCircle, Minus,
+  Check, Heart, Info, MessageCircle, Minus,
   Plus, Sparkles, Star, X, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import type { Product, ProductVariant } from '../types/store.ts';
