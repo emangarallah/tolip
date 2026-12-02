@@ -41,8 +41,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      whileHover={{ y: -5 }}
-      whileTap={{ scale: 0.985, transition: { duration: 0.16, ease: 'easeOut' } }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.99, transition: { duration: 0.16, ease: 'easeOut' } }}
       transition={{ duration: 0.32, ease: 'easeOut' }}
       className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-[#EEE7E0] bg-white text-start shadow-sm transition-all duration-300 hover:border-[#DCCBC0] hover:shadow-xl dark:border-[#2A302C] dark:bg-[#181C19] dark:hover:border-[#465149]"
     >
