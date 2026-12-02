@@ -203,10 +203,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <button
               type="button"
               onClick={() => onViewDetails(product)}
-              className="flex min-h-9 min-w-0 items-center justify-center gap-0.5 rounded-lg border border-[#E8C7D1] bg-[#FFF7F9] px-1 py-2 text-[9px] sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-[11px] font-extrabold leading-tight text-[#A33F60] shadow-sm transition-all hover:border-[#D99AAF] hover:bg-[#FFF0F4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs dark:focus-visible:ring-offset-[#181C19]"
+              className="flex min-h-9 min-w-0 items-center justify-center gap-0 rounded-lg border border-[#E8C7D1] bg-[#FFF7F9] px-0.5 py-2 text-[8px] whitespace-nowrap sm:rounded-xl sm:gap-2 sm:px-2 sm:py-2.5 sm:text-[11px] font-extrabold leading-tight text-[#A33F60] shadow-sm transition-all hover:border-[#D99AAF] hover:bg-[#FFF0F4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] sm:min-h-11 sm:px-3 sm:text-xs dark:focus-visible:ring-offset-[#181C19]"
             >
-              <Eye className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
-              <span className="truncate">{t.viewDetails}</span>
+              <Eye className="hidden h-4 w-4 shrink-0 sm:block" />
+              <span className="whitespace-nowrap">{t.viewDetails}</span>
             </button>
           </div>
         </div>
