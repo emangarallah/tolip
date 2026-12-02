@@ -35,9 +35,9 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer className="bg-[#FAF8F5] dark:bg-[#121513] border-t border-[#EFE9E2] dark:border-[#222724] text-[#4A4E4B] dark:text-[#A8B0AA] text-start pt-16 pb-12 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-[#EAE3DC] dark:border-[#262C28]">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-8 pb-12 border-b border-[#EAE3DC] dark:border-[#262C28]">
           {/* Column 1 & 2: Brand Story & Official Contacts */}
-          <div className="lg:col-span-2 space-y-5">
+          <div className="col-span-3 min-w-0 space-y-5 md:col-span-2 lg:col-span-2">
             <TulipLogo customLogoUrl={settings.logoUrl} size="lg" letterMark />
             <p className="text-xs sm:text-sm text-[#616662] dark:text-[#A8B0AA] leading-relaxed max-w-sm">
               {language === 'ar' ? (settings.storeDescription || t.defaultHeroSubtext) : t.defaultHeroSubtext}
