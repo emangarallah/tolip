@@ -209,10 +209,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               whileTap={{ scale: 0.96 }}
               whileHover={{ y: -1 }}
               transition={{ type: 'spring', stiffness: 420, damping: 25 }}
-              className="product-card-action product-card-details-button flex min-h-10 min-w-0 w-full overflow-visible items-center justify-center gap-1 rounded-full border border-[#E8C7D1] bg-white px-2 py-2 text-[10px] min-[420px]:text-[11px] sm:min-h-10 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
+              className="product-card-action product-card-details-button flex min-h-10 min-w-0 w-full overflow-hidden items-center justify-center flex-col gap-0.5 rounded-full border border-[#E8C7D1] bg-white px-1 py-1.5 text-[9px] min-[420px]:text-[10px] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
             >
-              <Eye className="block h-3.5 w-3.5 shrink-0" />
-              <span className="min-w-0 whitespace-nowrap">{t.viewDetails}</span>
+              <Eye className="block h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+              <span className="min-w-0 max-w-full whitespace-normal break-words text-center leading-[1.15] sm:whitespace-nowrap">{t.viewDetails}</span>
             </motion.button>
           </div>
         </div>
