@@ -10,7 +10,11 @@ export function getRequiredStoreDataSections(
   const scopes = new Set<StoreDataSection>(['adminUser']);
   const paginated = hasPaginationQuery(query);
 
-  if (path.startsWith('/api/settings')) {
+  if (path.startsWith('/api/seo/')) {
+    // SEO pages and the sitemap read only active catalog products and categories.
+    scopes.add('categories');
+    scopes.add('products');
+  } else if (path.startsWith('/api/settings')) {
     scopes.add('settings');
   } else if (path === '/api/categories' || path.startsWith('/api/categories/')) {
     // Category reads and create/update need category rows. Deletion is a set-based SQL operation.
