@@ -84,17 +84,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   if (!product) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[#171311]/70 p-2 backdrop-blur-md sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-hidden bg-[#171311]/70 p-0 backdrop-blur-md sm:items-center sm:overflow-y-auto sm:p-4">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-detail-title"
-        className="relative my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-[1.5rem] border border-white/70 bg-[#FFFEFC] text-start shadow-[0_28px_100px_rgba(20,12,10,0.32)] dark:border-[#303833] dark:bg-[#151A17] sm:max-h-[calc(100dvh-2rem)] sm:rounded-[2rem]"
+        className="relative flex h-[100dvh] max-h-[100dvh] w-full max-w-6xl flex-col overflow-hidden rounded-none border border-white/70 bg-[#FFFEFC] text-start shadow-[0_28px_100px_rgba(20,12,10,0.32)] dark:border-[#303833] dark:bg-[#151A17] sm:my-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-[2rem]"
       >
         {/* A compact, persistent header keeps the close action easy to reach. */}
-        <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-[#F0E8E4] bg-[#FFFEFC]/95 px-4 py-3 backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:px-6">
+        <header className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-[#F0E8E4] bg-[#FFFEFC]/95 px-3 py-2 backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[#FFF0F4] text-[#C74169] dark:bg-[#2A161E] dark:text-[#E97898]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#FFF0F4] text-[#C74169] sm:h-9 sm:w-9 sm:rounded-2xl dark:bg-[#2A161E] dark:text-[#E97898]">
               <Sparkles className="h-[18px] w-[18px]" />
             </span>
             <div className="min-w-0">
@@ -110,7 +110,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={isArabic ? 'إغلاق تفاصيل المنتج' : 'Close product details'}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#EEE7E2] bg-white text-[#5D5550] shadow-sm transition hover:border-[#E7B9C8] hover:bg-[#FFF3F6] hover:text-[#C74169] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] dark:border-[#343D37] dark:bg-[#202722] dark:text-[#D5DDD7] dark:hover:bg-[#2A2024] dark:hover:text-[#F18EAC]"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border sm:h-10 sm:w-10 border-[#EEE7E2] bg-white text-[#5D5550] shadow-sm transition hover:border-[#E7B9C8] hover:bg-[#FFF3F6] hover:text-[#C74169] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] dark:border-[#343D37] dark:bg-[#202722] dark:text-[#D5DDD7] dark:hover:bg-[#2A2024] dark:hover:text-[#F18EAC]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -123,9 +123,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         >
           <div className="grid grid-cols-1 lg:grid-cols-2">
             {/* Product gallery */}
-            <div className="min-w-0 border-b border-[#F0E8E4] bg-[radial-gradient(ellipse_at_top,_#FFF7F4_0%,_#F8F3EE_72%)] p-3 dark:border-[#2B332E] dark:bg-[radial-gradient(ellipse_at_top,_#202722_0%,_#171C19_72%)] sm:p-6 lg:border-b-0 lg:border-e lg:p-8">
+            <div className="min-w-0 border-b border-[#F0E8E4] bg-[radial-gradient(ellipse_at_top,_#FFF7F4_0%,_#F8F3EE_72%)] p-2 dark:border-[#2B332E] dark:bg-[radial-gradient(ellipse_at_top,_#202722_0%,_#171C19_72%)] sm:p-6 lg:border-b-0 lg:border-e lg:p-8">
               <div className="mx-auto max-w-[600px]">
-                <div className="group relative aspect-square overflow-hidden rounded-[1.35rem] border border-white/80 bg-white/75 shadow-[0_14px_40px_rgba(77,53,43,0.08)] dark:border-[#303833] dark:bg-[#1D2420] sm:rounded-[1.75rem]">
+                <div className="group relative aspect-[16/7] max-h-[132px] overflow-hidden rounded-xl border border-white/80 bg-white/75 shadow-[0_8px_24px_rgba(77,53,43,0.07)] dark:border-[#303833] dark:bg-[#1D2420] sm:aspect-square sm:max-h-none sm:rounded-[1.75rem]">
                   <img
                     src={activeImage}
                     alt={product.name}
@@ -162,7 +162,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
 
                 {galleryImages.length > 1 && (
-                  <div className="mt-3 flex gap-2.5 overflow-x-auto pb-2" aria-label={isArabic ? 'صور المنتج' : 'Product images'}>
+                  <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:mt-3 sm:gap-2.5 sm:pb-2" aria-label={isArabic ? 'صور المنتج' : 'Product images'}>
                     {galleryImages.map((image, index) => (
                       <button
                         key={`${image}-${index}`}
@@ -170,7 +170,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         onClick={() => setSelectedImageIdx(index)}
                         aria-label={isArabic ? `عرض الصورة رقم ${index + 1}` : `Show image ${index + 1}`}
                         aria-pressed={selectedImageIdx === index}
-                        className={`h-[4.25rem] w-[4.25rem] shrink-0 overflow-hidden rounded-2xl border-2 bg-white p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] dark:bg-[#202722] sm:h-[4.75rem] sm:w-[4.75rem] ${
+                        className={`h-9 w-9 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] dark:bg-[#202722] sm:h-[4.75rem] sm:w-[4.75rem] sm:rounded-2xl sm:p-1 ${
                           selectedImageIdx === index
                             ? 'border-[#C74169] shadow-md dark:border-[#E97898]'
                             : 'border-transparent opacity-75 hover:border-[#E8C5D0] hover:opacity-100 dark:hover:border-[#68404C]'
@@ -182,7 +182,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
                 )}
 
-                <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#EDE5DD] bg-white/75 p-3.5 dark:border-[#303833] dark:bg-[#1B211D] sm:mt-6 sm:p-4">
+                <div className="mt-4 hidden items-start gap-3 rounded-2xl border border-[#EDE5DD] bg-white/75 p-3.5 dark:border-[#303833] dark:bg-[#1B211D] sm:mt-6 sm:flex sm:p-4">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EDF5EE] text-[#3B6948] dark:bg-[#1E3325] dark:text-[#79C78E]">
                     <ShieldCheck className="h-5 w-5" />
                   </span>
@@ -200,11 +200,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             {/* Product information and purchase controls */}
             <div className="flex min-w-0 flex-col bg-[#FFFEFC] dark:bg-[#151A17]">
-              <div className="space-y-5 p-4 sm:space-y-6 sm:p-7 lg:p-8">
+              <div className="space-y-2.5 p-3 sm:space-y-6 sm:p-7 lg:p-8">
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {product.categoryName && (
-                      <span className="rounded-full bg-[#FFF0F4] px-3 py-1.5 text-[10px] font-bold text-[#99465F] dark:bg-[#2A1C22] dark:text-[#F095B0]">
+                      <span className="rounded-full bg-[#FFF0F4] px-2 py-1 text-[9px] font-bold sm:px-3 sm:py-1.5 sm:text-[10px] text-[#99465F] dark:bg-[#2A1C22] dark:text-[#F095B0]">
                         {product.categoryName}
                       </span>
                     )}
@@ -221,11 +221,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
 
                   <div>
-                    <h1 id="product-detail-title" className="text-[1.55rem] font-black leading-[1.35] tracking-tight text-[#27211F] dark:text-white sm:text-3xl">
+                    <h1 id="product-detail-title" className="text-lg font-black leading-tight tracking-tight text-[#27211F] dark:text-white sm:text-3xl">
                       {product.name}
                     </h1>
                     {product.description && (
-                      <p className="mt-2.5 text-sm leading-7 text-[#716963] dark:text-[#AAB4AD] sm:text-[15px]">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-[#716963] dark:text-[#AAB4AD] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-7 sm:text-[15px]">
                         {product.description}
                       </p>
                     )}
@@ -233,7 +233,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
 
                 {product.variants.length > 0 && (
-                  <section className="space-y-3" aria-labelledby="product-variant-heading">
+                  <section className="space-y-1.5 sm:space-y-3" aria-labelledby="product-variant-heading">
                     <div className="flex items-center justify-between gap-3">
                       <h2 id="product-variant-heading" className="text-sm font-extrabold text-[#302923] dark:text-white">
                         {t.selectSizeOrType}
@@ -242,7 +242,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         {isArabic ? 'اختاري ما يناسبك' : 'Choose your option'}
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5">
                       {product.variants.map((variant) => {
                         const isSelected = selectedVariantId === variant.id;
                         const variantPrices = getRegionalPrices(variant);
@@ -256,14 +256,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               setQuantity(1);
                             }}
                             aria-pressed={isSelected}
-                            className={`flex min-h-[5.5rem] min-w-0 flex-col items-stretch justify-center gap-2 rounded-2xl border p-3 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
+                            className={`flex min-h-[4.25rem] min-w-0 flex-col items-stretch justify-center gap-1 rounded-xl border p-2 text-start transition-all sm:min-h-[5.5rem] sm:gap-2 sm:rounded-2xl sm:p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
                               isSelected
                                 ? 'border-[#C74169] bg-[#FFF5F7] shadow-[0_5px_18px_rgba(199,65,105,0.10)] dark:border-[#D96C8D] dark:bg-[#2B1E23]'
                                 : 'border-[#EDE6E0] bg-white hover:border-[#D9B6C2] dark:border-[#343D37] dark:bg-[#1C231E] dark:hover:border-[#74505B]'
                             }`}
                           >
                             <span className="flex w-full items-center justify-between gap-2">
-                              <span className="min-w-0 break-words text-xs font-extrabold text-[#342B27] dark:text-[#F2F5F2]">
+                              <span className="min-w-0 break-words text-[10px] font-extrabold text-[#342B27] dark:text-[#F2F5F2] sm:text-xs">
                                 {variant.name}
                               </span>
                               <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
@@ -274,9 +274,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                                 <Check className="h-3 w-3" />
                               </span>
                             </span>
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-x-2 sm:gap-y-1">
                               {variantPrices.length > 0 ? variantPrices.map(({ label, value }) => (
-                                <span key={label} className="text-[10px] font-semibold text-[#786F69] dark:text-[#AEB8B0]">
+                                <span key={label} className="text-[9px] font-semibold text-[#786F69] dark:text-[#AEB8B0] sm:text-[10px]">
                                   {label} <b className="tabular-nums text-[#39312C] dark:text-[#F0F3F0]">{formatPrice(value)}</b>
                                 </span>
                               )) : (
@@ -293,7 +293,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </section>
                 )}
 
-                <section className="space-y-3" aria-label={isArabic ? 'أسعار المنتج' : 'Product prices'}>
+                <section className="space-y-1.5 sm:space-y-3" aria-label={isArabic ? 'أسعار المنتج' : 'Product prices'}>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-sm font-extrabold text-[#302923] dark:text-white">
                       {isArabic ? 'السعر حسب المنطقة' : 'Price by region'}
@@ -305,10 +305,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     )}
                   </div>
                   {selectedRegionalPrices.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {selectedRegionalPrices.map(({ label, value, originalValue }) => (
-                        <div key={label} className="min-w-0 rounded-2xl border border-[#EFE7E1] bg-[#FAF7F3] p-2.5 dark:border-[#343D37] dark:bg-[#202722] sm:p-3">
-                          <span className="block text-[10px] font-bold text-[#8A8079] dark:text-[#A4AEA6]">
+                        <div key={label} className="min-w-0 rounded-xl border border-[#EFE7E1] bg-[#FAF7F3] p-1.5 dark:border-[#343D37] dark:bg-[#202722] sm:rounded-2xl sm:p-3">
+                          <span className="block text-[9px] font-bold text-[#8A8079] dark:text-[#A4AEA6] sm:text-[10px]">
                             {label}
                           </span>
                           {originalValue != null && (
@@ -316,7 +316,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               {formatPrice(originalValue * quantity)}
                             </span>
                           )}
-                          <span className={`mt-1 block break-words text-base font-black leading-tight tabular-nums sm:text-lg ${originalValue != null ? 'text-[#C74169] dark:text-[#F08EAB]' : 'text-[#302923] dark:text-white'}`}>
+                          <span className={`mt-0.5 block break-words text-sm font-black leading-tight tabular-nums sm:mt-1 sm:text-lg ${originalValue != null ? 'text-[#C74169] dark:text-[#F08EAB]' : 'text-[#302923] dark:text-white'}`}>
                             {formatPrice(value * quantity)}
                           </span>
                           {quantity > 1 && (
@@ -335,10 +335,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   )}
                 </section>
 
-                <section className="flex items-center justify-between gap-3 rounded-2xl border border-[#EFE7E1] bg-[#FCFAF7] p-3.5 dark:border-[#343D37] dark:bg-[#1C231E]">
+                <section className="flex items-center justify-between gap-2 rounded-xl border border-[#EFE7E1] bg-[#FCFAF7] p-2 dark:border-[#343D37] dark:bg-[#1C231E] sm:gap-3 sm:rounded-2xl sm:p-3.5">
                   <div className="min-w-0">
-                    <h2 className="text-sm font-extrabold text-[#302923] dark:text-white">{t.quantityRequired}</h2>
-                    <p className="mt-1 text-[10px] text-[#8C817A] dark:text-[#9BA69E]">
+                    <h2 className="text-xs font-extrabold text-[#302923] dark:text-white sm:text-sm">{t.quantityRequired}</h2>
+                    <p className="mt-1 hidden text-[10px] text-[#8C817A] dark:text-[#9BA69E] sm:block">
                       {isArabic ? 'حددي عدد القطع المطلوبة' : 'Choose how many items you need'}
                     </p>
                   </div>
@@ -348,7 +348,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                       disabled={quantity <= 1}
                       aria-label={isArabic ? 'تقليل الكمية' : 'Decrease quantity'}
-                      className="grid h-10 w-10 place-items-center rounded-full text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
+                      className="grid h-8 w-8 place-items-center rounded-full sm:h-10 sm:w-10 text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -368,7 +368,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </section>
 
                 {product.usageInstructions && (
-                  <section className="rounded-2xl border border-[#EBE5DD] bg-[#F9F6F1] p-4 dark:border-[#343D37] dark:bg-[#202722]">
+                  <section className="hidden rounded-2xl border border-[#EBE5DD] bg-[#F9F6F1] p-4 dark:border-[#343D37] dark:bg-[#202722] sm:block">
                     <h2 className="flex items-center gap-2 text-xs font-extrabold text-[#302923] dark:text-white">
                       <PackageCheck className="h-4 w-4 text-[#A46A57] dark:text-[#D69A83]" />
                       {t.usageMethod}
@@ -380,7 +380,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 )}
 
                 {product.features && product.features.length > 0 && (
-                  <section className="space-y-3">
+                  <section className="hidden space-y-3 sm:block">
                     <h2 className="text-sm font-extrabold text-[#302923] dark:text-white">{t.productFeatures}</h2>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {product.features.map((feature, index) => (
@@ -392,15 +392,38 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </div>
                   </section>
                 )}
+
+                {(product.usageInstructions || (product.features && product.features.length > 0)) && (
+                  <details className="rounded-xl border border-[#EBE5DD] bg-[#F9F6F1] px-3 py-2.5 dark:border-[#343D37] dark:bg-[#202722] sm:hidden">
+                    <summary className="cursor-pointer list-none text-xs font-extrabold text-[#302923] marker:hidden dark:text-white">
+                      {isArabic ? 'طريقة الاستخدام ومميزات المنتج' : 'How to use & product features'}
+                    </summary>
+                    {product.usageInstructions && (
+                      <p className="mt-2 text-[11px] leading-5 text-[#716963] dark:text-[#ADB7AF]">
+                        {product.usageInstructions}
+                      </p>
+                    )}
+                    {product.features && product.features.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {product.features.map((feature, index) => (
+                          <li key={`mobile-${feature}-${index}`} className="flex items-start gap-2 text-[11px] leading-5 text-[#615B55] dark:text-[#B4BDB6]">
+                            <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-[#3B784B] dark:text-[#81D497]" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </details>
+                )}
               </div>
 
               {/* The order action stays easy to find without covering product information. */}
-              <div className="sticky bottom-0 z-20 mt-auto border-t border-[#F0E8E4] bg-[#FFFEFC]/95 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:px-7 lg:px-8">
+              <div className="sticky bottom-0 z-20 mt-auto border-t border-[#F0E8E4] bg-[#FFFEFC]/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:px-7 sm:py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-8">
                 <button
                   type="button"
                   onClick={handleWhatsAppOrder}
                   disabled={!canOrder}
-                  className={`flex min-h-[3.35rem] w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3.5 text-sm font-extrabold shadow-[0_8px_22px_rgba(37,211,102,0.18)] transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#151A17] ${
+                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold sm:min-h-[3.35rem] sm:gap-2.5 sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-sm shadow-[0_8px_22px_rgba(37,211,102,0.18)] transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#151A17] ${
                     canOrder
                       ? 'bg-[#21C765] text-white hover:bg-[#1CB65A] hover:shadow-[0_10px_26px_rgba(37,211,102,0.24)]'
                       : 'cursor-not-allowed bg-[#E9E9E6] text-[#929892] shadow-none dark:bg-[#29312B] dark:text-[#78837B]'
