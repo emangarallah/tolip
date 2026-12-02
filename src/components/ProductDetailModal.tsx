@@ -56,7 +56,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 md:p-6 animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-4xl bg-white dark:bg-[#161917] rounded-3xl shadow-2xl border border-[#EFE9E2] dark:border-[#262C28] overflow-hidden my-auto text-start"
+        className="product-detail-modal relative w-full max-w-4xl bg-white dark:bg-[#161917] rounded-3xl shadow-2xl border border-[#EFE9E2] dark:border-[#262C28] overflow-hidden my-auto text-start"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header: keep the close control above the content, away from the product image. */}
@@ -172,7 +172,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                             {formatPrice(originalValue * quantity)}
                           </span>
                         )}
-                        <span className={`text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
+                        <span className={`product-detail-price text-lg font-black tabular-nums ${originalValue != null ? 'text-[#C74169] dark:text-[#E06287]' : 'text-[#1F2421] dark:text-white'}`}>
                           {formatPrice(value * quantity)}
                         </span>
                       </div>
@@ -210,7 +210,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           key={variant.id}
                           type="button"
                           onClick={() => setSelectedVariantId(variant.id)}
-                          className={`p-2.5 rounded-xl border text-xs font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${
+                          className={`product-detail-action p-2.5 rounded-xl border text-xs font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${
                             isSelected
                               ? 'bg-[#1F2421] text-white border-[#1F2421] dark:bg-[#D45278] dark:border-[#D45278] shadow-sm'
                               : 'bg-white dark:bg-[#1E2320] text-[#374151] dark:text-[#D1D8D3] border-[#E5E0D8] dark:border-[#2D332F] hover:border-[#C74169]'
@@ -295,7 +295,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 type="button"
                 onClick={handleWhatsAppOrder}
                 disabled={!product.inStock || !selectedVariant || selectedVariant.stock <= 0}
-                className={`w-full py-3.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+                className={`product-detail-action w-full py-3.5 px-4 rounded-2xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                   product.inStock
                     ? 'bg-[#25D366] text-white hover:bg-[#20BA57] shadow-md'
                     : 'bg-gray-100 dark:bg-[#222724] text-gray-400 dark:text-gray-600 cursor-not-allowed'
