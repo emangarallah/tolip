@@ -33,9 +33,9 @@ export const Footer: React.FC<FooterProps> = ({
   const t = translations[language];
 
   return (
-    <footer className="bg-[#FAF8F5] dark:bg-[#121513] border-t border-[#EFE9E2] dark:border-[#222724] text-[#4A4E4B] dark:text-[#A8B0AA] text-start pt-16 pb-12 transition-colors duration-200">
+    <footer className="bg-[#FAF8F5] dark:bg-[#121513] border-t border-[#EFE9E2] dark:border-[#222724] text-[#4A4E4B] dark:text-[#A8B0AA] text-start pt-10 pb-8 sm:pt-16 sm:pb-12 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-3 gap-x-3 gap-y-8 md:grid-cols-2 lg:grid-cols-5 lg:gap-8 pb-12 border-b border-[#EAE3DC] dark:border-[#262C28]">
+        <div className="grid grid-cols-3 gap-x-4 gap-y-10 md:grid-cols-2 lg:grid-cols-5 lg:gap-8 pb-8 sm:pb-12 border-b border-[#EAE3DC] dark:border-[#262C28]">
           {/* Column 1 & 2: Brand Story & Official Contacts */}
           <div className="col-span-3 min-w-0 space-y-5 md:col-span-2 lg:col-span-2">
             <TulipLogo customLogoUrl={settings.logoUrl} size="lg" letterMark />
@@ -152,16 +152,16 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 3: Categories Links */}
-          <div className="min-w-0 space-y-4">
-            <h4 className="min-h-9 text-[11px] sm:text-xs font-bold uppercase tracking-wider leading-5 break-words text-[#1F2421] dark:text-white">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+            <h4 className="min-h-10 text-[10px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-5 whitespace-normal text-[#1F2421] dark:text-white">
               {t.storeCategories}
             </h4>
-            <ul className="space-y-2.5 text-[11px] sm:text-xs">
+            <ul className="space-y-3 text-[10px] sm:space-y-2.5 sm:text-xs">
               {categories.map((cat) => (
                 <li key={cat.id}>
                   <button
                     onClick={() => onNavigate('products', cat.id)}
-                    className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                    className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                   >
                     {cat.name}
                   </button>
@@ -171,15 +171,15 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 4: Quick Navigation Links */}
-          <div className="min-w-0 space-y-4">
-            <h4 className="min-h-9 text-[11px] sm:text-xs font-bold uppercase tracking-wider leading-5 break-words text-[#1F2421] dark:text-white">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+            <h4 className="min-h-10 text-[10px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-5 whitespace-normal text-[#1F2421] dark:text-white">
               {t.quickLinks}
             </h4>
-            <ul className="space-y-2.5 text-[11px] sm:text-xs">
+            <ul className="space-y-3 text-[10px] sm:space-y-2.5 sm:text-xs">
               <li>
                 <button
                   onClick={() => onNavigate('home')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.home}
                 </button>
@@ -187,7 +187,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onNavigate('products')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.allProducts}
                 </button>
@@ -195,7 +195,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onNavigate('categories')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.categories}
                 </button>
@@ -203,7 +203,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onNavigate('offers')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {language === 'ar' ? 'العروض' : 'Offers'}
                 </button>
@@ -211,7 +211,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onOpenPolicy('about')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.about}
                 </button>
@@ -221,7 +221,7 @@ export const Footer: React.FC<FooterProps> = ({
                   href={settings.whatsappOfficialLink || `https://wa.me/967${settings.whatsappPhone}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-7 w-full flex-wrap items-center gap-1 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#25D366] dark:hover:text-[#42E67D] transition-colors"
+                  className="flex min-h-7 w-full flex-wrap items-center gap-1.5 text-start leading-6 whitespace-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#25D366] dark:hover:text-[#42E67D] transition-colors"
                 >
                   <span>{t.storeWhatsApp}</span>
                   <ArrowUpRight className="w-3 h-3" />
@@ -231,15 +231,15 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 5: Store Policies */}
-          <div className="min-w-0 space-y-4">
-            <h4 className="min-h-9 text-[11px] sm:text-xs font-bold uppercase tracking-wider leading-5 break-words text-[#1F2421] dark:text-white">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
+            <h4 className="min-h-10 text-[10px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-5 whitespace-normal text-[#1F2421] dark:text-white">
               {t.storePolicies}
             </h4>
-            <ul className="space-y-2.5 text-[11px] sm:text-xs">
+            <ul className="space-y-3 text-[10px] sm:space-y-2.5 sm:text-xs">
               <li>
                 <button
                   onClick={() => onOpenPolicy('delivery')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.deliveryPolicy}
                 </button>
@@ -247,7 +247,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onOpenPolicy('return')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.returnPolicy}
                 </button>
@@ -255,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   onClick={() => onOpenPolicy('privacy')}
-                  className="block w-full min-h-7 text-start leading-5 break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="block w-full min-h-7 text-start leading-6 whitespace-normal break-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.privacyPolicy}
                 </button>
@@ -274,18 +274,18 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* App installation at the bottom of the footer */}
-        <div className="flex justify-center pt-8">
+        <div className="flex justify-center pt-6 sm:pt-8">
           <PWAInstallButton className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E9D5DE] bg-[#FFF0F5] px-5 text-sm font-bold text-[#A52E58] transition-colors hover:bg-[#FBE0EA] dark:border-[#50303B] dark:bg-[#2B1720] dark:text-[#F0A8C1] dark:hover:bg-[#3A1D29]" />
         </div>
 
         {/* Footer Bottom Line */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C938E] dark:text-[#78827A]">
-          <p>
+        <div className="mt-6 flex flex-col items-center gap-2.5 border-t border-[#EAE3DC] pt-5 text-[10px] leading-6 text-[#8C938E] dark:border-[#262C28] dark:text-[#78827A] sm:mt-8 sm:flex-row sm:justify-between sm:gap-4 sm:pt-6 sm:text-xs">
+          <p className="w-full max-w-full px-1 text-center leading-6 sm:w-auto sm:px-0 sm:text-start" dir="auto">
             {t.allRightsReserved.replace('{year}', String(new Date().getFullYear()))}
           </p>
-          <p className="flex items-center gap-1">
+          <p className="flex max-w-full items-center justify-center gap-2 text-center leading-6 sm:justify-end sm:text-start">
             <span>{t.footerLoveNote}</span>
-            <Heart className="w-3.5 h-3.5 text-[#C74169] dark:text-[#E06287] fill-[#C74169] dark:fill-[#E06287]" />
+            <Heart className="h-3.5 w-3.5 shrink-0 text-[#C74169] dark:text-[#E06287] fill-[#C74169] dark:fill-[#E06287]" />
           </p>
         </div>
       </div>
