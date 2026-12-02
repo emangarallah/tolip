@@ -21,6 +21,7 @@ import { Hero } from './components/Hero.tsx';
 import { CategoriesSection } from './components/CategoriesSection.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { ProductCardSkeleton } from './components/ProductCardSkeleton.tsx';
+import { ProductDetailSkeleton } from './components/ProductDetailSkeleton.tsx';
 import type { PolicyType } from './components/PolicyModal.tsx';
 const ProductDetailPage = lazy(() => import('./components/ProductDetailPage.tsx').then(({ ProductDetailPage }) => ({ default: ProductDetailPage })));
 const CheckoutModal = lazy(() => import('./components/CheckoutModal.tsx').then(({ CheckoutModal }) => ({ default: CheckoutModal })));
@@ -1158,7 +1159,7 @@ export default function App() {
       </>
 
       {selectedProduct && (
-        <Suspense fallback={<div className="product-detail-modal-backdrop"><div className="product-detail-loading">{language === 'ar' ? 'جارٍ تحميل المنتج...' : 'Loading product...'}</div></div>}>
+        <Suspense fallback={<ProductDetailSkeleton language={language} />}>
           <ProductDetailPage
             product={selectedProduct}
             similarProducts={similarProducts}
