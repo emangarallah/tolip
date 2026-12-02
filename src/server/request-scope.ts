@@ -10,7 +10,7 @@ export function getRequiredStoreDataSections(
   const scopes = new Set<StoreDataSection>(['adminUser']);
   const paginated = hasPaginationQuery(query);
 
-  if (path.startsWith('/api/seo/')) {
+  if (path === '/api/seo-sitemap' || path.startsWith('/api/seo/')) {
     // SEO pages and the sitemap read only active catalog products and categories.
     scopes.add('categories');
     scopes.add('products');
