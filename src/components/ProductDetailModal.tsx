@@ -49,12 +49,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [selectedImageIdx, setSelectedImageIdx] = useState<number>(0);
+  const [mobileSection, setMobileSection] = useState<'product' | 'reviews' | 'similar'>('product');
 
   useEffect(() => {
     if (!product) return;
     setSelectedVariantId(product.variants[0]?.id || '');
     setQuantity(1);
     setSelectedImageIdx(0);
+    setMobileSection('product');
     modalScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product?.id]);
 
@@ -116,16 +118,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </button>
         </header>
 
+        <nav aria-label={isArabic ? 'أقسام تفاصيل المنتج' : 'Product detail sections'} className="flex shrink-0 items-center gap-1 border-b border-[#F0E8E4] bg-[#FFFEFC] px-2 py-1.5 dark:border-[#2B332E] dark:bg-[#151A17] sm:hidden">
+          <button type="button" onClick={() => setMobileSection('product')} aria-pressed={mobileSection === 'product'} className={mobileSection === 'product' ? 'min-h-8 flex-1 rounded-lg bg-[#C74169] px-2 text-[10px] font-bold text-white' : 'min-h-8 flex-1 rounded-lg px-2 text-[10px] font-bold text-[#746A64] dark:text-[#B7C0B9]'}>{isArabic ? 'المنتج' : 'Product'}</button>
+          <button type="button" onClick={() => setMobileSection('reviews')} aria-pressed={mobileSection === 'reviews'} className={mobileSection === 'reviews' ? 'min-h-8 flex-1 rounded-lg bg-[#C74169] px-2 text-[10px] font-bold text-white' : 'min-h-8 flex-1 rounded-lg px-2 text-[10px] font-bold text-[#746A64] dark:text-[#B7C0B9]'}>{isArabic ? 'التقييمات' : 'Reviews'}</button>
+          {similarProducts.length > 0 && <button type="button" onClick={() => setMobileSection('similar')} aria-pressed={mobileSection === 'similar'} className={mobileSection === 'similar' ? 'min-h-8 flex-1 rounded-lg bg-[#C74169] px-2 text-[10px] font-bold text-white' : 'min-h-8 flex-1 rounded-lg px-2 text-[10px] font-bold text-[#746A64] dark:text-[#B7C0B9]'}>{isArabic ? 'منتجات مشابهة' : 'Similar'}</button>}
+        </nav>
+
         <div
           ref={modalScrollRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          className="min-h-0 flex-1 overflow-hidden overscroll-contain sm:overflow-y-auto"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          <div className="grid grid-cols-1 lg:grid-cols-2">
+          <div className={mobileSection === 'product' ? 'grid h-full min-h-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:h-auto sm:min-h-0 sm:grid-cols-1 lg:grid-cols-2' : 'hidden sm:grid sm:grid-cols-1 lg:grid-cols-2'}>
             {/* Product gallery */}
-            <div className="min-w-0 border-b border-[#F0E8E4] bg-[radial-gradient(ellipse_at_top,_#FFF7F4_0%,_#F8F3EE_72%)] p-2 dark:border-[#2B332E] dark:bg-[radial-gradient(ellipse_at_top,_#202722_0%,_#171C19_72%)] sm:p-6 lg:border-b-0 lg:border-e lg:p-8">
-              <div className="mx-auto max-w-[600px]">
-                <div className="group relative aspect-[16/7] max-h-[132px] overflow-hidden rounded-xl border border-white/80 bg-white/75 shadow-[0_8px_24px_rgba(77,53,43,0.07)] dark:border-[#303833] dark:bg-[#1D2420] sm:aspect-square sm:max-h-none sm:rounded-[1.75rem]">
+            <div className="min-h-0 min-w-0 overflow-hidden border-b border-[#F0E8E4] bg-[radial-gradient(ellipse_at_top,_#FFF7F4_0%,_#F8F3EE_72%)] p-1.5 dark:border-[#2B332E] dark:bg-[radial-gradient(ellipse_at_top,_#202722_0%,_#171C19_72%)] sm:overflow-visible sm:p-6 lg:border-b-0 lg:border-e lg:p-8">
+              <div className="relative mx-auto max-w-[600px]">
+                <div className="grid grid-cols-2 gap-1.5 sm:hidden">
+                  {(galleryImages.length > 0 ? galleryImages.slice(0, 4) : ['/images/tolip-logo.png']).map((image, index) => (
+                    <button key={'mobile-gallery-' + index} type="button" onClick={() => setSelectedImageIdx(index)} aria-label={isArabic ? 'عرض الصورة رقم ' + (index + 1) : 'Show image ' + (index + 1)} aria-pressed={selectedImageIdx === index} className={selectedImageIdx === index ? 'relative aspect-square min-w-0 overflow-hidden rounded-lg border border-[#C74169] bg-white ring-1 ring-[#C74169]/40 dark:border-[#E97898]' : 'relative aspect-square min-w-0 overflow-hidden rounded-lg border border-white/80 bg-white dark:border-[#303833] dark:bg-[#1D2420]'}>
+                      <img src={image} alt={product.name} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" className="h-full w-full object-cover object-center" onError={(event) => { (event.currentTarget as HTMLImageElement).src = '/images/tolip-logo.png'; }} />
+                      {galleryImages.length > 4 && index === 3 && <span className="absolute inset-0 grid place-items-center bg-black/45 text-sm font-black text-white">+{galleryImages.length - 3}</span>}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => onToggleFavorite(product)} aria-label={isFavorite ? (isArabic ? 'إزالة من المفضلة' : 'Remove from favorites') : (isArabic ? 'إضافة إلى المفضلة' : 'Add to favorites')} aria-pressed={isFavorite} className={isFavorite ? 'absolute end-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/70 bg-[#FFF0F4] text-[#C74169] shadow-md sm:hidden' : 'absolute end-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/70 bg-white/90 text-[#655A55] shadow-md sm:hidden'}><Heart className={isFavorite ? 'h-4 w-4 fill-current' : 'h-4 w-4'} /></button>
+                <div className="group relative mt-0 hidden aspect-square max-h-none overflow-hidden rounded-xl border border-white/80 bg-white/75 shadow-[0_8px_24px_rgba(77,53,43,0.07)] dark:border-[#303833] dark:bg-[#1D2420] sm:block sm:rounded-[1.75rem]">
                   <img
                     src={activeImage}
                     alt={product.name}
@@ -162,7 +179,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </div>
 
                 {galleryImages.length > 1 && (
-                  <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:mt-3 sm:gap-2.5 sm:pb-2" aria-label={isArabic ? 'صور المنتج' : 'Product images'}>
+                  <div className="mt-2 hidden gap-2 overflow-x-auto pb-1 sm:mt-3 sm:flex sm:gap-2.5 sm:pb-2" aria-label={isArabic ? 'صور المنتج' : 'Product images'}>
                     {galleryImages.map((image, index) => (
                       <button
                         key={`${image}-${index}`}
@@ -199,8 +216,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             {/* Product information and purchase controls */}
-            <div className="flex min-w-0 flex-col bg-[#FFFEFC] dark:bg-[#151A17]">
-              <div className="space-y-2.5 p-3 sm:space-y-6 sm:p-7 lg:p-8">
+            <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#FFFEFC] dark:bg-[#151A17]">
+              <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2 sm:space-y-6 sm:overflow-visible sm:p-7 lg:p-8">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {product.categoryName && (
@@ -221,11 +238,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
 
                   <div>
-                    <h1 id="product-detail-title" className="text-lg font-black leading-tight tracking-tight text-[#27211F] dark:text-white sm:text-3xl">
+                    <h1 id="product-detail-title" className="text-sm font-black leading-tight tracking-tight text-[#27211F] dark:text-white sm:text-3xl">
                       {product.name}
                     </h1>
                     {product.description && (
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-[#716963] dark:text-[#AAB4AD] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-7 sm:text-[15px]">
+                      <p className="mt-1 line-clamp-2 text-[9px] leading-3.5 text-[#716963] dark:text-[#AAB4AD] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-7 sm:text-[15px]">
                         {product.description}
                       </p>
                     )}
@@ -307,7 +324,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   {selectedRegionalPrices.length > 0 ? (
                     <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                       {selectedRegionalPrices.map(({ label, value, originalValue }) => (
-                        <div key={label} className="min-w-0 rounded-xl border border-[#EFE7E1] bg-[#FAF7F3] p-1.5 dark:border-[#343D37] dark:bg-[#202722] sm:rounded-2xl sm:p-3">
+                        <div key={label} className="min-w-0 rounded-lg border border-[#EFE7E1] bg-[#FAF7F3] p-1 dark:border-[#343D37] dark:bg-[#202722] sm:rounded-2xl sm:p-3">
                           <span className="block text-[9px] font-bold text-[#8A8079] dark:text-[#A4AEA6] sm:text-[10px]">
                             {label}
                           </span>
@@ -335,7 +352,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   )}
                 </section>
 
-                <section className="flex items-center justify-between gap-2 rounded-xl border border-[#EFE7E1] bg-[#FCFAF7] p-2 dark:border-[#343D37] dark:bg-[#1C231E] sm:gap-3 sm:rounded-2xl sm:p-3.5">
+                <section className="flex items-center justify-between gap-2 rounded-lg border border-[#EFE7E1] bg-[#FCFAF7] p-1.5 dark:border-[#343D37] dark:bg-[#1C231E] sm:gap-3 sm:rounded-2xl sm:p-3.5">
                   <div className="min-w-0">
                     <h2 className="text-xs font-extrabold text-[#302923] dark:text-white sm:text-sm">{t.quantityRequired}</h2>
                     <p className="mt-1 hidden text-[10px] text-[#8C817A] dark:text-[#9BA69E] sm:block">
@@ -348,11 +365,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                       disabled={quantity <= 1}
                       aria-label={isArabic ? 'تقليل الكمية' : 'Decrease quantity'}
-                      className="grid h-8 w-8 place-items-center rounded-full sm:h-10 sm:w-10 text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
+                      className="grid h-6 w-6 place-items-center rounded-full sm:h-10 sm:w-10 text-[#4E4540] transition hover:bg-[#FFF0F4] hover:text-[#C74169] disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#E0E7E1] dark:hover:bg-[#302229] dark:hover:text-[#F095B0]"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span aria-live="polite" className="min-w-[2rem] text-center text-base font-black tabular-nums text-[#302923] dark:text-white">
+                    <span aria-live="polite" className="min-w-[1.5rem] text-center text-xs font-black tabular-nums text-[#302923] dark:text-white">
                       {quantity}
                     </span>
                     <button
@@ -394,8 +411,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 )}
 
                 {(product.usageInstructions || (product.features && product.features.length > 0)) && (
-                  <details className="rounded-xl border border-[#EBE5DD] bg-[#F9F6F1] px-3 py-2.5 dark:border-[#343D37] dark:bg-[#202722] sm:hidden">
-                    <summary className="cursor-pointer list-none text-xs font-extrabold text-[#302923] marker:hidden dark:text-white">
+                  <details className="rounded-lg border border-[#EBE5DD] bg-[#F9F6F1] px-2 py-1.5 dark:border-[#343D37] dark:bg-[#202722] sm:hidden">
+                    <summary className="cursor-pointer list-none text-[10px] font-extrabold text-[#302923] marker:hidden dark:text-white">
                       {isArabic ? 'طريقة الاستخدام ومميزات المنتج' : 'How to use & product features'}
                     </summary>
                     {product.usageInstructions && (
@@ -418,7 +435,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </div>
 
               {/* The order action stays easy to find without covering product information. */}
-              <div className="sticky bottom-0 z-20 mt-auto border-t border-[#F0E8E4] bg-[#FFFEFC]/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:px-7 sm:py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-8">
+              <div className="z-20 mt-auto shrink-0 border-t border-[#F0E8E4] bg-[#FFFEFC]/95 px-2 py-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-[#2B332E] dark:bg-[#151A17]/95 sm:sticky sm:bottom-0 sm:px-7 sm:py-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-8">
                 <button
                   type="button"
                   onClick={handleWhatsAppOrder}
@@ -432,19 +449,21 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <MessageCircle className="h-5 w-5" />
                   <span>{canOrder ? t.orderNowViaWhatsApp : t.outOfStockNow}</span>
                 </button>
-                <p className="mt-1 text-center text-[9px] leading-4 text-[#8A817B] dark:text-[#9BA69E] sm:mt-2.5 sm:text-[10px] sm:leading-5">
+                <p className="mt-0.5 text-center text-[8px] leading-3 text-[#8A817B] dark:text-[#9BA69E] sm:mt-2.5 sm:text-[10px] sm:leading-5">
                   {t.codDisclaimer}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="border-t border-[#F0E8E4] bg-white dark:border-[#2B332E] dark:bg-[#151A17]">
-            <ProductReviews productId={product.id} language={language} />
+          <div className={mobileSection === 'reviews' ? 'block h-full min-h-0 overflow-y-auto sm:block' : 'hidden sm:block'} >
+            <div className="border-t border-[#F0E8E4] bg-white dark:border-[#2B332E] dark:bg-[#151A17]">
+              <ProductReviews productId={product.id} language={language} />
+            </div>
           </div>
 
           {similarProducts.length > 0 && (
-            <section className="border-t border-[#F0E8E4] bg-[#FAF7F3] p-4 dark:border-[#2B332E] dark:bg-[#171D19] sm:p-7 lg:p-8">
+            <section className={mobileSection === 'similar' ? 'block h-full min-h-0 overflow-y-auto sm:block border-t border-[#F0E8E4] bg-[#FAF7F3] p-4 dark:border-[#2B332E] dark:bg-[#171D19] sm:p-7 lg:p-8' : 'hidden sm:block border-t border-[#F0E8E4] bg-[#FAF7F3] p-4 dark:border-[#2B332E] dark:bg-[#171D19] sm:p-7 lg:p-8'}>
               <div className="mb-4 flex items-end justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#B47789] dark:text-[#D989A3]">
