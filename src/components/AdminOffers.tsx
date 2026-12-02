@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Edit, Trash2, Save, X, Tag, Search, Upload } from 'lucide-react';
 import type { Product, StoreOffer, OfferType, OfferCurrency } from '../types/store.ts';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.tsx';
+import { AdminTabSkeleton } from './AdminTabSkeleton.tsx';
 
 interface Props {
   token: string;
@@ -127,7 +128,7 @@ export const AdminOffers: React.FC<Props> = ({
     {!editing && (
     <>
     {offersError && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{offersError}</div>}
-    {offersLoading && offers.length === 0 && <div className="rounded-xl border border-[#EFE9E2] bg-white p-5 text-center text-sm text-gray-500">جارٍ تحميل العروض والخصومات...</div>}
+    {offersLoading && offers.length === 0 && <AdminTabSkeleton variant="rows" />}
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h3 className="text-lg font-bold">إدارة العروض والخصومات</h3><p className="mt-1 text-xs text-gray-500">أنشئي العروض وحددي المنتجات ومدة نشرها.</p></div>
       <button onClick={()=>startEdit()} className="inline-flex items-center gap-2 rounded-xl bg-[#C74169] px-4 py-2.5 text-sm font-bold text-white"><Plus className="h-4 w-4"/> عرض جديد</button>
