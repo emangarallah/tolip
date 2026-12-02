@@ -575,3 +575,12 @@ html.dark :where(button, a, input, select, textarea, [role="button"]):focus-visi
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Keep product titles compact on touch devices, including Android Chrome desktop mode. */
+@media (pointer: coarse) and (max-device-width: 1024px) {
+  .product-card-title {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+}
