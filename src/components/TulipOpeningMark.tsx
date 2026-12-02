@@ -12,16 +12,16 @@ export const TulipOpeningMark: React.FC<{ className?: string }> = ({ className =
     <motion.span
       aria-hidden="true"
       className="tulip-opening-aura"
-      animate={{ opacity: [0.18, 0.3, 0.18], scale: [0.96, 1.04, 0.96] }}
-      transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+      animate={{ opacity: [0.12, 0.2, 0.12], scale: [0.99, 1.02, 0.99] }}
+      transition={{ duration: 12, repeat: 0, ease: "easeInOut", delay: 0.8 }}
     />
     <motion.img
       src="/images/tolip-logo.png"
       alt="شعار توليب للعناية بالبشرة والجسم"
       className={`${className} tulip-opening-logo`}
       animate={{
-        y: [0, -2.5, 0],
-        scale: [1, 1.015, 1],
+        y: [0, -2, 0],
+        scale: [1, 1.012, 1],
       }}
       transition={{
         y: { duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 },
@@ -42,8 +42,8 @@ export const TulipOpeningMark: React.FC<{ className?: string }> = ({ className =
     <motion.span
       aria-hidden="true"
       className="tulip-opening-shimmer"
-      animate={{ x: ['-130%', '360%'], opacity: [0, 0.3, 0] }}
-      transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 12, ease: "easeInOut", delay: 2 }}
+      animate={{ x: ['-130%', '360%'], opacity: [0, 0.26, 0] }}
+      transition={{ duration: 1.8, repeat: 0, ease: "easeInOut", delay: 1.8 }}
     />
   </motion.span>
 );
