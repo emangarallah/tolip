@@ -166,7 +166,7 @@ router.get('/api/products', async (req: Request, res: Response) => {
 router.get('/api/products/:id', (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const product = db.getProductById(req.params.id);
+    const product = db.getProductById(req.params.id) || db.getProducts().find((item) => item.slug === req.params.id);
     if (!product || (!product.isActive && !getAdminPayload(req))) {
       res.status(404).json({ error: 'المنتج غير موجود' });
       return;
