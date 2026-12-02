@@ -57,13 +57,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onBack();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [onBack]);
+
   const selectedVariant: ProductVariant | undefined =
     product.variants.find((variant) => variant.id === selectedVariantId) || product.variants[0];
   const regionalPrices = getRegionalPrices(selectedVariant);
   const available = Boolean(product.inStock && selectedVariant && selectedVariant.stock > 0);
   const images = product.images?.filter(Boolean) || [];
   const currentImage = images[selectedImageIdx] || images[0] || '/images/tolip-logo.png';
-  const backIcon = isArabic ? <ArrowRight className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />;
 
   const handleOrder = () => {
     if (!available || !selectedVariant) return;
@@ -79,17 +86,31 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         : (isArabic ? 'منتجات مشابهة' : 'Similar products');
 
   return (
-    <main className="product-detail-page" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div
+      className="product-detail-modal-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onBack();
+      }}
+    >
+    <main
+      className="product-detail-page"
+      dir={isArabic ? 'rtl' : 'ltr'}
+      role="dialog"
+      aria-modal="true"
+      aria-label={product.name}
+      tabIndex={-1}
+    >
       <header className="product-detail-header">
-        <button type="button" onClick={onBack} className="product-detail-back" aria-label={isArabic ? 'العودة للمتجر' : 'Back to store'}>
-          {backIcon}
-          <span>{isArabic ? 'العودة للمتجر' : 'Back to store'}</span>
+        <button
+          type="button"
+          onClick={onBack}
+          className="product-detail-back product-detail-close"
+          aria-label={isArabic ? 'إغلاق تفاصيل المنتج' : 'Close product details'}
+          title={isArabic ? 'إغلاق' : 'Close'}
+        >
+          <X className="h-5 w-5" />
         </button>
-
-        <div className="product-detail-brand" aria-label="Tulip Store">
-          <img src="/images/tolip-logo.png" alt="" />
-          <span>{isArabic ? 'متجر توليب' : 'Tulip Store'}</span>
-        </div>
 
         <button
           type="button"
@@ -316,6 +337,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </div>
       )}
     </main>
+    </div>
   );
 };
 
