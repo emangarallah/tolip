@@ -60,11 +60,11 @@
     },
     {
       "source": "/products/:slug",
-      "destination": "/api/products/seo/products/:slug"
+      "destination": "/api/products/:slug?__seo=product"
     },
     {
       "source": "/categories/:slug",
-      "destination": "/api/products/seo/categories/:slug"
+      "destination": "/api/categories/:slug?__seo=category"
     }
   ]
 }
