@@ -65,8 +65,8 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                 initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.12 }}
-                whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.975, y: -2, transition: { duration: 0.16, ease: "easeOut" } }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.99, y: -1, transition: { duration: 0.16, ease: "easeOut" } }}
                 transition={{ duration: 0.38, ease: "easeOut" }}
                 onClick={() => onSelectCategory(category.id)}
                 className={`group cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-[#191D1A] border transition-all duration-300 active:border-[#C74169] active:ring-2 active:ring-[#C74169]/20 active:shadow-lg flex flex-col justify-between text-start ${
@@ -84,7 +84,7 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 group-active:scale-105"
-                    whileTap={{ scale: 1.07 }}
+                    whileTap={{ scale: 1.035 }}
                     transition={{ duration: 0.32, ease: "easeOut" }}
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
