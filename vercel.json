@@ -56,7 +56,7 @@
   "rewrites": [
     {
       "source": "/seo-sitemap.xml",
-      "destination": "/api/products/seo/sitemap"
+      "destination": "/api/seo-sitemap"
     },
     {
       "source": "/products/:slug",
