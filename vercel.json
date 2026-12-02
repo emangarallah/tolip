@@ -56,15 +56,15 @@
   "rewrites": [
     {
       "source": "/seo-sitemap.xml",
-      "destination": "/api/seo/sitemap"
+      "destination": "/api/products/seo/sitemap"
     },
     {
       "source": "/products/:slug",
-      "destination": "/api/seo/products/:slug"
+      "destination": "/api/products/seo/products/:slug"
     },
     {
       "source": "/categories/:slug",
-      "destination": "/api/seo/categories/:slug"
+      "destination": "/api/products/seo/categories/:slug"
     }
   ]
 }

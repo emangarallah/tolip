@@ -110,7 +110,7 @@ function makeProductSchema(product: any, url: string, images: string[]) {
   };
 }
 
-router.get('/api/seo/products/:slug', async (req: Request, res: Response) => {
+router.get('/api/products/seo/products/:slug', async (req: Request, res: Response) => {
   try {
     const product = db.getProductById(req.params.slug) || db.getProducts().find((item) => item.slug === req.params.slug);
     if (!product || !product.isActive) {
@@ -143,7 +143,7 @@ router.get('/api/seo/products/:slug', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/api/seo/categories/:slug', async (req: Request, res: Response) => {
+router.get('/api/products/seo/categories/:slug', async (req: Request, res: Response) => {
   try {
     const category = db.getCategories().find((item) => item.slug === req.params.slug);
     if (!category) {
@@ -190,7 +190,7 @@ router.get('/api/seo/categories/:slug', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/api/seo/sitemap', (_req: Request, res: Response) => {
+router.get('/api/products/seo/sitemap', (_req: Request, res: Response) => {
   try {
     const products = db.getProducts();
     const categories = db.getCategories();
