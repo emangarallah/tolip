@@ -112,7 +112,7 @@ function makeProductSchema(product: any, url: string, images: string[]) {
 
 router.get('/api/seo/products/:slug', async (req: Request, res: Response) => {
   try {
-    const product = db.getProductById(req.params.slug);
+    const product = db.getProductById(req.params.slug) || db.getProducts().find((item) => item.slug === req.params.slug);
     if (!product || !product.isActive) {
       res.status(404).setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.type('html').send('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow"><title>المنتج غير موجود | متجر توليب</title></head><body><h1>المنتج غير موجود</h1></body></html>');
