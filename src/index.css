@@ -749,6 +749,33 @@ html.dark .product-detail-brand { color: #E9A1B7; }
   overflow: hidden;
 }
 
+/* Desktop product details: keep the image physically on the right and the information on the left. */
+@media (min-width: 768px) and (pointer: fine) {
+  .product-detail-layout {
+    direction: ltr;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+    grid-template-areas: "content gallery";
+  }
+
+  .product-detail-gallery {
+    grid-area: gallery;
+  }
+
+  .product-detail-content {
+    grid-area: content;
+  }
+
+  .product-detail-page[dir="rtl"] .product-detail-gallery,
+  .product-detail-page[dir="rtl"] .product-detail-content {
+    direction: rtl;
+  }
+
+  .product-detail-page[dir="ltr"] .product-detail-gallery,
+  .product-detail-page[dir="ltr"] .product-detail-content {
+    direction: ltr;
+  }
+}
+
 .product-detail-gallery {
   display: flex;
   flex-direction: column;
