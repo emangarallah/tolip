@@ -96,7 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-xs font-bold text-[#202521] shadow-lg backdrop-blur">
             <Eye className="h-4 w-4" />
             {t.viewDetails}
