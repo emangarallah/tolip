@@ -584,3 +584,18 @@ html.dark :where(button, a, input, select, textarea, [role="button"]):focus-visi
     line-height: 1.35;
   }
 }
+
+/* Softer typography for storefront headings on phones, including Android Chrome desktop mode. */
+@media (max-width: 767px), (pointer: coarse) and (max-device-width: 1024px) {
+  :where(h1, h2) {
+    font-weight: 600 !important;
+  }
+
+  :where(h3, h4, h5, h6) {
+    font-weight: 500 !important;
+  }
+
+  .product-card-title {
+    font-weight: 500 !important;
+  }
+}
