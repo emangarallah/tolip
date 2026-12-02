@@ -599,3 +599,16 @@ html.dark :where(button, a, input, select, textarea, [role="button"]):focus-visi
     font-weight: 500 !important;
   }
 }
+
+/* Lighter product prices and shopping action labels on mobile/touch screens. */
+@media (max-width: 767px), (pointer: coarse) and (max-device-width: 1024px) {
+  .product-card-price,
+  .product-detail-price {
+    font-weight: 600 !important;
+  }
+
+  .product-card-action,
+  .product-detail-action {
+    font-weight: 500 !important;
+  }
+}
