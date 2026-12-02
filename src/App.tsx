@@ -792,7 +792,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                     {homeShowcaseProducts.slice(0, 4).map((product) => (
                       <ProductCard
                         key={product.id}
@@ -928,7 +928,7 @@ export default function App() {
 
             {/* Products Grid */}
             {catalogLoading ? (
-              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6" aria-label={language === 'ar' ? 'جارٍ تحميل المنتجات' : 'Loading products'}>
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4" aria-label={language === 'ar' ? 'جارٍ تحميل المنتجات' : 'Loading products'}>
                 {Array.from({ length: 8 }, (_, index) => <ProductCardSkeleton key={index} />)}
               </div>
             ) : sortedProducts.length === 0 ? (
@@ -959,7 +959,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                 {sortedProducts.map((product) => (
                   <ProductCard
                         key={product.id}
