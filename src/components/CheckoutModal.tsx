@@ -423,7 +423,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <select
                     required
                     value={selectedCurrency}
-                    onChange={(e) => setSelectedCurrency(e.target.value as OrderCurrency | '')}
+                    onChange={(e) => {
+                      const nextCurrency = e.target.value as OrderCurrency | '';
+                      setSelectedCurrency(nextCurrency);
+                      if (nextCurrency === 'sar') {
+                        setCountryCode('SA');
+                        setCity(SAUDI_REGIONS[0]);
+                        setCustomCity('');
+                      }
+                    }}
                     className="w-full px-3 py-2.5 rounded-xl border border-[#D9D2C9] dark:border-[#2D332F] text-xs bg-white dark:bg-[#1E2320] text-[#1F2421] dark:text-white"
                   >
                     <option value="" disabled>اختر عملة سعر المنتج</option>
