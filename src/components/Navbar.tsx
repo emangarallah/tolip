@@ -191,6 +191,28 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </div>
         </div>
+        {/* Always-visible phone navigation tabs */}
+        <nav
+          className="tolip-navbar-mobile-links flex items-center gap-1.5 overflow-x-auto py-2 md:hidden"
+          aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}
+        >
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNavClick(item.id)}
+              aria-current={activeTab === item.id ? 'page' : undefined}
+              style={{ fontFamily: "'Cairo', sans-serif", fontWeight: 600 }}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] ${
+                activeTab === item.id
+                  ? 'bg-[#FFF0F4] text-[#C74169] dark:bg-[#2B1720] dark:text-[#E98EAD]'
+                  : 'text-[#626B64] hover:bg-[#F7F4F0] dark:text-[#C6CEC8] dark:hover:bg-[#252C28]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
       </div>
 
       {/* Mobile drawer */}
