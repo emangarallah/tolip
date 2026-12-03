@@ -3110,6 +3110,24 @@ html.dark .product-detail-buybar {
   min-width: 0;
 }
 
+/* Phone navigation remains visible as a horizontally scrollable tab row. */
+.tolip-navbar-mobile-links {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.tolip-navbar-mobile-links::-webkit-scrollbar {
+  display: none;
+}
+
+.tolip-navbar-mobile-links > button {
+  flex: 0 0 auto;
+}
+
 .tolip-navbar-mobile-actions {
   flex: 0 0 auto;
 }
@@ -3133,6 +3151,22 @@ html.dark .product-detail-buybar {
 
   .tolip-navbar-menu {
     display: block !important;
+  }
+}
+
+/* Android browsers using desktop-site/tablet widths keep the header tabs visible. */
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .tolip-navbar-links {
+    display: flex !important;
+    gap: clamp(8px, 1vw, 12px) !important;
+  }
+
+  .tolip-navbar-desktop-actions {
+    display: flex !important;
+  }
+
+  .tolip-navbar-mobile-actions {
+    display: none !important;
   }
 }
 
