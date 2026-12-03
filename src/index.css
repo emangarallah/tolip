@@ -3417,7 +3417,7 @@ html.dark .product-detail-buybar {
     min-height: 36px !important;
     padding: 4px 2px !important;
     overflow: hidden !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
   }
 
   .product-card-details-button > svg {
@@ -3434,7 +3434,7 @@ html.dark .product-detail-buybar {
     line-height: 1.2 !important;
     letter-spacing: -0.035em !important;
     white-space: normal !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     overflow-wrap: normal !important;
     word-break: normal !important;
     text-overflow: clip !important;
