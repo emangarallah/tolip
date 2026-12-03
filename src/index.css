@@ -3154,22 +3154,6 @@ html.dark .product-detail-buybar {
   }
 }
 
-/* Android browsers using desktop-site/tablet widths keep the header tabs visible. */
-@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
-  .tolip-navbar-links {
-    display: flex !important;
-    gap: clamp(8px, 1vw, 12px) !important;
-  }
-
-  .tolip-navbar-desktop-actions {
-    display: flex !important;
-  }
-
-  .tolip-navbar-mobile-actions {
-    display: none !important;
-  }
-}
-
 @media (max-width: 380px) {
   .tolip-store-navbar > div > div {
     gap: 4px !important;
