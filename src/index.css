@@ -1690,7 +1690,6 @@ html.dark .product-detail-similar-grid small { color: #E89AB2; }
     flex-basis: clamp(118px, 23dvh, 160px);
   }
 
-  .product-detail-description,
   .product-detail-links,
   .product-detail-guarantee {
     display: none !important;
@@ -1794,7 +1793,6 @@ html.dark .product-detail-similar-grid small { color: #E89AB2; }
     flex-basis: clamp(108px, 19dvh, 142px);
   }
 
-  .product-detail-description,
   .product-detail-guarantee {
     display: none !important;
   }
@@ -2585,7 +2583,7 @@ html.dark .product-detail-category {
 .product-detail-title {
   color: #29252A;
   font-size: clamp(24px, 2.5vw, 36px);
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   letter-spacing: -.035em;
   line-height: 1.28;
 }
@@ -2942,7 +2940,6 @@ html.dark .product-detail-buybar {
     gap: 5px !important;
   }
 
-  .product-detail-description,
   .product-detail-guarantee {
     display: none;
   }
@@ -3632,4 +3629,23 @@ html.dark .product-detail-buybar {
   text-align: start;
   line-height: 1.75;
   text-wrap: pretty;
+}
+
+
+/* Product details: keep the full description visible on phones and Android desktop-site mode. */
+@media (max-width: 767px), (pointer: coarse) and (max-device-width: 1280px) {
+  .product-detail-page .product-detail-description {
+    display: block !important;
+    max-width: 100%;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset;
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    line-height: 1.6 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .product-detail-page .product-detail-title {
+    font-weight: 500 !important;
+  }
 }
