@@ -72,10 +72,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-12 max-h-[85vh] overflow-y-auto">
           {/* Gallery Column (Desktop 6 cols) */}
-          <div className="md:col-span-6 p-6 sm:p-8 bg-[#FAF7F3] dark:bg-[#131614] border-b md:border-b-0 md:border-e border-[#F0EBE6] dark:border-[#262C28] flex flex-col justify-between">
+          <div className="product-detail-modal-gallery md:col-span-6 p-6 sm:p-8 bg-[#FAF7F3] dark:bg-[#131614] border-b md:border-b-0 md:border-e border-[#F0EBE6] dark:border-[#262C28] flex flex-col justify-between">
             <div className="space-y-4">
               {/* Main Image */}
-              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E2320] shadow-sm border border-[#EFE9E2] dark:border-[#262C28]">
+              <div className="product-detail-modal-image relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E2320] shadow-sm border border-[#EFE9E2] dark:border-[#262C28]">
                 <img
                   src={
                     product.images[selectedImageIdx] ||
@@ -85,7 +85,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   alt={product.name}
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-all duration-300"
+                  className="product-detail-modal-main-image w-full h-full object-cover transition-all duration-300"
                 />
 
                 {/* Favorite Toggle */}
@@ -134,7 +134,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* Details & Purchase Module Column (Desktop 6 cols) */}
-          <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-white dark:bg-[#161917]">
+          <div className="product-detail-modal-content md:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6 bg-white dark:bg-[#161917]">
             <div className="space-y-4">
               {/* Category & Stock Indicator */}
               <div className="flex items-center justify-between text-xs">
@@ -156,7 +156,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </div>
 
               {/* Title */}
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1F2421] dark:text-white leading-tight">
+              <h2 className="product-detail-modal-title text-2xl sm:text-3xl font-extrabold text-[#1F2421] dark:text-white leading-tight">
                 {product.name}
               </h2>
 
@@ -290,7 +290,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </div>
 
             {/* Customer details are collected before opening WhatsApp. */}
-            <div className="pt-4 border-t border-[#F0EBE6] dark:border-[#262C28] space-y-3">
+            <div className="product-detail-modal-purchase pt-4 border-t border-[#F0EBE6] dark:border-[#262C28] space-y-3">
               <button
                 type="button"
                 onClick={handleWhatsAppOrder}
