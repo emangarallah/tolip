@@ -3441,3 +3441,62 @@ html.dark .product-detail-buybar {
     text-align: center !important;
   }
 }
+
+/* Final mobile product-card typography and single-line details action. */
+@media (max-width: 639px), (pointer: coarse) and (max-device-width: 1280px) {
+  .tolip-product-card :is(
+    [class*="font-extrabold"],
+    [class*="font-black"],
+    [class*="font-bold"],
+    [class*="font-semibold"]
+  ) {
+    font-weight: 500 !important;
+  }
+
+  .tolip-product-card .product-card-price {
+    font-weight: 600 !important;
+  }
+
+  .tolip-product-card .product-card-details-button {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    font-size: 8px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+  }
+
+  .tolip-product-card .product-card-details-button > svg {
+    display: block !important;
+    flex: 0 0 9px !important;
+    width: 9px !important;
+    height: 9px !important;
+  }
+
+  .tolip-product-card .product-card-details-button > span {
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 11px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+    text-overflow: clip !important;
+    font-size: 8px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.045em !important;
+    text-align: center !important;
+  }
+}
