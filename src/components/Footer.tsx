@@ -231,7 +231,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Column 5: Store Policies */}
-          <div className="col-span-2 min-w-0 space-y-2.5 sm:space-y-4 lg:col-span-1">
+          <div className="tolip-footer-policies col-span-2 min-w-0 space-y-2.5 sm:space-y-4 lg:col-span-1">
             <h4 className="min-h-0 text-[11px] sm:text-xs font-extrabold uppercase tracking-normal sm:tracking-wider leading-5 whitespace-normal text-[#1F2421] dark:text-white">
               {t.storePolicies}
             </h4>
@@ -239,7 +239,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li className="order-1 sm:order-1">
                 <button
                   onClick={() => onOpenPolicy('privacy')}
-                  className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="tolip-footer-policy-link flex w-full min-h-9 items-center py-1.5 text-start text-xs leading-6 whitespace-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.privacyPolicy}
                 </button>
@@ -247,7 +247,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li className="order-3 sm:order-2">
                 <button
                   onClick={() => onOpenPolicy('delivery')}
-                  className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="tolip-footer-policy-link flex w-full min-h-9 items-center py-1.5 text-start text-xs leading-6 whitespace-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.deliveryPolicy}
                 </button>
@@ -255,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li className="order-2 sm:order-3">
                 <button
                   onClick={() => onOpenPolicy('return')}
-                  className="block w-full min-h-8 py-1 text-start text-xs leading-5 whitespace-normal break-words text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
+                  className="tolip-footer-policy-link flex w-full min-h-9 items-center py-1.5 text-start text-xs leading-6 whitespace-normal text-[#616662] dark:text-[#A8B0AA] hover:text-[#C74169] dark:hover:text-[#E06287] transition-colors"
                 >
                   {t.returnPolicy}
                 </button>
