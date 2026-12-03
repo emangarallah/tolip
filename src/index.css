@@ -3616,3 +3616,20 @@ html.dark .product-detail-buybar {
     line-height: 1.6 !important;
   }
 }
+
+
+/* Store policy links: wrap only between words, never split Arabic words. */
+.tolip-store-footer .tolip-footer-policies :is(h4, li, li button, li button span) {
+  min-width: 0;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none;
+}
+
+.tolip-store-footer .tolip-footer-policies .tolip-footer-policy-link {
+  width: 100%;
+  white-space: normal;
+  text-align: start;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
