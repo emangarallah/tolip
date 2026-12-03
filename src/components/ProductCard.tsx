@@ -186,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             })}
           </div>
 
-          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-1">
             <motion.button
               type="button"
               onClick={() => onOrder(product)}
@@ -209,10 +209,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               whileTap={{ scale: 0.96 }}
               whileHover={{ y: -1 }}
               transition={{ type: 'spring', stiffness: 420, damping: 25 }}
-              className="product-card-action product-card-details-button flex min-h-10 min-w-0 w-full overflow-hidden flex-row items-center justify-center gap-1.5 rounded-full border border-[#E8C7D1] bg-white px-1 py-1.5 text-[9px] min-[420px]:text-[10px] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
+              className="product-card-action product-card-details-button flex min-h-10 min-w-0 w-full overflow-hidden lg:overflow-visible flex-row items-center justify-center gap-1.5 rounded-full border border-[#E8C7D1] bg-white px-1 py-1.5 text-[9px] min-[420px]:text-[10px] sm:min-h-10 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs font-semibold leading-tight text-[#A33F60] shadow-[0_2px_8px_rgba(163,63,96,0.07)] transition-colors duration-200 hover:border-[#D99AAF] hover:bg-[#FFF7F9] hover:shadow-[0_4px_12px_rgba(163,63,96,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C74169] focus-visible:ring-offset-2 dark:border-[#69404D] dark:bg-[#2A1C22] dark:text-[#F095B0] dark:hover:bg-[#35212A] dark:focus-visible:ring-offset-[#181C19]"
             >
               <Eye className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
-              <span className="min-w-0 max-w-full whitespace-nowrap overflow-hidden text-ellipsis text-center leading-[1.15]">{t.viewDetails}</span>
+              <span className="min-w-0 max-w-full whitespace-nowrap overflow-hidden text-ellipsis text-center leading-[1.15] lg:min-w-max lg:max-w-none lg:shrink-0 lg:overflow-visible lg:text-clip">{t.viewDetails}</span>
             </motion.button>
           </div>
         </div>
