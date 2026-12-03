@@ -30,20 +30,52 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
           icon: <Truck className="w-6 h-6 text-[#3B6948] dark:text-[#529E67]" />,
           content: settings.deliveryPolicy,
           extra: (
-            <div className="mt-4 p-4 rounded-2xl bg-[#F6F4EE] dark:bg-[#191E1B] border border-[#E8E2D8] dark:border-[#2D332F] space-y-2 text-xs">
+            <div className="mt-4 p-4 rounded-2xl bg-[#F6F4EE] dark:bg-[#191E1B] border border-[#E8E2D8] dark:border-[#2D332F] space-y-3 text-xs">
               <p className="font-bold text-[#1F2421] dark:text-white">
-                {language === 'ar' ? 'تغطية التوصيل في المحافظات اليمنية:' : 'Delivery coverage across Yemeni governorates:'}
+                {language === 'ar' ? 'رسوم التوصيل حسب الدولة وعملة المنتج:' : 'Delivery fees by destination and product currency:'}
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[#555C57] dark:text-[#A8B0AA]">
-                {settings.cities.map((c) => (
-                  <div key={c.city} className="p-2 rounded-lg bg-white dark:bg-[#131614] border border-[#E0D9CF] dark:border-[#282E2B]">
-                    <span className="font-bold block text-[#1F2421] dark:text-white">{c.city}</span>
-                    <span className="text-[11px] text-[#717772] dark:text-[#8D9690]">
-                      {c.fee !== null ? `${c.fee.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${t.currencyShort}` : t.determinedLater} · {c.estimatedDays}
-                    </span>
-                  </div>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#555C57] dark:text-[#A8B0AA]">
+                <div className="p-3 rounded-lg bg-white dark:bg-[#131614] border border-[#E0D9CF] dark:border-[#282E2B]">
+                  <span className="font-bold block text-[#1F2421] dark:text-white">
+                    {language === 'ar' ? 'اليمن — الريال الشمالي القديم' : 'Yemen — Old northern Yemeni riyal'}
+                  </span>
+                  <span className="text-[11px] text-[#717772] dark:text-[#8D9690]">
+                    {language === 'ar' ? 'داخل صنعاء: 1,000 ريال' : 'Inside Sana’a: 1,000 riyals'}
+                  </span>
+                  <span className="block text-[11px] text-[#717772] dark:text-[#8D9690]">
+                    {language === 'ar' ? 'بقية المحافظات: 2,000 ريال' : 'Other governorates: 2,000 riyals'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg bg-white dark:bg-[#131614] border border-[#E0D9CF] dark:border-[#282E2B]">
+                  <span className="font-bold block text-[#1F2421] dark:text-white">
+                    {language === 'ar' ? 'اليمن — الريال الجنوبي الجديد' : 'Yemen — New southern Yemeni riyal'}
+                  </span>
+                  <span className="text-[11px] text-[#717772] dark:text-[#8D9690]">
+                    {language === 'ar' ? 'رسوم التوصيل: 4,000 ريال' : 'Delivery fee: 4,000 riyals'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg bg-white dark:bg-[#131614] border border-[#E0D9CF] dark:border-[#282E2B]">
+                  <span className="font-bold block text-[#1F2421] dark:text-white">
+                    {language === 'ar' ? 'المملكة العربية السعودية — الريال السعودي' : 'Saudi Arabia — Saudi riyal'}
+                  </span>
+                  <span className="text-[11px] text-[#717772] dark:text-[#8D9690]">
+                    {language === 'ar' ? 'رسوم التوصيل: 200 ريال سعودي' : 'Delivery fee: 200 SAR'}
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg bg-white dark:bg-[#131614] border border-[#E0D9CF] dark:border-[#282E2B]">
+                  <span className="font-bold block text-[#1F2421] dark:text-white">
+                    {language === 'ar' ? 'التوصيل إلى السعودية بعملة يمنية' : 'Saudi delivery with a Yemeni-priced order'}
+                  </span>
+                  <span className="text-[11px] text-[#717772] dark:text-[#8D9690]">
+                    {language === 'ar' ? 'تُحدد الرسوم عبر واتساب' : 'The delivery fee is confirmed via WhatsApp'}
+                  </span>
+                </div>
               </div>
+              <p className="text-[11px] leading-relaxed text-[#717772] dark:text-[#8D9690]">
+                {language === 'ar'
+                  ? 'تُضاف رسوم التوصيل إلى إجمالي المنتجات بالعملة المختارة، ويظهر المجموع التقديري في نموذج الطلب.'
+                  : 'Delivery fees are added to the product total in the selected currency. The estimated total appears in the checkout form.'}
+              </p>
             </div>
           ),
         };
