@@ -60,7 +60,7 @@
     },
     {
       "source": "/products/:slug",
-      "destination": "/api/products/:slug?__seo=product"
+      "destination": "/api/products/seo/products/:slug"
     },
     {
       "source": "/categories/:slug",
