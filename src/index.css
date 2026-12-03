@@ -3649,3 +3649,38 @@ html.dark .product-detail-buybar {
     font-weight: 500 !important;
   }
 }
+
+
+/* Mobile product details: enlarge the product photo and lighten its title only on mobile devices. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .product-detail-page .product-detail-layout {
+    grid-template-rows: minmax(215px, 46dvh) minmax(0, 1fr) !important;
+  }
+
+  .product-detail-page .product-detail-title {
+    font-weight: 400 !important;
+  }
+}
+
+@media (max-width: 767px) and (orientation: landscape) and (max-height: 560px) {
+  .product-detail-page .product-detail-photo,
+  .product-detail-page .product-detail-skeleton-photo {
+    height: min(56dvh, 300px) !important;
+    max-height: 56dvh !important;
+  }
+
+  .product-detail-page .product-detail-title {
+    font-weight: 400 !important;
+  }
+}
+
+/* Android Chrome desktop-site mode on touch devices. */
+@media (min-width: 768px) and (pointer: coarse) and (max-device-width: 1280px) {
+  .product-detail-page .product-detail-photo {
+    max-height: min(66dvh, 540px) !important;
+  }
+
+  .product-detail-page .product-detail-title {
+    font-weight: 400 !important;
+  }
+}
