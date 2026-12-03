@@ -124,10 +124,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {product.name}
         </button>
 
-        <p className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 sm:mt-1.5 sm:min-h-10 sm:text-xs sm:leading-5 text-[#747C76] dark:text-[#A0AAA2]">
-          {product.description}
-        </p>
-
         {hasVariants && (
           <p className="mt-1.5 sm:mt-2 text-[9px] sm:text-[10px] font-medium text-[#8A928C] dark:text-[#8D9890]">
             {t.availableVariants.replace('{count}', String(product.variants.length))}
