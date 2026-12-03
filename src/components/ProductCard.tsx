@@ -186,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             })}
           </div>
 
-          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-1">
+          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:gap-2">
             <motion.button
               type="button"
               onClick={() => onOrder(product)}
