@@ -3169,6 +3169,22 @@ html.dark .product-detail-buybar {
   }
 }
 
+/* Android desktop-browser mode: restore the original horizontal desktop navigation. */
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .tolip-navbar-links {
+    display: flex !important;
+    gap: clamp(8px, 1vw, 12px) !important;
+  }
+
+  .tolip-navbar-desktop-actions {
+    display: flex !important;
+  }
+
+  .tolip-navbar-mobile-actions {
+    display: none !important;
+  }
+}
+
 /* Footer columns and long Arabic labels must remain inside the viewport. */
 .tolip-store-footer,
 .tolip-store-footer * {
