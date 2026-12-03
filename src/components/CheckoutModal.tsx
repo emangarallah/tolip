@@ -683,9 +683,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             <div className="pt-2 border-t border-[#EAE3DC] dark:border-[#2D332F] space-y-1">
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
-                <span>{t.productsSubtotal}</span>
+                <span>{language === 'ar' ? 'الكمية المختارة' : 'Selected quantity'}</span>
                 <span className="font-bold tabular-nums text-[#1F2421] dark:text-white">
-                  {itemsTotal !== null ? `${itemsTotal.toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')} ${selectedCurrencyShort}` : t.determinedLater}
+                  {items.reduce((sum, item) => sum + item.quantity, 0).toLocaleString(language === 'ar' ? 'ar-YE' : 'en-US')}
                 </span>
               </div>
               <div className="flex justify-between text-[#6B7280] dark:text-[#A8B0AA]">
