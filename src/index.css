@@ -4673,3 +4673,29 @@ html.dark ::-webkit-scrollbar-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Keep the product-card "Order now" action WhatsApp green in both themes. */
+.tolip-storefront .tolip-product-card .product-card-action:not(.product-card-details-button):not(:disabled) {
+  color: #ffffff !important;
+  background: #25C96A !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 8px rgba(37, 201, 106, 0.16) !important;
+}
+
+.tolip-storefront .tolip-product-card .product-card-action:not(.product-card-details-button):not(:disabled):hover {
+  background: #20BA57 !important;
+  box-shadow: 0 4px 12px rgba(37, 201, 106, 0.22) !important;
+}
+
+.tolip-storefront .tolip-product-card .product-card-action:not(.product-card-details-button):disabled {
+  color: #A3AAA4 !important;
+  background: #F0F1EF !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html.dark .tolip-storefront .tolip-product-card .product-card-action:not(.product-card-details-button):disabled {
+  color: #69736B !important;
+  background: #252B27 !important;
+}
