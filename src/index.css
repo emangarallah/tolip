@@ -4091,3 +4091,36 @@ html.dark .tolip-storefront main div[class~="bg-white"][class*="rounded-"] {
     backdrop-filter: saturate(1.08);
   }
 }
+
+
+/* Stronger, visible brand glow on the actual hero surface (the page's main visual area). */
+.tolip-storefront .tolip-hero-glow {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 52% 58% at 7% 12%, rgba(199, 65, 105, .20) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 56% at 94% 22%, rgba(59, 105, 72, .16) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 46% at 52% 100%, rgba(212, 82, 120, .11) 0%, transparent 76%),
+    linear-gradient(128deg, #FFF9F7 0%, #F8EEF2 48%, #EFF5EE 100%) !important;
+  border-bottom-color: rgba(199, 65, 105, .20) !important;
+}
+
+html.dark .tolip-storefront .tolip-hero-glow {
+  background:
+    radial-gradient(ellipse 52% 58% at 7% 12%, rgba(224, 98, 135, .25) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 56% at 94% 22%, rgba(91, 155, 108, .20) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 46% at 52% 100%, rgba(126, 64, 88, .18) 0%, transparent 76%),
+    linear-gradient(128deg, #171D19 0%, #251B21 48%, #17231A 100%) !important;
+  border-bottom-color: rgba(224, 98, 135, .22) !important;
+}
+
+.tolip-storefront .tolip-hero-glow > div {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .tolip-storefront .tolip-hero-glow {
+    background-attachment: scroll !important;
+    background-size: auto, auto, auto, cover;
+  }
+}
