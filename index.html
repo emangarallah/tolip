@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#3b0724" />
+    <meta name="theme-color" content="#FFF7F5" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,10 +20,10 @@
         initialTheme = localStorage.getItem('tulip_theme') === 'dark' ? 'dark' : 'light';
       } catch (_) {}
       document.documentElement.classList.toggle('dark', initialTheme === 'dark');
-      document.documentElement.style.colorScheme = 'dark';
+      document.documentElement.style.colorScheme = initialTheme;
       document.querySelector('meta[name="theme-color"]')?.setAttribute(
         'content',
-        '#3b0724'
+        initialTheme === 'dark' ? '#121513' : '#FFF7F5'
       );
     </script>
     <title>متجر توليب | العناية بالبشرة والشعر والعطور في اليمن والسعودية</title>
