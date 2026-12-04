@@ -192,10 +192,10 @@ export default function App() {
   // Keep the document class, browser controls and stored preference in sync.
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = 'dark';
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
-      theme === 'dark' ? '#121513' : '#FFF7F5'
+      '#3b0724'
     );
     try {
       localStorage.setItem('tulip_theme', theme);
