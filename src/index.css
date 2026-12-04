@@ -3,7 +3,7 @@
 
 @layer base {
   :root {
-    --font-sans: 'Alexandria', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   html {
@@ -4377,5 +4377,390 @@ html:not(.dark) .tolip-storefront main :is(button, a)[class~="bg-[#C74169]"] {
   html:not(.dark) .tolip-storefront .tolip-product-card,
   html:not(.dark) .tolip-storefront main div[class~="bg-white"][class*="rounded-"] {
     transition: none !important;
+  }
+}
+
+
+/* ================================================================
+   TULIP — DARK PINK GLASSMORPHISM
+   Unified across storefront, dialogs, and the admin dashboard.
+   ================================================================ */
+:root {
+  --tp-bg-deep: #3b0724;
+  --tp-bg-light: #6b1143;
+  --tp-glow-top: #ec4899;
+  --tp-glow-bottom: #f472b6;
+  --tp-glass-bg: rgba(74, 14, 49, 0.85);
+  --tp-glass-bg-soft: rgba(74, 14, 49, 0.72);
+  --tp-glass-border: rgba(244, 114, 182, 0.3);
+  --tp-text-primary: #fdf2f8;
+  --tp-text-secondary: #fbcfe8;
+  --tp-input-bg: rgba(45, 7, 29, 0.7);
+  --tp-input-border: rgba(244, 114, 182, 0.35);
+  --tp-accent: #ec4899;
+  --tp-accent-strong: #db2777;
+  --tp-accent-soft: #f472b6;
+  --tp-secondary-bg: rgba(45, 7, 29, 0.55);
+  --tp-secondary-hover: rgba(131, 24, 67, 0.65);
+  --tp-danger: #fda4af;
+  --tp-success: #34d399;
+  --tp-focus-ring: rgba(236, 72, 153, 0.3);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html,
+html.dark {
+  color-scheme: dark !important;
+  background: var(--tp-bg-deep);
+}
+
+html body,
+html.dark body {
+  min-width: 320px;
+  min-height: 100svh;
+  color: var(--tp-text-primary) !important;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(236, 72, 153, 0.56) 0%, rgba(236, 72, 153, 0) 45%),
+    radial-gradient(circle at 8% 96%, rgba(244, 114, 182, 0.42) 0%, rgba(244, 114, 182, 0) 45%),
+    linear-gradient(135deg, #3b0724 0%, #6b1143 100%) !important;
+  background-attachment: fixed !important;
+  font-family: 'Cairo', 'Tajawal', system-ui, sans-serif !important;
+}
+
+#root {
+  background: transparent;
+}
+
+.tolip-storefront {
+  min-height: 100svh;
+  color: var(--tp-text-primary) !important;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(236, 72, 153, 0.56) 0%, rgba(236, 72, 153, 0) 45%),
+    radial-gradient(circle at 8% 96%, rgba(244, 114, 182, 0.42) 0%, rgba(244, 114, 182, 0) 45%),
+    linear-gradient(135deg, #3b0724 0%, #6b1143 100%) !important;
+  background-attachment: fixed !important;
+  font-family: 'Cairo', 'Tajawal', system-ui, sans-serif !important;
+  color-scheme: dark;
+}
+
+/* Glass surfaces: navigation, hero, sections, product cards, and content panels. */
+.tolip-storefront .tolip-store-navbar,
+.tolip-storefront .tolip-store-footer,
+.tolip-storefront .tolip-product-card,
+.tolip-storefront main section[class*="bg-"],
+.tolip-storefront main div[class~="bg-white"][class*="rounded-"],
+.tolip-storefront main div[class*="rounded-"][class*="bg-[#"],
+.tolip-storefront .product-detail-page,
+.tolip-storefront .product-detail-modal,
+.tolip-storefront .product-detail-modal-gallery,
+.tolip-storefront .product-detail-modal-content,
+.tolip-storefront [role="dialog"],
+.tolip-storefront [role="menu"],
+.tolip-storefront [role="listbox"] {
+  background: var(--tp-glass-bg) !important;
+  border-color: var(--tp-glass-border) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow: 0 16px 42px rgba(24, 2, 15, 0.28), inset 0 1px 0 rgba(255, 235, 246, 0.07);
+}
+
+.tolip-storefront .tolip-store-navbar {
+  background: rgba(74, 14, 49, 0.9) !important;
+  border-bottom-color: var(--tp-glass-border) !important;
+  box-shadow: 0 10px 34px rgba(24, 2, 15, 0.28), 0 0 26px rgba(236, 72, 153, 0.12);
+}
+
+.tolip-storefront .tolip-store-footer {
+  background: rgba(59, 7, 36, 0.9) !important;
+  border-top-color: var(--tp-glass-border) !important;
+}
+
+.tolip-storefront .tolip-hero-glow {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(236, 72, 153, 0.28) 0%, rgba(236, 72, 153, 0) 45%),
+    radial-gradient(circle at 8% 96%, rgba(244, 114, 182, 0.20) 0%, rgba(244, 114, 182, 0) 45%),
+    linear-gradient(135deg, rgba(59, 7, 36, 0.72) 0%, rgba(107, 17, 67, 0.72) 100%) !important;
+  border-bottom-color: var(--tp-glass-border) !important;
+}
+
+.tolip-storefront .tolip-product-card,
+.tolip-storefront main div[class~="bg-white"][class*="rounded-"],
+.tolip-storefront main div[class*="rounded-"][class*="bg-[#"] {
+  background: var(--tp-glass-bg) !important;
+  border: 1px solid var(--tp-glass-border) !important;
+  box-shadow: 0 14px 34px rgba(24, 2, 15, 0.25), inset 0 1px 0 rgba(255, 235, 246, 0.06) !important;
+}
+
+.tolip-storefront .product-detail-page,
+.tolip-storefront .product-detail-modal {
+  background: rgba(59, 7, 36, 0.96) !important;
+  border-color: var(--tp-glass-border) !important;
+  color: var(--tp-text-primary) !important;
+}
+
+.tolip-storefront .product-detail-modal-gallery,
+.tolip-storefront .product-detail-modal-content {
+  background: rgba(74, 14, 49, 0.9) !important;
+}
+
+/* Text hierarchy and preserved semantic status colors. */
+.tolip-storefront [class*="text-[#"],
+.tolip-storefront [class*="text-gray-"],
+.tolip-storefront [class~="text-black"] {
+  color: var(--tp-text-secondary) !important;
+}
+
+.tolip-storefront :is(h1, h2, h3, h4, h5, h6),
+.tolip-storefront :is(strong, b) {
+  color: var(--tp-text-primary) !important;
+}
+
+.tolip-storefront [class*="text-[#C74169]"],
+.tolip-storefront [class*="text-[#D45278]"],
+.tolip-storefront [class*="text-[#E06287]"],
+.tolip-storefront [class*="text-pink-"] {
+  color: var(--tp-accent-soft) !important;
+}
+
+.tolip-storefront [class*="text-red-"],
+.tolip-storefront [class*="text-rose-"],
+.tolip-storefront [class*="text-[#DC2626]"] {
+  color: var(--tp-danger) !important;
+}
+
+.tolip-storefront [class*="text-green-"],
+.tolip-storefront [class*="text-emerald-"],
+.tolip-storefront [class*="text-[#1B8340]"] {
+  color: var(--tp-success) !important;
+}
+
+.tolip-storefront a:not([class*="bg-"]) {
+  color: var(--tp-accent-soft);
+  transition: color 180ms ease;
+}
+
+.tolip-storefront a:not([class*="bg-"]):hover {
+  color: #f9a8d4;
+}
+
+/* Form controls use a deep translucent surface and a visible pink focus ring. */
+.tolip-storefront :is(input, select, textarea),
+.admin-dashboard :is(input, select, textarea) {
+  color: var(--tp-text-primary) !important;
+  background: var(--tp-input-bg) !important;
+  border: 1px solid var(--tp-input-border) !important;
+  color-scheme: dark;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.tolip-storefront :is(input, select, textarea)::placeholder,
+.admin-dashboard :is(input, select, textarea)::placeholder {
+  color: rgba(251, 207, 232, 0.68) !important;
+  opacity: 1;
+}
+
+.tolip-storefront :is(input, select, textarea):focus,
+.admin-dashboard :is(input, select, textarea):focus {
+  border-color: var(--tp-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--tp-focus-ring) !important;
+}
+
+.tolip-storefront select option,
+.admin-dashboard select option {
+  color: var(--tp-text-primary);
+  background: #3b0724;
+}
+
+/* Primary actions use the exact pink gradient; other controls are translucent. */
+.tolip-storefront button,
+.tolip-storefront [role="button"],
+.admin-dashboard button,
+.admin-dashboard [role="button"] {
+  color: var(--tp-text-primary);
+  border-color: var(--tp-glass-border);
+  background: var(--tp-secondary-bg);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.tolip-storefront button:hover,
+.tolip-storefront [role="button"]:hover,
+.admin-dashboard button:hover,
+.admin-dashboard [role="button"]:hover {
+  background: var(--tp-secondary-hover);
+  border-color: rgba(244, 114, 182, 0.55);
+}
+
+.tolip-storefront :is(button, a)[class*="bg-[#C74169]"],
+.tolip-storefront :is(button, a)[class*="bg-[#D45278]"],
+.tolip-storefront :is(button, a)[class*="bg-[#1F2421]"],
+.tolip-storefront :is(button, a)[class*="bg-[#25D366]"],
+.tolip-storefront :is(button, a)[class*="bg-green-"],
+.tolip-storefront .product-card-action,
+.tolip-storefront .product-detail-action,
+.admin-dashboard button[class*="bg-[#D45278]"],
+.admin-dashboard button[class*="bg-[#1F2421]"],
+.admin-dashboard button[class*="bg-[#C74169]"] {
+  color: #ffffff !important;
+  background: linear-gradient(110deg, #ec4899 0%, #db2777 100%) !important;
+  border: 1px solid rgba(249, 168, 212, 0.42) !important;
+}
+
+.tolip-storefront :is(button, a)[class*="bg-[#C74169]"]:hover,
+.tolip-storefront :is(button, a)[class*="bg-[#D45278]"]:hover,
+.tolip-storefront :is(button, a)[class*="bg-[#1F2421]"]:hover,
+.tolip-storefront :is(button, a)[class*="bg-[#25D366]"]:hover,
+.tolip-storefront .product-card-action:hover,
+.tolip-storefront .product-detail-action:hover,
+.admin-dashboard button[class*="bg-[#D45278]"]:hover,
+.admin-dashboard button[class*="bg-[#1F2421]"]:hover,
+.admin-dashboard button[class*="bg-[#C74169]"]:hover {
+  background: linear-gradient(110deg, #f472b6 0%, #db2777 100%) !important;
+  box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.55) !important;
+}
+
+.tolip-storefront span[class*="rounded-full"][class*="bg-"] {
+  color: #ffffff !important;
+  background: linear-gradient(110deg, #ec4899 0%, #db2777 100%) !important;
+  border-color: rgba(249, 168, 212, 0.36) !important;
+}
+
+/* Admin is rendered as a portal, so theme it independently from the storefront. */
+.admin-dashboard {
+  color: var(--tp-text-primary) !important;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(236, 72, 153, 0.48) 0%, rgba(236, 72, 153, 0) 45%),
+    radial-gradient(circle at 8% 96%, rgba(244, 114, 182, 0.36) 0%, rgba(244, 114, 182, 0) 45%),
+    linear-gradient(135deg, #3b0724 0%, #6b1143 100%) !important;
+  color-scheme: dark;
+  font-family: 'Cairo', 'Tajawal', system-ui, sans-serif !important;
+}
+
+.admin-dashboard > div,
+.admin-dashboard .admin-layout,
+.admin-dashboard .admin-login-content,
+.admin-dashboard .admin-main-content {
+  background: transparent !important;
+  color: var(--tp-text-primary) !important;
+}
+
+.admin-dashboard > div > div:first-child,
+.admin-dashboard .admin-sidebar,
+.admin-dashboard .admin-login-card,
+.admin-dashboard [class*="rounded-"][class*="bg-"] {
+  background: var(--tp-glass-bg) !important;
+  border-color: var(--tp-glass-border) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow: 0 14px 36px rgba(24, 2, 15, 0.24), inset 0 1px 0 rgba(255, 235, 246, 0.05);
+}
+
+.admin-dashboard [class*="text-[#"],
+.admin-dashboard [class*="text-gray-"],
+.admin-dashboard [class~="text-black"] {
+  color: var(--tp-text-secondary) !important;
+}
+
+.admin-dashboard :is(h1, h2, h3, h4, h5, h6),
+.admin-dashboard :is(strong, b) {
+  color: var(--tp-text-primary) !important;
+}
+
+.admin-dashboard [class*="text-[#C74169]"],
+.admin-dashboard [class*="text-[#D45278]"],
+.admin-dashboard [class*="text-[#E06287]"],
+.admin-dashboard [class*="text-pink-"] {
+  color: var(--tp-accent-soft) !important;
+}
+
+.admin-dashboard [class*="text-red-"],
+.admin-dashboard [class*="text-rose-"] {
+  color: var(--tp-danger) !important;
+}
+
+.admin-dashboard [class*="text-green-"],
+.admin-dashboard [class*="text-emerald-"] {
+  color: var(--tp-success) !important;
+}
+
+.admin-dashboard a {
+  color: var(--tp-accent-soft);
+}
+
+.admin-dashboard a:hover {
+  color: #f9a8d4;
+}
+
+.admin-dashboard button {
+  background: var(--tp-secondary-bg);
+}
+
+.admin-dashboard button[class*="bg-[#D45278]"],
+.admin-dashboard button[class*="bg-[#1F2421]"],
+.admin-dashboard button[class*="bg-[#C74169]"] {
+  color: #ffffff !important;
+  background: linear-gradient(110deg, #ec4899 0%, #db2777 100%) !important;
+}
+
+.admin-dashboard button:focus-visible,
+.tolip-storefront :is(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 0 !important;
+  border-color: var(--tp-accent) !important;
+  box-shadow: 0 0 0 3px var(--tp-focus-ring) !important;
+}
+
+.admin-dashboard :is(input, select, textarea):focus-visible {
+  outline: 0 !important;
+  border-color: var(--tp-accent) !important;
+  box-shadow: 0 0 0 3px var(--tp-focus-ring) !important;
+}
+
+html body ::selection,
+html.dark body ::selection {
+  color: #ffffff;
+  background: rgba(236, 72, 153, 0.72);
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(45, 7, 29, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 114, 182, 0.65);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ec4899;
+}
+
+/* Preserve legibility and touch performance on phones and Android desktop-site mode. */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  html body,
+  .tolip-storefront {
+    background-attachment: scroll !important;
+  }
+
+  .tolip-storefront :is(.tolip-store-navbar, .tolip-store-footer, .tolip-product-card,
+    main section[class*="bg-"], main div[class~="bg-white"][class*="rounded-"],
+    .product-detail-page, .product-detail-modal),
+  .admin-dashboard .admin-sidebar,
+  .admin-dashboard .admin-login-card {
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    backdrop-filter: blur(12px) saturate(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tolip-storefront *,
+  .admin-dashboard * {
+    transition-duration: 0.01ms !important;
   }
 }
