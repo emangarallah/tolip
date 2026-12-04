@@ -4511,7 +4511,7 @@ html.dark .tolip-storefront {
 .tolip-storefront .tolip-store-navbar,
 .tolip-storefront .tolip-store-footer,
 .tolip-storefront .tolip-product-card,
-.tolip-storefront main section[class*="bg-"],
+.tolip-storefront main section[class*="bg-"]:not(.tolip-hero-glow),
 .tolip-storefront main div[class~="bg-white"][class*="rounded-"],
 .tolip-storefront main div[class*="rounded-"][class*="bg-[#"],
 .tolip-storefront .product-detail-page,
@@ -4734,7 +4734,7 @@ html.dark .admin-dashboard {
 .admin-dashboard [class*="bg-[#181C19]"],
 .admin-dashboard [class*="bg-gray-50"],
 .admin-dashboard [class*="bg-gray-100"],
-.admin-dashboard [class*="rounded-"][class*="bg-[#"] {
+.admin-dashboard [class*="rounded-"][class*="bg-[#"]:not(button):not(a) {
   background: var(--tp-glass-bg) !important;
   border-color: var(--tp-glass-border) !important;
   -webkit-backdrop-filter: blur(16px) saturate(125%);
@@ -4833,7 +4833,7 @@ html body ::selection {
   }
 
   .tolip-storefront :is(.tolip-store-navbar, .tolip-store-footer, .tolip-product-card,
-    main section[class*="bg-"], main div[class~="bg-white"][class*="rounded-"],
+    main section[class*="bg-"]:not(.tolip-hero-glow), main div[class~="bg-white"][class*="rounded-"],
     .product-detail-page, .product-detail-modal),
   .admin-dashboard .admin-sidebar,
   .admin-dashboard .admin-login-card {
