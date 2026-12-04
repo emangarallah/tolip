@@ -20,10 +20,10 @@
         initialTheme = localStorage.getItem('tulip_theme') === 'dark' ? 'dark' : 'light';
       } catch (_) {}
       document.documentElement.classList.toggle('dark', initialTheme === 'dark');
-      document.documentElement.style.colorScheme = initialTheme;
+      document.documentElement.style.colorScheme = 'dark';
       document.querySelector('meta[name="theme-color"]')?.setAttribute(
         'content',
-        initialTheme === 'dark' ? '#3b0724' : '#fff1f5'
+        '#3b0724'
       );
     </script>
     <title>متجر توليب | العناية بالبشرة والشعر والعطور في اليمن والسعودية</title>
