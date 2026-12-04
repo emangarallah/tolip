@@ -38,8 +38,8 @@ export const CategoriesSection: React.FC<CategoriesSectionProps> = ({
               {t.storeCategories}
             </h2>
           </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
-            <p className="text-sm text-[#555C57] dark:text-[#A8B0AA] max-w-md">
+          <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:flex-1 sm:items-end">
+            <p className="w-full max-w-none overflow-x-auto whitespace-nowrap text-[clamp(0.65rem,1.15vw,0.875rem)] leading-relaxed text-[#555C57] dark:text-[#A8B0AA] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {t.categoriesSub}
             </p>
             {onViewAll && (
