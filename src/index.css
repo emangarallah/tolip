@@ -4264,3 +4264,47 @@ html.dark .tolip-storefront main :is(button, a)[class~="bg-[#C74169]"] {
     box-shadow: 0 9px 24px rgba(0, 0, 0, .27), 0 0 18px rgba(218, 91, 130, .09);
   }
 }
+
+/* Light theme only: remove every botanical-green gradient from the storefront.
+   Keep the existing rose identity and preserve all dark-theme styling. */
+html:not(.dark) .tolip-storefront {
+  background:
+    radial-gradient(ellipse 48% 38% at 8% 7%, rgba(169, 58, 94, .25) 0%, transparent 74%),
+    radial-gradient(ellipse 48% 34% at 50% 96%, rgba(151, 69, 94, .14) 0%, transparent 78%),
+    linear-gradient(132deg, #E9DCE1 0%, #E6D9DF 52%, #E9DEE1 100%) !important;
+}
+html:not(.dark) .tolip-storefront .tolip-hero-glow {
+  background:
+    radial-gradient(ellipse 54% 60% at 7% 12%, rgba(169, 58, 94, .30) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 48% at 52% 100%, rgba(151, 69, 94, .18) 0%, transparent 76%),
+    linear-gradient(128deg, #E7D5DC 0%, #E5D5DC 55%, #E9DDE1 100%) !important;
+}
+html:not(.dark) .tolip-storefront .tolip-store-navbar {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(169, 58, 94, .19), transparent 62%),
+    linear-gradient(110deg, rgba(239, 224, 230, .98), rgba(235, 220, 227, .97) 100%) !important;
+}
+html:not(.dark) .tolip-storefront main section[class~="bg-[#FAF7F3]"],
+html:not(.dark) .tolip-storefront main section[class~="bg-[#FFF4F7]"] {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(169, 58, 94, .18), transparent 62%),
+    linear-gradient(125deg, #EDE0E4 0%, #E8DCE1 100%) !important;
+}
+html:not(.dark) .tolip-storefront .tolip-product-card,
+html:not(.dark) .tolip-storefront main div[class~="bg-white"][class*="rounded-"] {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(169, 58, 94, .15), transparent 66%),
+    linear-gradient(145deg, #F4E7EA 0%, #EDE0E4 100%) !important;
+  box-shadow: 0 13px 32px rgba(100, 54, 70, .12), 0 0 22px rgba(169, 58, 94, .075) !important;
+}
+html:not(.dark) .tolip-storefront .tolip-store-footer {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(169, 58, 94, .16), transparent 66%),
+    linear-gradient(120deg, #E9DCE1 0%, #E6DCE0 100%) !important;
+}
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  html:not(.dark) .tolip-storefront .tolip-product-card,
+  html:not(.dark) .tolip-storefront main div[class~="bg-white"][class*="rounded-"] {
+    box-shadow: 0 8px 23px rgba(100, 54, 70, .12), 0 0 16px rgba(169, 58, 94, .07) !important;
+  }
+}
