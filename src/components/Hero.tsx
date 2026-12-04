@@ -21,7 +21,7 @@ export const Hero: React.FC<HeroProps> = ({
   const isRtl = language === 'ar';
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#FFFDFD] via-[#FAF6F3] to-[#FCFCFA] dark:from-[#161A18] dark:via-[#131614] dark:to-[#121513] pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-24 border-b border-[#F0EBE6] dark:border-[#222724] transition-colors duration-200">
+    <section className="tolip-hero-glow relative overflow-hidden bg-gradient-to-b from-[#FFFDFD] via-[#FAF6F3] to-[#FCFCFA] dark:from-[#161A18] dark:via-[#131614] dark:to-[#121513] pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-24 border-b border-[#F0EBE6] dark:border-[#222724] transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-8 items-center">
           {/* Text Content Column */}
