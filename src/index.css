@@ -4699,3 +4699,43 @@ html.dark .tolip-storefront .tolip-product-card .product-card-action:not(.produc
   color: #69736B !important;
   background: #252B27 !important;
 }
+
+
+/* Footer typography: improve contrast and match the pink palette in both themes. */
+.tolip-store-footer .tolip-footer-grid > div:first-child > p,
+.tolip-store-footer .tolip-footer-grid > div:first-child > div > a > div:last-child > span:last-child {
+  color: var(--tolip-muted) !important;
+}
+
+.tolip-store-footer .tolip-footer-grid h4 {
+  color: var(--tolip-heading) !important;
+}
+
+.tolip-store-footer .tolip-footer-grid ul :is(button, a),
+.tolip-store-footer .tolip-footer-policy-link {
+  color: var(--tolip-text) !important;
+}
+
+.tolip-store-footer .tolip-footer-grid ul :is(button, a):hover,
+.tolip-store-footer .tolip-footer-policy-link:hover,
+.tolip-store-footer .tolip-footer-grid > div:first-child > a:hover {
+  color: var(--tolip-accent) !important;
+}
+
+.tolip-store-footer > div > div:last-child {
+  color: var(--tolip-muted) !important;
+}
+
+.tolip-store-footer > div > div:last-child p {
+  color: var(--tolip-muted) !important;
+}
+
+html.dark .tolip-store-footer .tolip-footer-grid h4 {
+  color: var(--tolip-heading) !important;
+}
+
+html.dark .tolip-store-footer .tolip-footer-grid ul :is(button, a),
+html.dark .tolip-store-footer .tolip-footer-policy-link,
+html.dark .tolip-store-footer > div > div:last-child p {
+  color: var(--tolip-text) !important;
+}
